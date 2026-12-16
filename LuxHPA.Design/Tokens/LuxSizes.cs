@@ -68,6 +68,16 @@ public static class LuxSizes
     public const double RowFilterPhone = 48;
 
     /// <summary>
+    /// The drawing of an icon button; its touch area is <see cref="TouchMin"/>
+    /// </summary>
+    public const double IconButton = 40;
+
+    /// <summary>
+    /// A tag, with its status dot
+    /// </summary>
+    public const double TagHeight = 20;
+
+    /// <summary>
     /// The primary button
     /// </summary>
     public const double ButtonHeight = 46;
