@@ -13,6 +13,16 @@ public static class LuxSizes
     public const double TouchMin = 48;
 
     /// <summary>
+    /// A node: a status dot, the mark of an option, a step of a chain
+    /// </summary>
+    public const double Node = 9;
+
+    /// <summary>
+    /// A node that feeds an action of the action sheet or a step of the signal path
+    /// </summary>
+    public const double NodeLarge = 11;
+
+    /// <summary>
     /// A media row
     /// </summary>
     public const double RowMedia = 64;

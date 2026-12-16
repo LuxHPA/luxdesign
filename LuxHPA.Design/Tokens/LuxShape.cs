@@ -91,6 +91,47 @@ public static class LuxShape
         /// The radius of the box
         /// </summary>
         public const double Radius = 20;
+
+        /// <summary>
+        /// The width of a pin
+        /// </summary>
+        public const double PinWidth = 3;
+
+        /// <summary>
+        /// The length of a pin, away from the box
+        /// </summary>
+        public const double PinLength = 6;
+
+        /// <summary>
+        /// The distance between the box and its pins
+        /// </summary>
+        public const double PinOffset = 3;
+
+        /// <summary>
+        /// The distance of the first and the last pin from the corners of the box
+        /// </summary>
+        public const double PinInset = 30;
+
+        /// <summary>
+        /// The least distance between two pins; the pins spread evenly along the side
+        /// </summary>
+        public const double PinPitch = 34;
+    }
+
+    /// <summary>
+    /// The yard: each option a ribbon that thins into the chip
+    /// </summary>
+    public static class Yard
+    {
+        /// <summary>
+        /// The thickness of a ribbon at its option
+        /// </summary>
+        public const double RibbonStart = 3;
+
+        /// <summary>
+        /// The thickness of a ribbon at the chip
+        /// </summary>
+        public const double RibbonEnd = 1.2;
     }
 
     /// <summary>
