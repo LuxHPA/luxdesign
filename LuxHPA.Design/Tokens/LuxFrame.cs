@@ -1,0 +1,73 @@
+using LuxHPA.Design.Geometry;
+
+namespace LuxHPA.Design.Tokens;
+
+/// <summary>
+/// The measures of the L frame for each window class, in dp or CSS px
+/// </summary>
+/// <param name="StemWidth">The width of the stem</param>
+/// <param name="StemInset">The distance of the stem from the left edge</param>
+/// <param name="ContentLeft">Where the content starts, from the left edge</param>
+/// <param name="ContentRight">The margin of the content from the right edge</param>
+/// <param name="FootHeight">The area reserved at the bottom for the foot</param>
+/// <param name="FootChip">The side of the chip of the foot</param>
+/// <param name="NavPitch">The distance between two destinations on the stem</param>
+/// <param name="NavIcon">The icon of a destination</param>
+/// <param name="NavChip">The side of the chip of the active destination</param>
+/// <param name="NavLabels">The destinations carry a <see cref="LuxType.Label"/> under their icon</param>
+/// <param name="HeaderMin">The smallest height of the row of the page title</param>
+public sealed record LuxFrame(
+    double StemWidth,
+    double StemInset,
+    double ContentLeft,
+    double ContentRight,
+    double FootHeight,
+    double FootChip,
+    double NavPitch,
+    double NavIcon,
+    double NavChip,
+    bool NavLabels,
+    double HeaderMin)
+{
+    #region Static fields
+
+    /// <summary>
+    /// The portrait phone, and LuxDSP up to <see cref="WindowClasses.WebPhoneMaxWidth"/>
+    /// </summary>
+    public static readonly LuxFrame Phone = new LuxFrame(44, 10, 70, 20, 112, 50, 58, 21, 34, false, 64);
+
+    /// <summary>
+    /// The landscape phone
+    /// </summary>
+    public static readonly LuxFrame PhoneLandscape = new LuxFrame(40, 8, 62, 20, 88, 44, 40, 19, 30, false, 64);
+
+    /// <summary>
+    /// The tablet, portrait and landscape
+    /// </summary>
+    public static readonly LuxFrame Tablet = new LuxFrame(58, 14, 96, 28, 120, 54, 62, 22, 36, false, 64);
+
+    /// <summary>
+    /// LuxDSP on the desktop
+    /// </summary>
+    public static readonly LuxFrame Desktop = new LuxFrame(66, 18, 116, 30, 112, 46, 78, 22, 38, true, 72);
+
+    #endregion
+
+    #region Public methods
+
+    /// <summary>
+    /// The frame of a window class
+    /// </summary>
+    /// <param name="windowClass">The class of the window</param>
+    /// <returns>The measures of the frame</returns>
+    public static LuxFrame For(WindowClass windowClass) => windowClass switch
+    {
+        WindowClass.PhonePortrait => Phone,
+        WindowClass.PhoneLandscape => PhoneLandscape,
+        WindowClass.TabletPortrait or WindowClass.TabletLandscape => Tablet,
+        WindowClass.Desktop => Desktop,
+        _ => throw new ArgumentOutOfRangeException(nameof(windowClass), windowClass, null),
+    };
+
+    #endregion
+}

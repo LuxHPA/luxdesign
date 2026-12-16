@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>LuxHPA.Design</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- The original Lucide icons in use, read by name. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Icons\lucide\*.svg" LogicalName="lucide/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

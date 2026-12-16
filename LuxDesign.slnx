@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="LuxHPA.Design/LuxHPA.Design.csproj" />
+  <Project Path="LuxHPA.Design.Generator/LuxHPA.Design.Generator.csproj" />
+  <Project Path="LuxHPA.Design.Tests/LuxHPA.Design.Tests.csproj" />
+</Solution>
