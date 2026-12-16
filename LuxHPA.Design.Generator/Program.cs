@@ -9,7 +9,8 @@ namespace LuxHPA.Design.Generator;
 
 /// <summary>
 /// Writes the Android resources of the design system into a folder of resources: the colours Android draws with
-/// in <c>values</c> and <c>values-night</c>, and a vector drawable for each icon in use in <c>drawable</c>
+/// in <c>values</c> and <c>values-night</c>, the motion of a page in <c>values</c> and <c>interpolator</c>, and a
+/// vector drawable for each icon in use in <c>drawable</c>
 /// </summary>
 internal static class Program
 {
@@ -84,6 +85,7 @@ internal static class Program
         string resources = args[0];
         WriteColors(Path.Combine(resources, "values"), dark: false);
         WriteColors(Path.Combine(resources, "values-night"), dark: true);
+        WritePageMotion(resources);
 
         string drawables = Path.Combine(resources, "drawable");
         Directory.CreateDirectory(drawables);
@@ -108,6 +110,30 @@ internal static class Program
                 new XAttribute("name", "lux_" + color.Name.Replace('.', '_').Replace('-', '_')),
                 "#" + (dark ? color.Dark : color.Light).ToString("X8", CultureInfo.InvariantCulture))));
         File.WriteAllText(Path.Combine(folder, "lux_colors.xml"), XmlDeclaration + colors);
+    }
+
+    /// <summary>
+    /// Writes the motion of a page entering or leaving, for the animations of the navigation between pages: its
+    /// duration and its offset in <c>values/lux_motion.xml</c>, its curve in <c>interpolator/lux_motion_page.xml</c>
+    /// </summary>
+    /// <param name="resources">The folder of the resources</param>
+    private static void WritePageMotion(string resources)
+    {
+        string interpolators = Path.Combine(resources, "interpolator");
+        LuxCurve curve = LuxMotion.Page.Curve;
+        XElement motion = new XElement("resources",
+            new XElement("integer", new XAttribute("name", "lux_motion_page"), (int)LuxMotion.Page.Duration.TotalMilliseconds),
+            new XElement("dimen", new XAttribute("name", "lux_motion_page_offset"), Invariant($"{LuxMotion.PageOffset}dp")));
+        XElement interpolator = new XElement("pathInterpolator",
+            new XAttribute(XNamespace.Xmlns + "android", s_android),
+            new XAttribute(s_android + "controlX1", curve.X1.ToString(CultureInfo.InvariantCulture)),
+            new XAttribute(s_android + "controlY1", curve.Y1.ToString(CultureInfo.InvariantCulture)),
+            new XAttribute(s_android + "controlX2", curve.X2.ToString(CultureInfo.InvariantCulture)),
+            new XAttribute(s_android + "controlY2", curve.Y2.ToString(CultureInfo.InvariantCulture)));
+
+        File.WriteAllText(Path.Combine(resources, "values", "lux_motion.xml"), XmlDeclaration + motion);
+        Directory.CreateDirectory(interpolators);
+        File.WriteAllText(Path.Combine(interpolators, "lux_motion_page.xml"), XmlDeclaration + interpolator);
     }
 
     /// <summary>
