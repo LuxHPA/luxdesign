@@ -30,6 +30,11 @@ internal static class Program
     /// </summary>
     private const string XmlDeclaration = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
 
+    /// <summary>
+    /// The opacity of an icon drawn off, for the screens that draw every icon in one colour, such as Android Auto
+    /// </summary>
+    private const double OffAlpha = 0.3;
+
     #endregion
 
     #region Static fields
@@ -42,6 +47,12 @@ internal static class Program
         LuxColors.SurfaceBg, LuxColors.Surface1, LuxColors.Surface2, LuxColors.Text1, LuxColors.Text2, LuxColors.Line,
         LuxColors.Rule, LuxColors.Accent, LuxColors.OnAccent, LuxColors.Error,
     ];
+
+    /// <summary>
+    /// The icons that also have a drawable of their off state, named with <c>_off</c>: the toggles of Android Auto,
+    /// which draws every icon in one colour, so the off state carries its own transparency
+    /// </summary>
+    private static readonly IReadOnlyList<LuxIcon> s_offIcons = [LuxIcons.Shuffle, LuxIcons.Repeat];
 
     /// <summary>
     /// The namespace of the SVG elements
@@ -78,7 +89,9 @@ internal static class Program
         Directory.CreateDirectory(drawables);
         // A drawable is named lux_ and the Lucide name, with _filled for a filled icon
         foreach (LuxIcon icon in LuxIcons.All.Distinct())
-            File.WriteAllText(Path.Combine(drawables, $"lux_{icon.Lucide.Replace('-', '_')}{(icon.Filled ? "_filled" : string.Empty)}.xml"), XmlDeclaration + Drawable(icon));
+            File.WriteAllText(Path.Combine(drawables, $"lux_{icon.Lucide.Replace('-', '_')}{(icon.Filled ? "_filled" : string.Empty)}.xml"), XmlDeclaration + Drawable(icon, 1));
+        foreach (LuxIcon icon in s_offIcons)
+            File.WriteAllText(Path.Combine(drawables, $"lux_{icon.Lucide.Replace('-', '_')}_off.xml"), XmlDeclaration + Drawable(icon, OffAlpha));
         return 0;
     }
 
@@ -102,9 +115,10 @@ internal static class Program
     /// as well for a filled icon or a shape the SVG fills
     /// </summary>
     /// <param name="icon">The icon</param>
+    /// <param name="alpha">The opacity of the drawable, 1 for an icon drawn on</param>
     /// <returns>The root element of the drawable</returns>
     /// <exception cref="NotSupportedException">The SVG file has a shape or an attribute the drawable cannot carry</exception>
-    private static XElement Drawable(LuxIcon icon)
+    private static XElement Drawable(LuxIcon icon, double alpha)
     {
         XElement svg = XElement.Parse(icon.ReadSvg());
         XElement vector = new XElement("vector",
@@ -113,6 +127,8 @@ internal static class Program
             new XAttribute(s_android + "height", $"{IconGrid}dp"),
             new XAttribute(s_android + "viewportWidth", IconGrid),
             new XAttribute(s_android + "viewportHeight", IconGrid));
+        if (alpha < 1)
+            vector.Add(new XAttribute(s_android + "alpha", alpha.ToString(CultureInfo.InvariantCulture)));
         foreach (XElement shape in svg.Elements())
         {
             string? fill = (string?)shape.Attribute("fill");
