@@ -312,7 +312,7 @@ public static class LuxIcons
     /// <summary>
     /// Import a file
     /// </summary>
-    public static readonly LuxIcon Import = new LuxIcon("upload");
+    public static readonly LuxIcon Import = new LuxIcon("import");
 
     /// <summary>
     /// Download a file
