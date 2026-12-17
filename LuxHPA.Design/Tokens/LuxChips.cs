@@ -53,5 +53,10 @@ public static class LuxChips
     /// </summary>
     public const double LetterBubble = 54;
 
+    /// <summary>
+    /// The chosen band on a response graph
+    /// </summary>
+    public const double Band = 16;
+
     #endregion
 }
