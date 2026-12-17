@@ -58,5 +58,10 @@ public static class LuxChips
     /// </summary>
     public const double Band = 16;
 
+    /// <summary>
+    /// The chip at the start of a row of a list
+    /// </summary>
+    public const double Row = 26;
+
     #endregion
 }
