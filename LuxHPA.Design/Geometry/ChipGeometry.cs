@@ -50,6 +50,11 @@ public sealed record ChipGeometry(double Side, double CornerRadius, double PinWi
     /// </summary>
     private const double PinPitchRatio = 0.2;
 
+    /// <summary>
+    /// The side of the icon on the body, as a fraction of the side
+    /// </summary>
+    public const double IconRatio = 0.42;
+
     #endregion
 
     #region Public methods
@@ -75,6 +80,11 @@ public sealed record ChipGeometry(double Side, double CornerRadius, double PinWi
     /// The radius of the ends of a pin
     /// </summary>
     public double PinCornerRadius => this.PinWidth / 2;
+
+    /// <summary>
+    /// The side of the icon on the body
+    /// </summary>
+    public double IconSide => this.Side * IconRatio;
 
     #endregion
 }
