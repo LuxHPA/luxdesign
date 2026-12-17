@@ -2,19 +2,20 @@ namespace LuxHPA.Design.Geometry;
 
 /// <summary>
 /// The bars of the waveform of a track as the player draws them. The track is split into bars of the same length; each
-/// bar is as loud as the loudest point of the envelope that falls in it behind the cursor. A bar ahead of the cursor, or
-/// with no known point behind it, is 0, and the thread shows in its place. A point is the peak of a step of the track,
-/// 0 when it is not known, 1 at the silence and 255 at full scale.
+/// bar is the mean of the known points of the envelope that fall in it behind the cursor, so that it shows the energy of
+/// its stretch. A bar ahead of the cursor, or with no known point behind it, is 0, and the thread shows in its place. A
+/// point is the RMS of a step of the track, 0 when it is not known, 1 at −40 dBFS or less and 255 at −3 dBFS
+/// or more, as LuxDSP measures it.
 /// </summary>
 public static class WaveformBars
 {
     #region Public methods
 
     /// <summary>
-    /// Raises each bar of <paramref name="bars"/> to the loudest point of <paramref name="points"/> that starts in it
-    /// before the cursor at <paramref name="played"/>; a bar that starts at or past the cursor stays as it is. A bar
-    /// shorter than a step takes the point it starts in. Raising the same bars with both channels gives the louder of
-    /// the two.
+    /// Raises each bar of <paramref name="bars"/> to the mean of the known points of <paramref name="points"/> that
+    /// start in it before the cursor at <paramref name="played"/>; a bar that starts at or past the cursor stays as it
+    /// is. A bar shorter than a step takes the point it starts in. Raising the same bars with both channels gives the
+    /// louder of the two.
     /// </summary>
     /// <param name="points">The envelope of one channel, one point every <paramref name="step"/> from the start of the
     /// track</param>
@@ -29,12 +30,21 @@ public static class WaveformBars
         {
             double start = (double)index / bars.Length;
             int last;
+            int sum = 0;
+            int known = 0;
 
             if (start >= played)
                 break;
             last = Math.Min(points.Length, (int)Math.Ceiling(Math.Min((double)(index + 1) / bars.Length, played) / step));
             for (int point = (int)(start / step); point < last; point++)
-                bars[index] = Math.Max(bars[index], points[point]);
+            {
+                if (points[point] == 0)
+                    continue;
+                sum += points[point];
+                known++;
+            }
+            if (known > 0)
+                bars[index] = Math.Max(bars[index], (byte)((sum + known / 2) / known));
         }
     }
 

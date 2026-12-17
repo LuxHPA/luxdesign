@@ -19,7 +19,7 @@ public sealed class WaveformBarsTests
 
         WaveformBars.Raise([10, 20, 30, 40, 50, 60, 70, 80], 0.125, 0.5, bars);
 
-        Assert.Equal([20, 40, 0, 0], bars);
+        Assert.Equal([15, 35, 0, 0], bars);
     }
 
     /// <summary>
@@ -32,24 +32,24 @@ public sealed class WaveformBarsTests
 
         WaveformBars.Raise([10, 20, 0, 0, 0, 0, 70, 80], 0.125, 1, bars);
 
-        Assert.Equal([20, 0, 0, 80], bars);
+        Assert.Equal([15, 0, 0, 75], bars);
     }
 
     /// <summary>
-    /// A bar is as loud as the loudest point in it
+    /// A bar is the mean of the known points in it: a stretch partly skipped by a seek takes the points it has
     /// </summary>
     [Fact]
-    public void ABarTakesItsLoudestPoint()
+    public void ABarTakesTheMeanOfItsKnownPoints()
     {
         byte[] bars = new byte[2];
 
-        WaveformBars.Raise([5, 200, 9, 1, 3, 2], 1.0 / 6, 1, bars);
+        WaveformBars.Raise([5, 200, 0, 1, 3, 2], 1.0 / 6, 1, bars);
 
-        Assert.Equal([200, 3], bars);
+        Assert.Equal([103, 2], bars);
     }
 
     /// <summary>
-    /// The bar the cursor is in takes only the points that started before it, and grows as the cursor moves on
+    /// The bar the cursor is in takes only the points that started before it, and takes the next ones as the cursor moves on
     /// between two messages
     /// </summary>
     [Fact]
@@ -59,10 +59,10 @@ public sealed class WaveformBarsTests
         byte[] bars = new byte[2];
 
         WaveformBars.Raise(points, 0.125, 0.1875, bars);
-        Assert.Equal([20, 0], bars);
+        Assert.Equal([15, 0], bars);
 
         WaveformBars.Raise(points, 0.125, 0.525, bars);
-        Assert.Equal([40, 50], bars);
+        Assert.Equal([25, 50], bars);
     }
 
     /// <summary>
