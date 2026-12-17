@@ -78,6 +78,11 @@ public static class LuxShape
     /// </summary>
     public const double StrokeLight = 2;
 
+    /// <summary>
+    /// The distance of the focus ring from the shape it surrounds
+    /// </summary>
+    public const double FocusOffset = 3;
+
     #endregion
 
     #region Classes

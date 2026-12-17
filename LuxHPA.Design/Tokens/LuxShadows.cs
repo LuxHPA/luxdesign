@@ -5,4 +5,14 @@ namespace LuxHPA.Design.Tokens;
 /// </summary>
 /// <param name="Light">The layers in the light theme</param>
 /// <param name="Dark">The layers in the dark theme</param>
-public sealed record LuxShadows(IReadOnlyList<LuxShadow> Light, IReadOnlyList<LuxShadow> Dark);
+public sealed record LuxShadows(IReadOnlyList<LuxShadow> Light, IReadOnlyList<LuxShadow> Dark)
+{
+    #region Properties
+
+    /// <summary>
+    /// The room the widest layer of either theme takes around the shape: its blur
+    /// </summary>
+    public double Reach => this.Light.Concat(this.Dark).Max(layer => layer.Blur);
+
+    #endregion
+}
