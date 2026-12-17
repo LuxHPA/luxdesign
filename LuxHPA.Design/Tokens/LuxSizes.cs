@@ -167,5 +167,25 @@ public static class LuxSizes
     /// </summary>
     public const double GridCellMinTablet = 164;
 
+    /// <summary>
+    /// The cover of a card of a shelf on the phone
+    /// </summary>
+    public const double ShelfCover = 124;
+
+    /// <summary>
+    /// The cover of a card of a shelf on the tablet
+    /// </summary>
+    public const double ShelfCoverTablet = 148;
+
+    /// <summary>
+    /// The cover of the heading of a detail on the phone
+    /// </summary>
+    public const double DetailCover = 148;
+
+    /// <summary>
+    /// The cover of the heading of a detail on the tablet
+    /// </summary>
+    public const double DetailCoverTablet = 220;
+
     #endregion
 }
