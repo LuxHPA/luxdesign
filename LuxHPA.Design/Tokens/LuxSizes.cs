@@ -73,11 +73,6 @@ public static class LuxSizes
     public const double RowFilterDesktop = 60;
 
     /// <summary>
-    /// A filter of the chain on the phone
-    /// </summary>
-    public const double RowFilterPhone = 48;
-
-    /// <summary>
     /// The drawing of an icon button; its touch area is <see cref="TouchMin"/>
     /// </summary>
     public const double IconButton = 40;
@@ -106,11 +101,6 @@ public static class LuxSizes
     /// The line of the value of a field
     /// </summary>
     public const double FieldHeight = 36;
-
-    /// <summary>
-    /// The label above a field
-    /// </summary>
-    public const double FieldLabelHeight = 16;
 
     /// <summary>
     /// The distance between the label and the value of a field

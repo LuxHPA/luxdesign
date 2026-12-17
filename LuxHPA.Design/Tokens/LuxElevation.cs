@@ -7,30 +7,6 @@ namespace LuxHPA.Design.Tokens;
 /// </summary>
 public static class LuxElevation
 {
-    #region Constants
-
-    /// <summary>
-    /// The page, on <see cref="LuxColors.SurfaceBg"/>
-    /// </summary>
-    public const int PageLevel = 0;
-
-    /// <summary>
-    /// A card, on <see cref="LuxColors.Surface1"/>
-    /// </summary>
-    public const int CardLevel = 1;
-
-    /// <summary>
-    /// A dropdown menu and the snackbar
-    /// </summary>
-    public const int MenuLevel = 2;
-
-    /// <summary>
-    /// A sheet and a dialog
-    /// </summary>
-    public const int SheetLevel = 3;
-
-    #endregion
-
     #region Static fields
 
     /// <summary>

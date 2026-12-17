@@ -15,11 +15,6 @@ public static class LuxMotion
     public const double PageOffset = 16;
 
     /// <summary>
-    /// The distance from the bottom a sheet enters from, while it fades in
-    /// </summary>
-    public const double SheetOffset = 24;
-
-    /// <summary>
     /// The distance from the bottom the snackbar enters from
     /// </summary>
     public const double SnackbarOffset = 12;

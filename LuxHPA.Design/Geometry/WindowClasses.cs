@@ -43,12 +43,5 @@ public static class WindowClasses
         : width < TabletLandscapeMinWidth ? WindowClass.TabletPortrait
         : WindowClass.TabletLandscape;
 
-    /// <summary>
-    /// The class of a page of LuxDSP
-    /// </summary>
-    /// <param name="width">The width of the page</param>
-    /// <returns><see cref="WindowClass.PhonePortrait"/> up to <see cref="WebPhoneMaxWidth"/>, otherwise <see cref="WindowClass.Desktop"/></returns>
-    public static WindowClass ForWeb(double width) => width <= WebPhoneMaxWidth ? WindowClass.PhonePortrait : WindowClass.Desktop;
-
     #endregion
 }
