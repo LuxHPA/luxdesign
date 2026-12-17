@@ -34,17 +34,17 @@ public sealed record LuxFrame(
     /// <summary>
     /// The portrait phone, and LuxDSP up to <see cref="WindowClasses.WebPhoneMaxWidth"/>
     /// </summary>
-    public static readonly LuxFrame Phone = new LuxFrame(44, 10, 70, 20, 112, 50, 58, 21, 34, false, 64);
+    public static readonly LuxFrame Phone = new LuxFrame(40, 0, 48, 20, 112, 50, 58, 21, 34, false, 64);
 
     /// <summary>
     /// The landscape phone, and LuxDSP lower than <see cref="WindowClasses.PhoneLandscapeMaxHeight"/>
     /// </summary>
-    public static readonly LuxFrame PhoneLandscape = new LuxFrame(40, 8, 62, 20, 88, 44, 40, 19, 30, false, 64);
+    public static readonly LuxFrame PhoneLandscape = new LuxFrame(36, 0, 43, 20, 88, 44, 40, 19, 30, false, 64);
 
     /// <summary>
     /// The tablet, portrait and landscape
     /// </summary>
-    public static readonly LuxFrame Tablet = new LuxFrame(58, 14, 96, 28, 120, 54, 62, 22, 36, false, 64);
+    public static readonly LuxFrame Tablet = new LuxFrame(53, 0, 65, 28, 120, 54, 62, 22, 36, false, 64);
 
     /// <summary>
     /// LuxDSP on the desktop
