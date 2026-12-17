@@ -38,12 +38,12 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     /// <summary>
     /// The thickness of a ribbon along the left side
     /// </summary>
-    public const double SideThickness = 11;
+    public const double SideThickness = 6;
 
     /// <summary>
     /// The thickness of a ribbon along its straight run
     /// </summary>
-    public const double RunThickness = 9;
+    public const double RunThickness = 5;
 
     /// <summary>
     /// The pull of the outer corner of a ribbon, down from the edge, at the left
@@ -113,7 +113,7 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     /// <summary>
     /// The opacity of the veil at the left, fading to <see cref="VeilEnd"/> at the chip
     /// </summary>
-    public const double VeilStart = 0.22;
+    public const double VeilStart = 0.10;
 
     /// <summary>
     /// The opacity of the veil at the chip
