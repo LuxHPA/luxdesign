@@ -100,7 +100,7 @@ public static class LuxIcons
     public static readonly LuxIcon Retry = new LuxIcon("refresh-cw");
 
     /// <summary>
-    /// The placeholder of a track or an album; <c>music</c> in the design system, <c>eighth-notes</c> in the release
+    /// The placeholder of a track or an album: eighth notes, <c>eighth-notes</c>
     /// </summary>
     public static readonly LuxIcon TrackPlaceholder = new LuxIcon("eighth-notes");
 
@@ -185,7 +185,7 @@ public static class LuxIcons
     public static readonly LuxIcon Clear = new LuxIcon("x");
 
     /// <summary>
-    /// Delete; <c>trash-2</c> in the design system, <c>trash</c> in the release
+    /// Delete: a bin, <c>trash</c>
     /// </summary>
     public static readonly LuxIcon Delete = new LuxIcon("trash");
 
@@ -205,12 +205,12 @@ public static class LuxIcons
     public static readonly LuxIcon Info = new LuxIcon("info");
 
     /// <summary>
-    /// A warning; <c>triangle-alert</c> in the design system, <c>triangle-exclamation-point</c> in the release
+    /// A warning: an exclamation point in a triangle, <c>triangle-exclamation-point</c>
     /// </summary>
     public static readonly LuxIcon Warning = new LuxIcon("triangle-exclamation-point");
 
     /// <summary>
-    /// An error; <c>circle-alert</c> in the design system, <c>circle-exclamation-point</c> in the release
+    /// An error: an exclamation point in a circle, <c>circle-exclamation-point</c>
     /// </summary>
     public static readonly LuxIcon Error = new LuxIcon("circle-exclamation-point");
 
@@ -225,7 +225,7 @@ public static class LuxIcons
     public static readonly LuxIcon RecentlyAdded = new LuxIcon("calendar-plus");
 
     /// <summary>
-    /// Recently played; <c>history</c> in the plan, <c>rotate-ccw-clock</c> in the release
+    /// Recently played: a clock with an arrow turning back, <c>rotate-ccw-clock</c>
     /// </summary>
     public static readonly LuxIcon RecentlyPlayed = new LuxIcon("rotate-ccw-clock");
 
