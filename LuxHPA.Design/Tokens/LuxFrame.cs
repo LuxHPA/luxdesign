@@ -39,7 +39,7 @@ public sealed record LuxFrame(
     /// <summary>
     /// The landscape phone, and LuxDSP lower than <see cref="WindowClasses.PhoneLandscapeMaxHeight"/>
     /// </summary>
-    public static readonly LuxFrame PhoneLandscape = new LuxFrame(36, 0, 43, 20, 88, 44, 40, 19, 30, false, 64);
+    public static readonly LuxFrame PhoneLandscape = new LuxFrame(36, 0, 43, 20, 112, 44, 40, 19, 30, false, 64);
 
     /// <summary>
     /// The tablet, portrait and landscape
