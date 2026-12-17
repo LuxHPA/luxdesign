@@ -1,15 +1,21 @@
 # LuxDesign
 
 The design system of [LuxHPA](https://luxhpa.github.io): the tokens (colours, type, shapes, spacing,
-sizes, frame, elevation, motion), the geometry of the chip and of the tapered title, the window
-classes, the fonts and the icons, shared by the LuxDroid app and the interface of LuxDSP.
+sizes, frame, elevation, motion), the geometry, the fonts and the icons, shared by the LuxDroid app
+and the interface of LuxDSP.
 
-- `LuxHPA.Design` holds the tokens as C# and the original font and icon files. LuxDroid and the
-  interface of LuxDSP read it directly.
-- `LuxHPA.Design.Generator` writes the Android resources from it: the colours Android draws with
-  and a vector drawable for each icon in use. The LuxDroid build runs it; nothing it writes is
+- `LuxHPA.Design` holds the tokens and the geometry as C#, and the original font and icon files.
+  LuxDroid and the interface of LuxDSP read it directly. The geometry covers the chip, the tapered
+  title, the shoulder of the stem, the window classes, the wings of the player, and the waveform:
+  the measures of its bars, their height from the envelope and their placement behind the cursor,
+  with the thread where a bar is missing.
+- `LuxHPA.Design.Generator` writes the Android resources from it: the colours Android draws with in
+  `values` and `values-night`, the motion of a page in `values` and `interpolator`, and a vector
+  drawable for each icon in use in `drawable`. The LuxDroid build runs it; nothing it writes is
   committed.
-- `LuxHPA.Design.Tests` checks the contrast of the colours against WCAG 2.1 AA.
+- `LuxHPA.Design.Tests` checks the contrast of the colours against WCAG 2.1 AA, the bars of the
+  waveform cut at the cursor (`WaveformBarsTests`) and their placement with the thread
+  (`WaveformTrackTests`).
 
 ## Fonts and icons
 
