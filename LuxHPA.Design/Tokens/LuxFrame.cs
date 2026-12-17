@@ -32,7 +32,7 @@ public sealed record LuxFrame(
     #region Static fields
 
     /// <summary>
-    /// The portrait phone, and LuxDSP up to <see cref="WindowClasses.WebPhoneMaxWidth"/>
+    /// The portrait phone, and LuxDSP narrower than <see cref="WindowClasses.TabletMinWidth"/>
     /// </summary>
     public static readonly LuxFrame Phone = new LuxFrame(40, 0, 48, 20, 112, 50, 58, 21, 34, false, 64);
 

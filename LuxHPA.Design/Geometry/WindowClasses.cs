@@ -13,7 +13,7 @@ public static class WindowClasses
     public const double PhoneLandscapeMaxHeight = 480;
 
     /// <summary>
-    /// A window of the app at least this wide is a tablet
+    /// A window of the app at least this wide is a tablet; a page of LuxDSP narrower than this is a phone
     /// </summary>
     public const double TabletMinWidth = 600;
 
@@ -21,11 +21,6 @@ public static class WindowClasses
     /// A tablet window at least this wide is a landscape tablet
     /// </summary>
     public const double TabletLandscapeMinWidth = 840;
-
-    /// <summary>
-    /// A page of LuxDSP up to this width takes the frame of the phone
-    /// </summary>
-    public const double WebPhoneMaxWidth = 640;
 
     #endregion
 

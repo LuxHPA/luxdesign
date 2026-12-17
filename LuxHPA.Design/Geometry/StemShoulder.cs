@@ -17,7 +17,7 @@ public sealed record StemShoulder(double Top, double Height, double InnerPull, d
     #region Static fields
 
     /// <summary>
-    /// The portrait phone, and LuxDSP up to <see cref="WindowClasses.WebPhoneMaxWidth"/>
+    /// The portrait phone, and LuxDSP narrower than <see cref="WindowClasses.TabletMinWidth"/>
     /// </summary>
     public static readonly StemShoulder Phone = new StemShoulder(12, 66, 24, 4, 30);
 
