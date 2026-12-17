@@ -146,6 +146,31 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     public const double TrackEnd = 10;
 
     /// <summary>
+    /// The distance of each half of the waveform from the axis
+    /// </summary>
+    public const double BarGap = 3;
+
+    /// <summary>
+    /// The room the waveform leaves to the ribbons, from the edge
+    /// </summary>
+    public const double BarRoom = 18;
+
+    /// <summary>
+    /// How fast the waveform falls into the funnel
+    /// </summary>
+    public const double FunnelFall = 1.6;
+
+    /// <summary>
+    /// How far before the chip the waveform has fallen to nothing
+    /// </summary>
+    public const double FunnelTip = 6;
+
+    /// <summary>
+    /// The distance of the ends of the cursor from the top and the bottom of the wings
+    /// </summary>
+    public const double CursorInset = 18;
+
+    /// <summary>
     /// The room between the chip and the light that leaves it
     /// </summary>
     public const double LightGap = 2;
@@ -202,6 +227,27 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     /// Where the left side of a ribbon ends, towards the axis
     /// </summary>
     public double SideEnd => Math.Max(this.Axis - SideAboveAxis, Edge + SideLowest);
+
+    /// <summary>
+    /// The tallest half of a bar of the waveform, before the funnel
+    /// </summary>
+    public double TallestHalf => this.Axis - Edge - BarRoom;
+
+    #endregion
+
+    #region Public methods
+
+    /// <summary>
+    /// The tallest half of a bar of the waveform at <paramref name="x"/>: <see cref="TallestHalf"/> before the funnel,
+    /// then falling with the ribbons to nothing at <see cref="FunnelTip"/> before the mouth
+    /// </summary>
+    /// <param name="x">The place, from the left edge</param>
+    /// <returns>The tallest half there</returns>
+    public double TallestHalfAt(double x)
+    {
+        double funnel = this.FunnelStart;
+        return x < funnel ? this.TallestHalf : Math.Max(0, this.TallestHalf * (1 - Math.Pow((x - funnel) / (Funnel - FunnelTip), FunnelFall)));
+    }
 
     #endregion
 }
