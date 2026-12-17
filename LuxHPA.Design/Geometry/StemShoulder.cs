@@ -22,7 +22,7 @@ public sealed record StemShoulder(double Top, double Height, double InnerPull, d
     public static readonly StemShoulder Phone = new StemShoulder(12, 66, 24, 4, 30);
 
     /// <summary>
-    /// The landscape phone
+    /// The landscape phone, and LuxDSP lower than <see cref="WindowClasses.PhoneLandscapeMaxHeight"/>
     /// </summary>
     public static readonly StemShoulder PhoneLandscape = new StemShoulder(8, 60, 22, 4, 27);
 

@@ -8,7 +8,7 @@ public static class WindowClasses
     #region Constants
 
     /// <summary>
-    /// A window of the app lower than this is a landscape phone
+    /// A window of the app, or a page of LuxDSP, lower than this is a landscape phone
     /// </summary>
     public const double PhoneLandscapeMaxHeight = 480;
 
