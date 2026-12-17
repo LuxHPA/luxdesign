@@ -11,7 +11,7 @@ public static class LuxChips
     /// <summary>
     /// Play and pause of the player
     /// </summary>
-    public const double Hero = 68;
+    public const double Hero = 56;
 
     /// <summary>
     /// The play of a detail
