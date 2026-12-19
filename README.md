@@ -1,6 +1,6 @@
 # LuxDesign
 
-The design system of [LuxHPA](https://luxhpa.github.io): the tokens (colours, type, shapes, spacing,
+The design system of [Lux High Precision Audio](https://luxhpa.github.io): the tokens (colours, type, shapes, spacing,
 sizes, frame, elevation, motion), the geometry, the fonts and the icons, shared by the LuxDroid app
 and the interface of LuxDSP.
 
