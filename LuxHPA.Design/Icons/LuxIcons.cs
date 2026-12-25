@@ -378,6 +378,11 @@ public static class LuxIcons
     public static readonly LuxIcon StepDown = new LuxIcon("chevron-down");
 
     /// <summary>
+    /// Restart and shut down
+    /// </summary>
+    public static readonly LuxIcon Power = new LuxIcon("power");
+
+    /// <summary>
     /// Every icon in use, a function each
     /// </summary>
     public static readonly IReadOnlyList<LuxIcon> All =
@@ -388,7 +393,7 @@ public static class LuxIcons
         Warning, Error, Album, RecentlyAdded, RecentlyPlayed, Services, Playlist, PlayNext, AddToQueue, AddToPlaylist,
         StartRadio, GoToArtist, GoToAlbum, Players, Profiles, Impulses, Diagnostics, Language, ThemeLight, ThemeDark,
         SignOut, Import, Download, Zoom, PanLower, PanHigher, SignalPath, Unlock, Rate, Edit, Log, Reset, StepUp,
-        StepDown,
+        StepDown, Power,
     ];
 
     #endregion
