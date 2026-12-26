@@ -1,0 +1,12 @@
+<!--
+  The project of a server imports this file. A publish for a platform is one executable, its native libraries included,
+  next to the files of the interface; the documentation files of the libraries and the IIS web.config stay out of it.
+-->
+<Project>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
+  </PropertyGroup>
+</Project>
