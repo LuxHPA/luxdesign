@@ -1,0 +1,74 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@using LuxHPA.Api.Client
+@inject IStringLocalizer<PlayerTexts> L
+
+@* Which LuxDSP to use: the one found on the network, or an address and its port *@
+<Yard TOption="bool"
+      TValue="bool"
+      Label="@Label"
+      AriaLabel="@AriaLabel"
+      Items="s_choices"
+      OptionText="@(automatic => L[automatic ? "luxDsp.automatic" : "luxDsp.address"])"
+      Value="Value.Automatic"
+      ValueChanged="@(automatic => ValueChanged.InvokeAsync(Value with { Automatic = automatic }))"
+      Disabled="Disabled" />
+@if (!Value.Automatic)
+{
+    <div class="luxdsp-address">
+        <LuxTextInput Label="@L["luxDsp.address"]" Mono Immediate AutoComplete="off" spellcheck="false" Disabled="Disabled"
+                      Value="@Value.Host" ValueChanged="@(host => ValueChanged.InvokeAsync(Value with { Host = host }))"
+                      Invalid="@(!string.IsNullOrWhiteSpace(Value.Host) && LuxDspAddress.ReadHost(Value.Host) is null)" />
+        <LuxTextInput Label="@L["luxDsp.port"]" Mono Immediate AutoComplete="off" inputmode="numeric" Disabled="Disabled"
+                      Value="@Value.Port" ValueChanged="@(port => ValueChanged.InvokeAsync(Value with { Port = port }))"
+                      Invalid="@(LuxDspAddress.ReadPort(Value.Port) is null)" />
+    </div>
+}
+
+@code {
+    #region Static fields
+
+    /// <summary>
+    /// The one found on the network, then an address
+    /// </summary>
+    private static readonly bool[] s_choices = [true, false];
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The choice; the form that holds it reads its <see cref="LuxDspChoice.Address"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public LuxDspChoice Value { get; set; } = default!;
+
+    /// <summary>
+    /// Raised at each change, also while the address is typed
+    /// </summary>
+    [Parameter]
+    public EventCallback<LuxDspChoice> ValueChanged { get; set; }
+
+    /// <summary>
+    /// The name shown over the choice
+    /// </summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>
+    /// The name read for the choice, where the title of the dialog already shows it
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// The choice cannot be changed, as while it is applied
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    #endregion
+}

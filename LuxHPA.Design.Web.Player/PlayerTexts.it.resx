@@ -36,4 +36,13 @@
   <data name="letters.title" xml:space="preserve">
     <value>Indice alfabetico</value>
   </data>
+  <data name="luxDsp.automatic" xml:space="preserve">
+    <value>Automatico</value>
+  </data>
+  <data name="luxDsp.address" xml:space="preserve">
+    <value>Indirizzo</value>
+  </data>
+  <data name="luxDsp.port" xml:space="preserve">
+    <value>Porta</value>
+  </data>
 </root>

@@ -1,0 +1,7 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* The port has the room of its five digits, and the address the rest. */
+.luxdsp-address { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: var(--lux-space-16); margin-block-start: var(--lux-space-16); }
