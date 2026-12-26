@@ -1,0 +1,27 @@
+
+@* What follows the pointer while items are dragged: the image of the first over that of another, its title and whose it is, or how many they are. With it, the line between the two rows they would be dropped at. The browser shows and moves both *@
+@if (Label is not null)
+{
+    <div class="lux-popup drag-follower" popover="manual" data-follower>
+        <span class="follower-covers @(Label.Images.Count > 1 ? "stacked" : null)">
+            @foreach (string image in Label.Images.Reverse())
+            {
+                <Cover Class="follower-cover" Images="[image]" Icon="LuxIcons.TrackPlaceholder" />
+            }
+        </span>
+        <span class="follower-text"><b>@Label.Title</b><span>@Label.Line</span></span>
+    </div>
+    <div class="drop-line" data-drop-line hidden></div>
+}
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// What is dragged, null while nothing is
+    /// </summary>
+    [Parameter]
+    public DragLabel? Label { get; set; }
+
+    #endregion
+}

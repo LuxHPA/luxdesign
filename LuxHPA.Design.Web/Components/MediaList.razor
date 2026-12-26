@@ -4,24 +4,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
 @typeparam TItem
-@inherits MeasuredComponent
+@inherits SelectableList<TItem>
 @using LuxHPA.Design.Geometry
 @using Microsoft.AspNetCore.Components.Web.Virtualization
-@using Microsoft.JSInterop
 
 @*
-    A list of the library of any length, of which only the part in view is read and drawn: rows, or a grid of covers with
-    as many columns as fit. It scrolls in the ScrollArea around it
+    A list of the library of any length: rows, or a grid of covers with as many columns as fit. The rows are selected as those
+    of a table, the covers each with its own circle
 *@
-<div @ref="Element" class="media-list @(Covers ? "covers" : null)" style="@FormattableString.Invariant($"--columns:{_grid.Columns}")" data-row-height="@FormattableString.Invariant($"{_grid.RowHeight}")">
+<div @ref="Element" class="media-list @(Covers ? "covers" : null)" style="@FormattableString.Invariant($"--columns:{_grid.Columns}")" @attributes="Attributes">
     @if (Width > 0)
     {
-        <Virtualize @ref="_rows" TItem="Row" Context="row" ItemsProvider="RowsAsync" ItemSize="@((float)_grid.RowHeight)">
+        <Virtualize @ref="_rows" TItem="Line" Context="line" ItemsProvider="LinesAsync" ItemSize="@((float)_grid.RowHeight)">
             <ItemContent>
                 <div class="media-line">
-                    @foreach (TItem item in row.Items)
+                    @foreach (ListItem<TItem> item in line.Items)
                     {
-                        @ChildContent(item)
+                        <div class="media-item" @attributes="Row(item.Index)">@ChildContent(item)</div>
                     }
                 </div>
             </ItemContent>
@@ -30,82 +29,38 @@ SPDX-License-Identifier: GPL-3.0-or-later
             </Placeholder>
         </Virtualize>
     }
+    <DragFollower Label="Follower" />
 </div>
 
 @code {
     #region Fields
 
     /// <summary>
-    /// The columns and the height of a row in the width of the page
+    /// The columns and the height of a line in the width of the page
     /// </summary>
     private CoverGrid _grid = new CoverGrid(1, LuxSizes.RowMediaDesktop);
 
     /// <summary>
-    /// The first row in view
+    /// The lines drawn, once the list is measured
     /// </summary>
-    private int _first;
-
-    /// <summary>
-    /// The item last scrolled to, which stands for its row while the row is the first in view
-    /// </summary>
-    private int _target;
-
-    /// <summary>
-    /// The rows drawn, once the list is measured
-    /// </summary>
-    private Virtualize<Row>? _rows;
+    private Virtualize<Line>? _rows;
 
     #endregion
 
     #region Public methods
 
-    /// <summary>
-    /// Scrolls to the row of an item, as the first of a letter
-    /// </summary>
-    /// <param name="index">The index of the item in the list</param>
-    /// <returns>A task that completes when the list has scrolled</returns>
-    public async Task ScrollToAsync(int index)
-    {
-        this._target = index;
-        await this.Script.ScrollToRowAsync(this.Element, index / this._grid.Columns);
-        await this.FirstChanged.InvokeAsync(index);
-    }
-
-    /// <summary>
-    /// Reads the list again from its top, as after its filter or its order changed
-    /// </summary>
-    /// <returns>A task that completes when the rows in view are read</returns>
-    public async Task ResetAsync()
+    /// <inheritdoc />
+    public override async Task RefreshAsync()
     {
         if (this._rows is null)
             return;
-        await this.ScrollToAsync(0);
         await this._rows.RefreshDataAsync();
         this.StateHasChanged();
-    }
-
-    /// <summary>
-    /// Takes the first row in view from the browser
-    /// </summary>
-    /// <param name="row">The index of the row</param>
-    /// <returns>A task that completes when the page follows it</returns>
-    [JSInvokable]
-    public Task OnFirstRowAsync(int row)
-    {
-        this._first = row;
-        return this.FirstChanged.InvokeAsync(this._target / this._grid.Columns == row ? this._target : row * this._grid.Columns);
     }
 
     #endregion
 
     #region Protected methods
-
-    /// <inheritdoc />
-    protected override async Task WatchAsync(DotNetObjectReference<MeasuredComponent> self)
-    {
-        await base.WatchAsync(self);
-        await this.Script.WatchFirstRowAsync(this.Element, self);
-    }
 
     /// <inheritdoc />
     protected override async Task MeasuredAsync()
@@ -114,14 +69,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
             return;
 
         int columns = this._grid.Columns;
-        int item = this._first * columns;
+        int item = this.First;
 
         this._grid = CoverGrid.Fit(this.Width);
         if (this._rows is null || this._grid.Columns == columns)
             return;
-        // The rows hold other items now: the one at the top stays there
-        await this._rows.RefreshDataAsync();
-        this.StateHasChanged();
+        // The lines hold other items now: the one at the top stays there
+        await this.RefreshAsync();
         await this.ScrollToAsync(item);
     }
 
@@ -130,33 +84,38 @@ SPDX-License-Identifier: GPL-3.0-or-later
     #region Private methods
 
     /// <summary>
-    /// Reads the items of the rows in view
+    /// Reads the items of the lines in view
     /// </summary>
-    /// <param name="request">The rows</param>
-    /// <returns>The rows with their items, and how many rows the list has</returns>
-    private async ValueTask<ItemsProviderResult<Row>> RowsAsync(ItemsProviderRequest request)
+    /// <param name="request">The lines</param>
+    /// <returns>The lines with their items, and how many lines the list has</returns>
+    private async ValueTask<ItemsProviderResult<Line>> LinesAsync(ItemsProviderRequest request)
     {
         int columns = this._grid.Columns;
-        ItemsProviderResult<TItem> items = await this.ItemsProvider(new ItemsProviderRequest(request.StartIndex * columns, request.Count * columns, request.CancellationToken));
+        int first = request.StartIndex * columns;
+        ItemsProviderResult<TItem> items = await this.ReadAsync(new ItemsProviderRequest(first, request.Count * columns, request.CancellationToken));
 
-        return new ItemsProviderResult<Row>(items.Items.Chunk(columns).Select(row => new Row(row)).ToList(), (items.TotalItemCount + columns - 1) / columns);
+        return new ItemsProviderResult<Line>(items.Items.Select((item, index) => new ListItem<TItem>(first + index, item)).Chunk(columns).Select(line => new Line(line)).ToList(), (items.TotalItemCount + columns - 1) / columns);
     }
 
     #endregion
 
     #region Properties
 
-    /// <summary>
-    /// Reads a part of the list
-    /// </summary>
-    [Parameter, EditorRequired]
-    public ItemsProviderDelegate<TItem> ItemsProvider { get; set; } = default!;
+    /// <inheritdoc />
+    protected override bool Picks => !this.Covers && base.Picks;
+
+    /// <inheritdoc />
+    protected override int PerLine => this._grid.Columns;
+
+    /// <inheritdoc />
+    protected override double LineHeight => this._grid.RowHeight;
 
     /// <summary>
-    /// How an item is drawn: a <see cref="MediaRow"/>, or a <see cref="CoverCell"/> with <see cref="Covers"/>
+    /// How an item is drawn: a <see cref="MediaRow"/> or a <see cref="QueueRow"/>, or a <see cref="CoverCell"/> with
+    /// <see cref="Covers"/>
     /// </summary>
     [Parameter, EditorRequired]
-    public RenderFragment<TItem> ChildContent { get; set; } = default!;
+    public RenderFragment<ListItem<TItem>> ChildContent { get; set; } = default!;
 
     /// <summary>
     /// The items are covers in a grid, rather than rows
@@ -164,21 +123,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
     [Parameter]
     public bool Covers { get; set; }
 
-    /// <summary>
-    /// Raised with the index of the first item in view when it changes, or of the item scrolled to in the first row
-    /// </summary>
-    [Parameter]
-    public EventCallback<int> FirstChanged { get; set; }
-
     #endregion
 
     #region Classes
 
     /// <summary>
-    /// A row drawn at once
+    /// The items drawn on a line
     /// </summary>
-    /// <param name="Items">Its items</param>
-    private sealed record Row(IReadOnlyList<TItem> Items);
+    /// <param name="Items">The items</param>
+    private sealed record Line(IReadOnlyList<ListItem<TItem>> Items);
 
     #endregion
 }

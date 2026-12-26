@@ -1,0 +1,69 @@
+
+@* A row of the queue: the cover, the title and the artist, the handle that moves it, which appears under the pointer, the time and the ⋮; the one that plays has the light under it, those already played are faded *@
+<div class="queue-row @(Playing ? "playing" : null) @(Past ? "past" : null)">
+    <Cover Class="queue-cover" Images="Images" Icon="LuxIcons.TrackPlaceholder" />
+    <div class="queue-text" role="gridcell">
+        <span class="queue-title" data-marquee><span class="marquee-text">@Title</span></span>
+        <span class="queue-artist" data-marquee><span class="marquee-text">@Artist</span></span>
+    </div>
+    @if (Movable)
+    {
+        <RowGrip />
+    }
+    <span class="queue-time" role="gridcell">@Time</span>
+    <div class="queue-more" role="gridcell"><MoreMenu TabIndex="-1" Of="@Title">@Menu</MoreMenu></div>
+</div>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The title of the track
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The artist of the track, as text or as a link
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Artist { get; set; }
+
+    /// <summary>
+    /// The length of the track
+    /// </summary>
+    [Parameter]
+    public string? Time { get; set; }
+
+    /// <summary>
+    /// The addresses of the images, as <see cref="Cover.Images"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Images { get; set; } = [];
+
+    /// <summary>
+    /// The track that plays
+    /// </summary>
+    [Parameter]
+    public bool Playing { get; set; }
+
+    /// <summary>
+    /// The track already played
+    /// </summary>
+    [Parameter]
+    public bool Past { get; set; }
+
+    /// <summary>
+    /// The row can be dragged to another place
+    /// </summary>
+    [Parameter]
+    public bool Movable { get; set; }
+
+    /// <summary>
+    /// The items of the ⋮, <see cref="LuxMenuItem"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RenderFragment? Menu { get; set; }
+
+    #endregion
+}

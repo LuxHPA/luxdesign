@@ -87,7 +87,7 @@
 
 /*
     The stem that bends into the thread of the foot, in three pieces over one gradient: the shoulder, the straight part
-    and the bend, whose first pixel the straight part covers.
+    and the bend, whose first pixel the straight part covers as it does the last one of the shoulder, so that no seam shows at any zoom.
 */
 .ribbon {
   position: fixed;
@@ -98,7 +98,7 @@
   width: var(--lux-stem-bend-reach);
   background: linear-gradient(var(--lux-ribbon-1), var(--lux-ribbon-2), var(--lux-ribbon-3));
   pointer-events: none;
-  --straight: linear-gradient(#000, #000) 0 var(--lux-stem-shoulder) / var(--lux-stem) calc(100% - var(--lux-stem-shoulder) - var(--lux-stem-bend) + 1px) no-repeat;
+  --straight: linear-gradient(#000, #000) 0 calc(var(--lux-stem-shoulder) - 1px) / var(--lux-stem) calc(100% - var(--lux-stem-shoulder) - var(--lux-stem-bend) + 2px) no-repeat;
   -webkit-mask: var(--lux-stem-shoulder-mask) 0 0 / var(--lux-stem) var(--lux-stem-shoulder) no-repeat, var(--straight), var(--lux-stem-bend-mask) 0 100% / 100% var(--lux-stem-bend) no-repeat;
   mask: var(--lux-stem-shoulder-mask) 0 0 / var(--lux-stem) var(--lux-stem-shoulder) no-repeat, var(--straight), var(--lux-stem-bend-mask) 0 100% / 100% var(--lux-stem-bend) no-repeat;
 }
@@ -141,6 +141,10 @@
 .side-nav ::deep .nav-item.active .nav-label { font-weight: var(--lux-type-item-active-weight); }
 .side-nav ::deep .nav-item::before { content: ''; position: absolute; inset: 0 0 0 calc(var(--lux-stem) + 6px); border-radius: var(--lux-radius-12); background: var(--lux-text-1); opacity: 0; transition: opacity var(--lux-motion-press); }
 .side-nav ::deep .nav-item[inert] { opacity: .38; }
+/* While items are dragged, what cannot take them steps back; a closed list opens under them. */
+[data-dragging="out"] .side-nav ::deep .nav-item:not([data-drop], [data-opens]:has([aria-expanded="false"]) > *),
+[data-dragging="out"] .side-nav ::deep .group-title,
+[data-dragging="out"] .side > .stem-commands { opacity: .38; }
 
 /* The page between the top of the window and the foot: its header on what is behind it, its parts below. */
 .wide > .frame-content { display: flex; flex-direction: column; height: calc(100dvh - var(--lux-foot)); min-height: 0; padding-block-end: 0; overflow: hidden; }

@@ -9,4 +9,6 @@
 .lux-cover > ::deep .cover-icon { width: max(var(--lux-icon), 30%); height: auto; }
 .cover-images { position: absolute; inset: 0; display: grid; }
 .cover-images img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* An image that does not load leaves the icon to be seen. */
+.cover-images img[data-failed] { visibility: hidden; }
 .mosaic { grid-template: 1fr 1fr / 1fr 1fr; }

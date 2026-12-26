@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // The parts of the music pages that answer in the browser, before the server knows: the sliders under the pointer, the
-// shelves, the fades of a list, the letter index, and the measures that lists and the track line take from the page.
+// shelves, the fades of a list, the letter index, the rows selected and dragged, the position of the
+// track, and the measures that lists and the track line take from the page.
 
 /** Calls back with each element of a selector that appears, or whose attributes named change. */
 function follow(selector, attributes, found) {
@@ -44,12 +45,16 @@ function drawSlider(slider, input, value) {
   slider.style.setProperty('--share', room > 0 ? Math.max(0, Math.min(1, (value - minimum) / room)) : 0);
 }
 
-/** Moves a slider nobody holds to the value of the server. */
+/** The value now of the sliders that move on by themselves. */
+const moving = new WeakMap();
+
+/** Moves a slider nobody holds to the value of the server, or to where it moved on since. */
 function followServer(slider) {
   const input = slider.querySelector('input');
   if (slider.dataset.held === undefined) {
-    input.value = slider.dataset.value;
-    drawSlider(slider, input, Number(slider.dataset.value));
+    const value = moving.get(slider)?.() ?? Number(slider.dataset.value);
+    input.value = value;
+    drawSlider(slider, input, value);
   }
 }
 follow(SLIDER, ['data-value', 'min', 'max'], followServer);
@@ -105,6 +110,80 @@ document.addEventListener('keydown', (event) => {
     event.target.value = Number(event.target.value) + way * Number(slider.dataset.keyStep);
     event.target.dispatchEvent(new Event('input', { bubbles: true }));
     event.target.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+});
+
+// The track: between two states of the server its position moves on here, with the time beside its title
+
+const TRACK_LINE = '[data-track-line]';
+
+/** The milliseconds between two drawings of the position. */
+const TRACK_TICK = 250;
+
+/** The timers of the lines that move. */
+const ticking = new WeakMap();
+
+/** A time as m:ss, or h:mm:ss from one hour. */
+function clock(seconds) {
+  const whole = Math.max(0, Math.floor(seconds));
+  const pair = (value) => String(value).padStart(2, '0');
+  const hours = Math.floor(whole / 3600);
+  const minutes = Math.floor(whole / 60) % 60;
+  return `${hours ? `${hours}:${pair(minutes)}` : minutes}:${pair(whole % 60)}`;
+}
+
+/** Takes the position of a track from the server, and moves it on while the track plays. */
+function followTrack(line) {
+  const slider = line.querySelector(SLIDER);
+  const input = slider.querySelector('input');
+  const time = line.closest('.track-bar').querySelector('[data-track-time]');
+  const from = Number(slider.dataset.value);
+  const since = performance.now();
+  const length = Number(input.max);
+  const moves = line.dataset.moves !== undefined;
+  const now = () => {
+    const position = from + (moves ? (performance.now() - since) / 1000 : 0);
+    return length > 0 ? Math.min(position, length) : position;
+  };
+  const draw = () => {
+    if (!line.isConnected) {
+      clearInterval(ticking.get(line));
+      return;
+    }
+    const text = length > 0 ? `${clock(now())} / ${clock(length)}` : clock(now());
+    followServer(slider);
+    input.setAttribute('aria-valuetext', text);
+    if (time && time.textContent !== text) {
+      time.textContent = text;
+    }
+  };
+
+  clearInterval(ticking.get(line));
+  moving.set(slider, now);
+  draw();
+  if (moves) {
+    ticking.set(line, setInterval(draw, TRACK_TICK));
+  }
+}
+follow(TRACK_LINE, ['data-anchor'], followTrack);
+
+// Covers: an image that does not load gives its place to the icon under it, until another one loads
+
+const COVER_IMAGE = '.cover-images > img';
+
+document.addEventListener('error', (event) => {
+  if (event.target instanceof Element && event.target.matches(COVER_IMAGE)) {
+    event.target.dataset.failed = '';
+  }
+}, true);
+document.addEventListener('load', (event) => {
+  if (event.target instanceof Element && event.target.matches(COVER_IMAGE)) {
+    delete event.target.dataset.failed;
+  }
+}, true);
+document.querySelectorAll(COVER_IMAGE).forEach((image) => {
+  if (image.complete && image.naturalWidth === 0 && image.currentSrc) {
+    image.dataset.failed = '';
   }
 });
 
@@ -236,10 +315,11 @@ export function watchWidth(element, component) {
   observer.observe(element);
 }
 
-/** The element a list scrolls in, and where the list starts in it. */
+/** The element a list scrolls in, and how far it scrolls to bring the list to its top. */
 function scrollerOf(list) {
   const scroller = list.closest('[data-scroller]');
-  return { scroller, top: list.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop };
+  const room = parseFloat(getComputedStyle(scroller).paddingTop);
+  return { scroller, top: list.getBoundingClientRect().top - scroller.getBoundingClientRect().top - room + scroller.scrollTop };
 }
 
 /** Tells a list its first row in view, at each change, until the list goes; the list keeps the height of a row in data-row-height. */
@@ -265,3 +345,226 @@ export function scrollToRow(list, row) {
   const { scroller, top } = scrollerOf(list);
   scroller.scrollTop = top + row * Number(list.dataset.rowHeight);
 }
+
+// Lists: the rows are selected, played and dragged here, and the list keeps the selection. The list itself has the focus
+
+const LIST = '[data-list]';
+
+/** The component of each list. */
+const lists = new WeakMap();
+
+/** Gives a list its component, which its rows are selected and dragged for. */
+export function watchList(list, component) {
+  lists.set(list, component);
+}
+
+/** The item of a list an event happened on, unless it happened on a command of the item or in its menu. */
+function itemOf(event) {
+  const item = around(event, 'button, [popover]') ? null : around(event, '[data-item]');
+  const list = item?.closest(LIST);
+  return list && lists.has(list) ? { item, list, index: Number(item.dataset.item), component: lists.get(list) } : null;
+}
+
+/** The rows of a list, and the part of the page they are seen in: under the heading, above the fade of the end. */
+function viewOf(list) {
+  const scroller = list.closest('[data-scroller]');
+  const style = getComputedStyle(scroller);
+  const bounds = scroller.getBoundingClientRect();
+  return {
+    scroller,
+    height: Number(list.dataset.rowHeight),
+    rows: (list.querySelector('[data-rows]') ?? list).getBoundingClientRect(),
+    top: bounds.top + parseFloat(style.paddingTop) + (list.querySelector('thead')?.offsetHeight ?? 0),
+    bottom: bounds.bottom - parseFloat(style.paddingBottom),
+  };
+}
+
+/** Scrolls a list as little as shows a row, drawn or not. */
+function reveal(list, index) {
+  const view = viewOf(list);
+  const drawn = list.querySelector(`[data-item="${index}"]`)?.getBoundingClientRect();
+  const top = drawn?.top ?? view.rows.top + index * view.height;
+  view.scroller.scrollTop += Math.min(0, top - view.top) + Math.max(0, top + view.height - view.bottom);
+}
+
+document.addEventListener('click', (event) => {
+  const found = itemOf(event);
+  if (found?.list.dataset.picks !== undefined && !around(event, 'a[href]')) {
+    found.component.invokeMethodAsync('OnPickAsync', found.index, event.shiftKey, navigator.platform.startsWith('Mac') ? event.metaKey : event.ctrlKey);
+  }
+});
+document.addEventListener('dblclick', (event) => {
+  const found = itemOf(event);
+  if (found?.list.dataset.picks !== undefined && !around(event, 'a[href]')) {
+    found.component.invokeMethodAsync('OnRunAsync', found.index);
+  }
+});
+/** A menu opened on a row out of the selection is for that row alone. */
+document.addEventListener('contextmenu', (event) => {
+  const found = itemOf(event);
+  if (found?.item.getAttribute('aria-selected') === 'false' && !around(event, 'a[href]')) {
+    found.component.invokeMethodAsync('OnPickAsync', found.index, false, false);
+  }
+});
+document.addEventListener('keydown', async (event) => {
+  const list = event.target;
+  if (!(list instanceof Element) || !list.matches(`${LIST}[data-picks]`) || event.defaultPrevented || event.altKey) {
+    return;
+  }
+  const command = event.ctrlKey || event.metaKey;
+  const all = command && event.key.toLowerCase() === 'a';
+  const taken = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Enter'].includes(event.key)
+    || (event.key === 'Escape' && list.dataset.picking !== undefined) || (event.key === 'Delete' && list.dataset.removes !== undefined);
+  if (!all && (command || !taken)) {
+    return;
+  }
+  event.preventDefault();
+  const view = viewOf(list);
+  const row = await lists.get(list).invokeMethodAsync('OnKeyAsync', all ? 'a' : event.key, event.shiftKey, Math.max(1, Math.floor((view.bottom - view.top) / view.height) - 1));
+  if (row !== null) {
+    reveal(list, row);
+  }
+});
+
+// Dragging: the items of a list follow the pointer on something that takes them, or between two rows of their own list
+
+/** The pixels the pointer moves before a press becomes a drag. */
+const DRAG_START = 5;
+
+/** The milliseconds the pointer stays on a closed list of the navigation before it opens. */
+const DRAG_OPENS = 600;
+
+/** The distance from the end of a list within which it scrolls, and the most it scrolls at each frame. */
+const DRAG_EDGE = 40;
+const DRAG_SPEED = 14;
+
+/** Scrolls a list the pointer holds something near an end of, the faster the nearer. */
+function scrollAtEdge(scroller, top, bottom, y) {
+  const near = Math.min(0, y - top - DRAG_EDGE) + Math.max(0, y - bottom + DRAG_EDGE);
+  scroller.scrollTop += DRAG_SPEED * Math.max(-1, Math.min(1, near / DRAG_EDGE));
+}
+
+/** Carries an item, and those selected with it, until the pointer lets them go. */
+async function drag({ list, index, component }, inside, pointer) {
+  const out = list.dataset.carries !== undefined && !inside;
+  const root = document.documentElement;
+  const moves = list.dataset.moves !== undefined;
+  let target = null;
+  let gap = null;
+  let closed = null;
+  let opening = 0;
+  let frame = 0;
+
+  root.dataset.dragging = out ? 'out' : 'inside';
+  await component.invokeMethodAsync('OnLiftAsync', index);
+  const follower = list.querySelector('[data-follower]');
+  const line = list.querySelector('[data-drop-line]');
+
+  const follow = () => {
+    const { x, y } = pointer;
+    const under = document.elementFromPoint(x, y);
+    const over = out ? under?.closest('[data-drop]') ?? null : null;
+    const shut = out ? under?.closest('[data-opens]:has([aria-expanded="false"])') ?? null : null;
+
+    follower.style.transform = `translate(${Math.min(x + 22, innerWidth - follower.offsetWidth - 8)}px, ${Math.min(y + 12, innerHeight - follower.offsetHeight - 8)}px)`;
+    if (over !== target) {
+      target?.removeAttribute('data-over');
+      over?.setAttribute('data-over', '');
+      target = over;
+    }
+    if (shut !== closed) {
+      clearTimeout(opening);
+      closed = shut;
+      opening = shut && setTimeout(() => shut.querySelector('[aria-expanded]').click(), DRAG_OPENS);
+    }
+    const nested = out ? under?.closest('[data-fades]') : null;
+    if (nested) {
+      const bounds = nested.getBoundingClientRect();
+      scrollAtEdge(nested, bounds.top, bounds.bottom, y);
+    }
+    const view = moves ? viewOf(list) : null;
+    gap = null;
+    if (view && !target && x >= view.rows.left && x <= view.rows.right) {
+      scrollAtEdge(view.scroller, view.top, view.bottom, y);
+      gap = Math.max(0, Math.min(Number(list.dataset.picks), Math.round((Math.max(view.top, Math.min(view.bottom, y)) - view.rows.top) / view.height)));
+      line.style.top = `${view.rows.top - list.getBoundingClientRect().top + gap * view.height}px`;
+    }
+    line.hidden = gap === null;
+    frame = requestAnimationFrame(follow);
+  };
+
+  if (!pointer.done) {
+    follower.showPopover();
+    follow();
+    await new Promise((done) => {
+      pointer.end = done;
+    });
+  }
+  cancelAnimationFrame(frame);
+  clearTimeout(opening);
+  target?.removeAttribute('data-over');
+  delete root.dataset.dragging;
+  if (!pointer.cancelled && target) {
+    await component.invokeMethodAsync('OnDropAsync', target.dataset.drop);
+  } else if (!pointer.cancelled && gap !== null) {
+    await component.invokeMethodAsync('OnMoveAsync', gap);
+  }
+  await component.invokeMethodAsync('OnLand');
+}
+
+document.addEventListener('pointerdown', (event) => {
+  const found = itemOf(event);
+  if (!found || event.button !== 0 || event.ctrlKey || event.pointerType === 'touch'
+    || (found.list.dataset.carries === undefined && found.list.dataset.moves === undefined)) {
+    return;
+  }
+  const start = { x: event.clientX, y: event.clientY };
+  const pointer = { ...start, done: false, cancelled: false, end: null };
+  const inside = around(event, '[data-grip]') !== null;
+  let dragging = false;
+
+  const moved = ({ clientX, clientY }) => {
+    pointer.x = clientX;
+    pointer.y = clientY;
+    if (!dragging && Math.hypot(clientX - start.x, clientY - start.y) >= DRAG_START) {
+      dragging = true;
+      drag(found, inside, pointer);
+    }
+  };
+  const stop = (cancelled) => {
+    ['pointermove', 'pointerup', 'pointercancel'].forEach((name) => removeEventListener(name, handlers[name]));
+    removeEventListener('keydown', escaped, true);
+    pointer.done = true;
+    pointer.cancelled = cancelled;
+    pointer.end?.();
+  };
+  const released = () => {
+    stop(false);
+    if (dragging) {
+      // The click that ends a drag opens and selects nothing
+      const still = (click) => {
+        click.preventDefault();
+        click.stopImmediatePropagation();
+      };
+      addEventListener('click', still, { capture: true, once: true });
+      setTimeout(() => removeEventListener('click', still, true));
+    }
+  };
+  const escaped = (key) => {
+    if (dragging && key.key === 'Escape') {
+      key.preventDefault();
+      key.stopImmediatePropagation();
+      stop(true);
+    }
+  };
+  const handlers = { pointermove: moved, pointerup: released, pointercancel: () => stop(true) };
+  Object.entries(handlers).forEach(([name, handler]) => addEventListener(name, handler));
+  addEventListener('keydown', escaped, true);
+});
+
+/** The links and the images of an item move with it, rather than as the browser drags them. */
+document.addEventListener('dragstart', (event) => {
+  if (around(event, `:is([data-carries], [data-moves]) [data-item]`)) {
+    event.preventDefault();
+  }
+});

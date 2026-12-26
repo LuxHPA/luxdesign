@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/* The room before it counts the third digit the volume leaves empty. */
-.player-button { flex: 0 1 auto; min-width: 0; margin-inline: calc(var(--lux-space-24) - 6.6px) 14px; }
+.player-button { flex: 0 1 auto; min-width: 0; margin-inline: var(--lux-space-24) 14px; }
 .player-button ::deep .lux-button { flex-shrink: 1; max-width: 100%; height: var(--lux-touch); }
 .player-button ::deep .label { min-width: 0; max-width: 100%; }
 .player-name { min-width: 0; max-width: 160px; font: var(--lux-type-item); }

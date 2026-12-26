@@ -1,0 +1,248 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@typeparam TItem
+@inherits SelectableList<TItem>
+@using LuxHPA.Design.Geometry
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+@*
+    A table of a list of any length: its heading stays while the rows scroll, a column the list can follow sorts it, and in a
+    narrow page the least important columns go. Each row starts with its mark, the chip of the one that plays, its number or
+    the handle that moves it, and ends with its ⋮
+*@
+<div @ref="Element" class="lux-table @(HideHeadings ? "bare" : null)" style="@FormattableString.Invariant($"--lead:{Lead}px;--more:{LuxSizes.TableMore}px")" @attributes="Attributes">
+    @if (Width > 0)
+    {
+        <table class="data-table" role="none">
+            <colgroup>
+                <col style="@FormattableString.Invariant($"width:{Lead}px")" />
+                @foreach ((TableColumn<TItem> _, double width) in Shown)
+                {
+                    <col style="@FormattableString.Invariant($"width:{width}px")" />
+                }
+                <col style="@FormattableString.Invariant($"width:{LuxSizes.TableMore}px")" />
+            </colgroup>
+            <thead class="@(HideHeadings ? "visually-hidden" : null)" role="rowgroup">
+                <tr role="row">
+                    <th role="none"></th>
+                    @foreach ((TableColumn<TItem> column, double _) in Shown)
+                    {
+                        <th class="@(column.Value ? "value" : null) @(Sorted(column) ? "sorted" : null)" role="columnheader" aria-sort="@(!Sorted(column) ? null : Order!.Descending ? "descending" : "ascending")">
+                            @if (column.Order is null)
+                            {
+                                @column.Title
+                            }
+                            else
+                            {
+                                <button type="button" @onclick="@(() => SortAsync(column.Order))">
+                                    @column.Title
+                                    @if (Sorted(column))
+                                    {
+                                        <LuxIcon Icon="@(Order!.Descending ? LuxIcons.SortedDown : LuxIcons.SortedUp)" />
+                                    }
+                                </button>
+                            }
+                        </th>
+                    }
+                    <th role="none"></th>
+                </tr>
+            </thead>
+            <tbody role="rowgroup" data-rows>
+                @if (Items is null)
+                {
+                    <Virtualize @ref="_rows" TItem="ListItem<TItem>" ItemsProvider="RowsAsync" ItemContent="Body" ItemSize="@((float)LineHeight)" SpacerElement="tr">
+                        <Placeholder><tr><td colspan="@(Shown.Count + 2)"></td></tr></Placeholder>
+                    </Virtualize>
+                }
+                else
+                {
+                    @for (int index = 0; index < Items.Count; index++)
+                    {
+                        @if (Headings?.TryGetValue(index, out string? heading) == true)
+                        {
+                            <tr class="heading" role="row"><td role="gridcell" colspan="@(Shown.Count + 2)">@heading</td></tr>
+                        }
+                        @Body(new ListItem<TItem>(index, Items[index]))
+                    }
+                }
+            </tbody>
+        </table>
+    }
+    <DragFollower Label="Follower" />
+</div>
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The rows drawn of a list of any length, once the table is measured
+    /// </summary>
+    private Virtualize<ListItem<TItem>>? _rows;
+
+    #endregion
+
+    #region Public methods
+
+    /// <inheritdoc />
+    public override async Task RefreshAsync()
+    {
+        if (this._rows is not null)
+            await this._rows.RefreshDataAsync();
+        this.StateHasChanged();
+    }
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (this.Items is not null)
+            this.Total = this.Items.Count;
+    }
+
+    /// <inheritdoc />
+    protected override ValueTask<TItem> ItemAsync(int index) => this.Items is null ? base.ItemAsync(index) : ValueTask.FromResult(this.Items[index]);
+
+    #endregion
+
+    #region Private methods
+
+    /// <summary>
+    /// Whether the table follows a column
+    /// </summary>
+    /// <param name="column">The column</param>
+    /// <returns>True when it does</returns>
+    private bool Sorted(TableColumn<TItem> column) => column.Order is not null && column.Order == this.Order?.Column;
+
+    /// <summary>
+    /// Follows a column, or turns its order when the table follows it already
+    /// </summary>
+    /// <param name="order">The name of its order</param>
+    /// <returns>A task that completes when the table is sorted</returns>
+    private Task SortAsync(string order) => this.OrderChanged.InvokeAsync(new TableOrder(order, this.Order == new TableOrder(order)));
+
+    /// <summary>
+    /// Reads the rows in view
+    /// </summary>
+    /// <param name="request">The rows</param>
+    /// <returns>The rows, and how many the table has</returns>
+    private async ValueTask<ItemsProviderResult<ListItem<TItem>>> RowsAsync(ItemsProviderRequest request)
+    {
+        ItemsProviderResult<TItem> items = await this.ReadAsync(request);
+
+        return new ItemsProviderResult<ListItem<TItem>>(items.Items.Select((item, index) => new ListItem<TItem>(request.StartIndex + index, item)).ToList(), items.TotalItemCount);
+    }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// A row
+    /// </summary>
+    private RenderFragment<ListItem<TItem>> Body => row => @<tr class="@(Playing?.Invoke(row) == true ? "playing" : null)" @attributes="Row(row.Index)">
+        <td class="@(Number is null ? null : "number")" role="gridcell">
+            @if (Playing?.Invoke(row) == true)
+            {
+                <Chip Class="table-mark" Side="LuxChips.Mark" />
+            }
+            else if (Number is not null)
+            {
+                @Number(row)
+            }
+            else if (Moved.HasDelegate)
+            {
+                <RowGrip />
+            }
+        </td>
+        @foreach ((TableColumn<TItem> column, double _) in Shown)
+        {
+            <td class="@(column.Value ? "value" : null)" role="gridcell"><span data-marquee><span class="marquee-text">@column.Cell(row.Item)</span></span></td>
+        }
+        <td role="gridcell"><MoreMenu TabIndex="-1" Of="@Name(row.Item)">@Menu(row)</MoreMenu></td>
+    </tr>;
+
+    /// <summary>
+    /// The width of the first column
+    /// </summary>
+    private double Lead => this.Number is not null ? LuxSizes.TableNumber : this.Moved.HasDelegate ? LuxSizes.TableGrip : LuxSizes.TableMark;
+
+    /// <summary>
+    /// The columns the table has room for, with their widths
+    /// </summary>
+    private List<(TableColumn<TItem> Column, double Width)> Shown => this.Columns
+        .Zip(ColumnWidth.Fit(this.Columns.Select(column => column.Width).ToList(), this.Width, this.Lead + LuxSizes.TableMore))
+        .Where(column => column.Second > 0)
+        .ToList();
+
+    /// <inheritdoc />
+    protected override double LineHeight => LuxSizes.RowTable;
+
+    /// <summary>
+    /// The columns, the first of which names the item
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TableColumn<TItem>> Columns { get; set; } = [];
+
+    /// <summary>
+    /// The items of a short list, as the tracks of an album, drawn all at once; without them the table reads
+    /// <see cref="SelectableList{TItem}.ItemsProvider"/>
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<TItem>? Items { get; set; }
+
+    /// <summary>
+    /// The titles of the parts of a short list, as the discs of an album, each by the index of its first item
+    /// </summary>
+    [Parameter]
+    public IReadOnlyDictionary<int, string>? Headings { get; set; }
+
+    /// <summary>
+    /// The headings of the columns are only read by assistive technologies, as on an album
+    /// </summary>
+    [Parameter]
+    public bool HideHeadings { get; set; }
+
+    /// <summary>
+    /// The name of an item, for its ⋮
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<TItem, string> Name { get; set; } = default!;
+
+    /// <summary>
+    /// The number of a row, as that of a track in its disc; without it the rows are not numbered
+    /// </summary>
+    [Parameter]
+    public Func<ListItem<TItem>, string>? Number { get; set; }
+
+    /// <summary>
+    /// Whether a row is the one that plays
+    /// </summary>
+    [Parameter]
+    public Func<ListItem<TItem>, bool>? Playing { get; set; }
+
+    /// <summary>
+    /// The items of the ⋮ of a row, <see cref="LuxMenuItem"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RenderFragment<ListItem<TItem>> Menu { get; set; } = default!;
+
+    /// <summary>
+    /// The order of the list
+    /// </summary>
+    [Parameter]
+    public TableOrder? Order { get; set; }
+
+    /// <summary>
+    /// Raised with the order the user asks for; the page follows it and calls <see cref="SelectableList{TItem}.ResetAsync"/>
+    /// </summary>
+    [Parameter]
+    public EventCallback<TableOrder> OrderChanged { get; set; }
+
+    #endregion
+}

@@ -1,0 +1,15 @@
+
+.drag-follower { top: 0; left: 0; max-width: 320px; height: var(--lux-row-media); padding: 0 var(--lux-space-16) 0 var(--lux-space-8); overflow: hidden; white-space: nowrap; pointer-events: none; }
+.drag-follower:popover-open { display: flex; align-items: center; gap: var(--lux-space-12); animation: none; }
+.follower-covers { position: relative; flex: none; width: var(--lux-row-media-image); height: var(--lux-row-media-image); }
+.stacked { width: calc(var(--lux-row-media-image) + 10px); }
+.follower-covers ::deep .follower-cover { position: absolute; inset: 0 auto auto 0; width: var(--lux-row-media-image); }
+/* The one behind shows its edge at the right, a hairline of the surface between the two. */
+.stacked ::deep .follower-cover:first-child { left: 10px; opacity: .7; }
+.stacked ::deep .follower-cover:last-child { box-shadow: 0 0 0 1.5px var(--lux-surface-1); }
+.follower-text { display: grid; min-width: 0; }
+.follower-text > * { overflow: hidden; }
+.follower-text > b { font: var(--lux-type-item); }
+.follower-text > span { font: var(--lux-type-secondary); color: var(--lux-text-2); }
+.drop-line { position: absolute; z-index: 1; inset-inline: 0; height: var(--lux-stroke-light); margin-top: calc(var(--lux-stroke-light) / -2 - .5px); border-radius: 1px; background: var(--lux-accent); filter: var(--lux-glow); pointer-events: none; }
+.drop-line::before { content: ''; position: absolute; top: -4px; left: 0; width: 10px; height: 10px; border-radius: var(--lux-radius-3); background: var(--lux-accent); }

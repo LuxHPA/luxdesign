@@ -10,7 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     line of the track, under its title, its artist and its time; then the commands, the play on the chip, and at the end
     the volume, the player and the queue
 *@
-<div class="track-bar @State.ToString().ToLowerInvariant()">
+<div class="track-bar @State.ToString().ToLowerInvariant()" data-drop="@(Still ? null : Drop)">
     @if (Shown)
     {
         <a class="bar-cover" href="@PlayerHref" aria-label="@L["track.player"]"><Cover Images="Images" Icon="LuxIcons.TrackPlaceholder" /></a>
@@ -23,17 +23,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
                 <a class="bar-artist quiet-link" href="@ArtistHref" data-marquee><span class="marquee-text">@Artist</span></a>
                 @if (State == TrackBarState.Reconnecting)
                 {
-                    <Tag Class="bar-end" Dot Tone="LuxTone.Warning">@L["connection.reconnecting"]</Tag>
+                    <Tag Class="bar-end" Dot Tone="LuxTone.Warning">@L["connection.reconnecting"]…</Tag>
                 }
                 else
                 {
-                    <span class="bar-end bar-time">@Time</span>
+                    <span class="bar-end bar-time" data-track-time></span>
                 }
             </div>
         }
         @if (Shown)
         {
-            <TrackLine Position="Position" Duration="Duration" Time="@Time" Channels="Channels" Step="Step" Disabled="@Still" Seek="Seek" />
+            <TrackLine Position="Position" PositionAt="PositionAt" Duration="Duration" Channels="Channels" Step="Step" Still="@Still" Disabled="@Stopped(TrackCommands.Seek)" Seek="Seek" />
         }
     </div>
     <div class="bar-commands">
@@ -44,9 +44,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
         else
         {
             <IconButton Class="bar-mode" Icon="LuxIcons.Shuffle" Label="@L["track.shuffle"]" aria-pressed="@(Shuffled ? "true" : "false")" Disabled="@Still" OnClick="Shuffle" />
-            <IconButton Class="bar-step" Icon="LuxIcons.Previous" Label="@L["track.previous"]" Disabled="@Still" OnClick="Previous" />
-            <ChipButton Class="bar-play" Side="LuxFrame.Wide.FootChip" State="@Lit" Icon="@(Playing ? LuxIcons.Pause : LuxIcons.Play)" Label="@L[Playing ? "track.pause" : "track.play"]" Disabled="@Still" OnClick="PlayPause" />
-            <IconButton Class="bar-step" Icon="LuxIcons.Next" Label="@L["track.next"]" Disabled="@Still" OnClick="Next" />
+            <IconButton Class="bar-step" Icon="LuxIcons.Previous" Label="@L["track.previous"]" Disabled="@Stopped(TrackCommands.Previous)" OnClick="Previous" />
+            <ChipButton Class="bar-play" Side="LuxFrame.Wide.FootChip" State="@Lit" Icon="@(Playing ? LuxIcons.Pause : LuxIcons.Play)" Label="@L[Playing ? "track.pause" : "track.play"]" Disabled="@Stopped(TrackCommands.PlayPause)" OnClick="PlayPause" />
+            <IconButton Class="bar-step" Icon="LuxIcons.Next" Label="@L["track.next"]" Disabled="@Stopped(TrackCommands.Next)" OnClick="Next" />
             <IconButton Class="bar-mode" Icon="@(Repeated == TrackRepeat.One ? LuxIcons.RepeatOne : LuxIcons.Repeat)" Label="@L["track.repeat" + Repeated]" Selected="@(Repeated != TrackRepeat.Off)" Disabled="@Still" OnClick="Repeat" />
         }
         <div class="bar-tools" inert="@(State is TrackBarState.Reconnecting or TrackBarState.Unreachable)">@Tools</div>
@@ -54,6 +54,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 </div>
 
 @code {
+    #region Private methods
+
+    /// <summary>
+    /// Whether a command cannot be used
+    /// </summary>
+    /// <param name="command">The command</param>
+    /// <returns>True while the commands stand still, and for one the player does not take</returns>
+    private bool Stopped(TrackCommands command) => this.Still || !this.Offered.HasFlag(command);
+
+    #endregion
+
     #region Properties
 
     /// <summary>
@@ -119,16 +130,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
     public string? ArtistHref { get; set; }
 
     /// <summary>
-    /// The time played and the length, as «2:15 / 5:33»
-    /// </summary>
-    [Parameter]
-    public string? Time { get; set; }
-
-    /// <summary>
-    /// How far the track played, in seconds
+    /// How far the track played, in seconds, at <see cref="PositionAt"/>
     /// </summary>
     [Parameter]
     public double Position { get; set; }
+
+    /// <summary>
+    /// When the track was at <see cref="Position"/>, as <see cref="TrackLine.PositionAt"/>
+    /// </summary>
+    [Parameter]
+    public long? PositionAt { get; set; }
 
     /// <summary>
     /// The length of the track, in seconds, 0 when it has none
@@ -153,6 +164,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public EventCallback<double> Seek { get; set; }
+
+    /// <summary>
+    /// The commands the player takes now
+    /// </summary>
+    [Parameter]
+    public TrackCommands Offered { get; set; } = TrackCommands.All;
 
     /// <summary>
     /// The track is playing, rather than paused
@@ -201,6 +218,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public EventCallback Repeat { get; set; }
+
+    /// <summary>
+    /// What the items dragged on the bar are dropped on, as <see cref="ListDrop.Target"/> names it; a bar that takes nothing
+    /// has none
+    /// </summary>
+    [Parameter]
+    public string? Drop { get; set; }
 
     /// <summary>
     /// The <see cref="VolumeBar"/>, the <see cref="PlayerButton"/> and the button of the queue

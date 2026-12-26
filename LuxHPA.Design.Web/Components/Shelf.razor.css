@@ -25,4 +25,4 @@
   scroll-snap-type: x proximity;
   scroll-padding-inline: 6px;
 }
-.shelf-row > ::deep * { scroll-snap-align: start; }
+.shelf-item { min-width: 0; scroll-snap-align: start; }

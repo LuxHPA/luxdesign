@@ -27,9 +27,12 @@
 }
 .nav-list-items[data-above] { --above: var(--lux-nav-fade); }
 .nav-list-items[data-below] { --below: var(--lux-nav-fade); }
-.nav-list-items ::deep .nav-item { display: block; height: var(--lux-nav-nested); padding-inline-start: 26px; }
+.nav-list-items ::deep .nav-item { display: block; height: var(--lux-nav-nested); padding-inline-start: var(--lux-nav-nested-indent); }
 .nav-list-items ::deep .nav-item .nav-label { display: block; margin: 0; font: var(--lux-type-secondary); line-height: var(--lux-nav-nested); color: var(--lux-text-2); }
 .nav-list-items ::deep .nav-item.active .nav-label { color: var(--lux-text-1); font-weight: var(--lux-type-item-active-weight); }
 @media (hover: hover) { .nav-list-items ::deep .nav-item:hover .nav-label { color: var(--lux-text-1); } }
 .nav-list-items ::deep .nav-item::before { inset: 0 0 0 6px; }
+.nav-list-items ::deep .nav-item { --drop-inset: 0 0 0 6px; }
+[data-dragging="out"] .nav-list-items ::deep .nav-item[data-drop] .nav-label { color: var(--lux-text-1); }
+[data-dragging="out"] .nav-branch:has([aria-expanded="true"]) .branch-arrow { opacity: .38; }
 @media (width < 960px) { .branch-arrow, .nav-list { display: none; } }

@@ -107,6 +107,7 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "nav-width", Px(LuxSizes.NavWidth));
         Variable(css, "nav-group", Px(LuxSizes.RowNavGroup));
         Variable(css, "nav-nested", Px(LuxSizes.RowNavNested));
+        Variable(css, "nav-nested-indent", Px(LuxSizes.NavNestedIndent));
         Variable(css, "nav-fade", Px(LuxSizes.NavFade));
         Variable(css, "nav-commands-bottom", Px(LuxSizes.NavCommandsBottom));
         Variable(css, "row-media", Px(LuxSizes.RowMediaDesktop));
@@ -130,6 +131,8 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "slider-thumb", Px(LuxSizes.SliderThumb));
         Variable(css, "volume", Px(LuxSizes.VolumeWidth));
         Variable(css, "volume-popup", Px(LuxSizes.VolumePopupWidth));
+        Variable(css, "pick", Px(LuxSizes.CoverPick));
+        Variable(css, "grip", Px(LuxSizes.RowGrip));
         Frame(css, LuxFrame.Desktop, StemShoulder.Desktop, LuxType.Display);
         Variable(css, "taper-last", Number(TaperWeights.Last));
 

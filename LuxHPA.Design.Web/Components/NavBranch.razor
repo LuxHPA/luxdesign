@@ -3,8 +3,8 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
-@* A destination that opens the list of what it holds under itself: its name leads to its page, its arrow opens and closes the list, which takes the height the other destinations leave and scrolls in it *@
-<div class="nav-branch" inert="@Disabled">
+@* A destination that opens the list of what it holds under itself: its name leads to its page, its arrow opens and closes the list, which takes the height the other destinations leave and scrolls in it; items dragged on it open it *@
+<div class="nav-branch" inert="@Disabled" data-opens>
     <NavItem Href="@Href" Label="@Label" Icon="Icon" />
     <button type="button" class="branch-arrow" aria-label="@ListLabel" aria-expanded="@(Open ? "true" : "false")" aria-controls="@_id" @onclick="@(() => OpenChanged.InvokeAsync(!Open))"><LuxIcon Icon="LuxIcons.Expand" /></button>
 </div>

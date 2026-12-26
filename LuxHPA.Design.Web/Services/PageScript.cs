@@ -57,6 +57,13 @@ public sealed class PageScript : PageModule
     public Task ShowDialogAsync(ElementReference dialog) => this.RunAsync("showDialog", dialog);
 
     /// <summary>
+    /// Opens the popup of an element, as a press on the element does
+    /// </summary>
+    /// <param name="anchor">The id of the element</param>
+    /// <returns>A task that completes when the popup is open</returns>
+    public Task OpenPopupAsync(string anchor) => this.RunAsync("openPopup", anchor);
+
+    /// <summary>
     /// Whether the viewport matches a media query now
     /// </summary>
     /// <param name="query">The media query, as <see cref="PhoneMedia"/></param>
@@ -80,6 +87,15 @@ public sealed class PageScript : PageModule
     /// <returns>A task that completes when the list is watched</returns>
     public Task WatchFirstRowAsync(ElementReference list, DotNetObjectReference<MeasuredComponent> component) =>
         this.RunAsync("watchFirstRow", list, component);
+
+    /// <summary>
+    /// Gives a list the component its rows are selected and dragged for
+    /// </summary>
+    /// <param name="list">The list</param>
+    /// <param name="component">The component</param>
+    /// <returns>A task that completes when the browser follows the pointer and the keys on it</returns>
+    public Task WatchListAsync(ElementReference list, DotNetObjectReference<MeasuredComponent> component) =>
+        this.RunAsync("watchList", list, component);
 
     /// <summary>
     /// Scrolls a list to one of its rows

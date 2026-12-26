@@ -84,6 +84,21 @@
   <data name="volume.unmute" xml:space="preserve">
     <value>Unmute</value>
   </data>
+  <data name="volume.down" xml:space="preserve">
+    <value>Volume down</value>
+  </data>
+  <data name="volume.up" xml:space="preserve">
+    <value>Volume up</value>
+  </data>
+  <data name="select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="selection.count" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="selection.leave" xml:space="preserve">
+    <value>Leave the selection</value>
+  </data>
   <data name="more" xml:space="preserve">
     <value>More options</value>
   </data>

@@ -21,5 +21,5 @@ export function matchesMedia(query) {
 }
 
 export { themeMode, chooseTheme } from './theme.js';
-export { showDialog } from './controls.js';
-export { scrollToRow, watchFirstRow, watchWidth } from './browse.js';
+export { openPopup, showDialog } from './controls.js';
+export { scrollToRow, watchFirstRow, watchList, watchWidth } from './browse.js';

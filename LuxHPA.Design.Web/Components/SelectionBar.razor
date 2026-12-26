@@ -1,0 +1,47 @@
+
+@inject IStringLocalizer<Strings> L
+
+@* The row above a list while more than one of its items is selected, in the place of its tools: how many they are, what is done with all of them, and the × that leaves them *@
+<PageTools>
+    <strong class="selection-count" role="status">@L["selection.count", Selection.Count]</strong>
+    @ChildContent
+    <IconButton Class="selection-leave" Icon="LuxIcons.Clear" Label="@L["selection.leave"]" OnClick="LeaveAsync" />
+</PageTools>
+
+@code {
+    #region Private methods
+
+    /// <summary>
+    /// Leaves the items selected
+    /// </summary>
+    /// <returns>A task that completes when the page follows the selection</returns>
+    private Task LeaveAsync()
+    {
+        this.Selection.Clear();
+        return this.SelectionChanged.InvokeAsync();
+    }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The items selected
+    /// </summary>
+    [Parameter, EditorRequired]
+    public ListSelection Selection { get; set; } = default!;
+
+    /// <summary>
+    /// Raised when the user leaves them
+    /// </summary>
+    [Parameter, EditorRequired]
+    public EventCallback SelectionChanged { get; set; }
+
+    /// <summary>
+    /// The actions, each a <see cref="LuxButton"/>
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    #endregion
+}

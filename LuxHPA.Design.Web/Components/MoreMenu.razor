@@ -1,0 +1,45 @@
+
+@inject IStringLocalizer<Strings> L
+
+@* The ⋮ of an item and the menu it opens; the right button on the item, in an element with data-context, opens the same one *@
+<IconButton Id="@_id" Small Class="@Class" Icon="LuxIcons.More" Label="@L["more"]" AccessibleName="@($"{L["more"]}: {Of}")" tabindex="@TabIndex" aria-haspopup="menu" aria-expanded="false" />
+<LuxMenu Anchor="@_id">@ChildContent</LuxMenu>
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The id of the ⋮, which anchors its menu
+    /// </summary>
+    private readonly string _id = LuxId.New();
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The name of the item
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Of { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The items of the menu, <see cref="LuxMenuItem"/>
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// -1 in a row, whose list has the focus and opens the menu with its own keys
+    /// </summary>
+    [Parameter]
+    public int? TabIndex { get; set; }
+
+    /// <summary>
+    /// Classes added to the ⋮
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    #endregion
+}

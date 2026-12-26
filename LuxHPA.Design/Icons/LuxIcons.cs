@@ -168,6 +168,21 @@ public static class LuxIcons
     public static readonly LuxIcon Sort = new LuxIcon("arrow-up-down");
 
     /// <summary>
+    /// A column in ascending order
+    /// </summary>
+    public static readonly LuxIcon SortedUp = new LuxIcon("arrow-up");
+
+    /// <summary>
+    /// A column in descending order
+    /// </summary>
+    public static readonly LuxIcon SortedDown = new LuxIcon("arrow-down");
+
+    /// <summary>
+    /// The handle a row is dragged by
+    /// </summary>
+    public static readonly LuxIcon Grip = new LuxIcon("grip-vertical");
+
+    /// <summary>
     /// Add
     /// </summary>
     public static readonly LuxIcon Add = new LuxIcon("plus");
@@ -393,7 +408,7 @@ public static class LuxIcons
         Warning, Error, Album, RecentlyAdded, RecentlyPlayed, Services, Playlist, PlayNext, AddToQueue, AddToPlaylist,
         StartRadio, GoToArtist, GoToAlbum, Players, Profiles, Impulses, Diagnostics, Language, ThemeLight, ThemeDark,
         SignOut, Import, Download, Zoom, PanLower, PanHigher, SignalPath, Unlock, Rate, Edit, Log, Reset, StepUp,
-        StepDown, Power,
+        StepDown, Power, SortedUp, SortedDown, Grip,
     ];
 
     #endregion

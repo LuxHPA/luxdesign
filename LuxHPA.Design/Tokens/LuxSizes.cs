@@ -196,6 +196,11 @@ public static class LuxSizes
     public const double RowNavNested = 26;
 
     /// <summary>
+    /// How far the names of that list start from the stem
+    /// </summary>
+    public const double NavNestedIndent = 26;
+
+    /// <summary>
     /// The fade over an end of that list, while it goes on past it
     /// </summary>
     public const double NavFade = 28;
@@ -294,6 +299,51 @@ public static class LuxSizes
     /// The volume opened by its icon, where the foot has no room for it
     /// </summary>
     public const double VolumePopupWidth = 360;
+
+    /// <summary>
+    /// The circle that selects a cover
+    /// </summary>
+    public const double CoverPick = 24;
+
+    /// <summary>
+    /// A row of a table
+    /// </summary>
+    public const double RowTable = 36;
+
+    /// <summary>
+    /// The narrowest a column of text of a table is before another one goes
+    /// </summary>
+    public const double TableColumnMin = 150;
+
+    /// <summary>
+    /// The first column of a table, with the mark of the row that plays
+    /// </summary>
+    public const double TableMark = 28;
+
+    /// <summary>
+    /// The first column of a table whose rows are moved, with their handle
+    /// </summary>
+    public const double TableGrip = 34;
+
+    /// <summary>
+    /// The first column of a table whose rows are numbered
+    /// </summary>
+    public const double TableNumber = 44;
+
+    /// <summary>
+    /// A column of values, as the times
+    /// </summary>
+    public const double TableValue = 84;
+
+    /// <summary>
+    /// The last column of a table, with the ⋮
+    /// </summary>
+    public const double TableMore = 38;
+
+    /// <summary>
+    /// The handle that moves a row
+    /// </summary>
+    public const double RowGrip = 28;
 
     #endregion
 }

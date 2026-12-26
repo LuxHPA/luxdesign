@@ -55,12 +55,23 @@ function step(popup, current, key) {
   }
 }
 
+/** Where the pointer was when the right button opened a menu, and what had the focus. */
+const pointed = new WeakMap();
+
 /**
  * Places a popup under its anchor, or above it when there is no room below, within the viewport; a popup aligned
- * beside its anchor opens at its right, from its top, rising as far as the viewport asks.
+ * beside its anchor opens at its right, from its top, rising as far as the viewport asks; one opened by the right button
+ * opens at the pointer.
  */
 function place(popup, anchor) {
   const margin = 8;
+  const point = pointed.get(popup);
+  if (point) {
+    popup.style.maxHeight = `${innerHeight - 2 * margin}px`;
+    popup.style.top = `${Math.max(margin, Math.min(point.y, innerHeight - margin - popup.offsetHeight))}px`;
+    popup.style.left = `${Math.max(margin, Math.min(point.x, innerWidth - margin - popup.offsetWidth))}px`;
+    return;
+  }
   const bounds = anchor.getBoundingClientRect();
   if (popup.dataset.align === 'beside') {
     popup.style.maxHeight = '';
@@ -125,14 +136,22 @@ function open(popup, from) {
   }
 }
 
+/** Opens the popup of the element with an id. */
+export function openPopup(anchor) {
+  open(popupOf(document.getElementById(anchor)));
+}
+
 /** Closes a popup, giving the focus back to its anchor when asked. */
 function close(popup, refocus) {
   if (!popup.matches(OPEN)) {
     return;
   }
+  const back = pointed.get(popup)?.focused ?? anchorOf(popup);
   popup.hidePopover();
   if (refocus) {
-    anchorOf(popup)?.focus();
+    // A row of a list leaves the focus to the list, whose keys go on from it, and which stays where it is scrolled
+    const list = back?.closest('[data-list][tabindex]');
+    (list ?? back)?.focus({ preventScroll: Boolean(list) });
   }
 }
 
@@ -147,8 +166,25 @@ document.addEventListener('toggle', (event) => {
     anchor?.setAttribute('aria-expanded', 'false');
     anchor?.removeAttribute('aria-activedescendant');
     marked(popup)?.removeAttribute('data-marked');
+    pointed.delete(popup);
   }
 }, true);
+
+/** The right button on an item with a menu opens the menu of its ⋮ at the pointer; on a link in a row the browser opens its own. */
+document.addEventListener('contextmenu', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const item = target?.closest('[popover]') ? null : target?.closest('[data-context]');
+  const trigger = item?.querySelector('[aria-haspopup="menu"]');
+  if (!trigger || (item.getAttribute('role') === 'row' && target.closest('a[href]'))) {
+    return;
+  }
+  event.preventDefault();
+  const popup = popupOf(trigger);
+  if (!popup.matches(OPEN)) {
+    pointed.set(popup, { x: event.clientX, y: event.clientY, focused: document.activeElement });
+    open(popup);
+  }
+});
 
 /** A trigger opens its popup; a choice closes the popup it is in, after Blazor has its click. */
 document.addEventListener('click', (event) => {
@@ -199,6 +235,17 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   const key = event.key;
+
+  // The menu key on an item, or on a list for its current row, opens the menu of its ⋮
+  if (key === 'ContextMenu' || (key === 'F10' && event.shiftKey)) {
+    const item = document.getElementById(target.getAttribute('aria-activedescendant')) ?? target.closest('[data-context]');
+    const trigger = item?.querySelector('[aria-haspopup="menu"]');
+    if (trigger) {
+      event.preventDefault();
+      open(popupOf(trigger));
+    }
+    return;
+  }
 
   // A select: the focus stays on its button, which names the marked option
   if (target.getAttribute('aria-haspopup') === 'listbox') {
@@ -295,11 +342,16 @@ document.addEventListener('keydown', (event) => {
   }
 }, true);
 
-/** An open popup follows its anchor when the page scrolls, the window or a dialog changes size; its own scroll moves nothing. */
+/** An open popup follows its anchor when the page scrolls, the window or a dialog changes size, and one opened at the pointer closes; its own scroll moves nothing. */
 function replaceOpen(event) {
   document.querySelectorAll(`[popover][data-anchor]${OPEN}`).forEach((popup) => {
     const anchor = anchorOf(popup);
-    if (anchor && !(event?.target instanceof Node && popup.contains(event.target))) {
+    if (event?.target instanceof Node && popup.contains(event.target)) {
+      return;
+    }
+    if (pointed.has(popup)) {
+      close(popup, true);
+    } else if (anchor) {
       place(popup, anchor);
     }
   });

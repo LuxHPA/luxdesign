@@ -5,11 +5,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @inject IStringLocalizer<Strings> L
 
-@* The volume of a player: its icon, which mutes it, the slider and the value. In a narrow window the icon alone, which opens them as wide as they were *@
+@* The volume of a player: its icon, which mutes it, the slider and the value, or − and + for a player that only goes up and down by steps. In a narrow window the icon alone, which opens them *@
 <div class="volume-wide">@Controls</div>
 <div class="volume-narrow">
     <IconButton Id="@_id" Icon="@(Muted ? LuxIcons.Muted : LuxIcons.Volume)" Label="@L["volume.title"]" aria-haspopup="dialog" aria-expanded="false" />
-    <div class="lux-popup volume-popup" popover="manual" role="dialog" data-anchor="@_id" data-align="end" aria-labelledby="@_id">@Controls</div>
+    <div class="lux-popup volume-popup @(Stepped.HasDelegate ? "steps" : null)" popover="manual" role="dialog" data-anchor="@_id" data-align="end" aria-labelledby="@_id">@Controls</div>
 </div>
 
 @code {
@@ -36,14 +36,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
         {
             <span class="volume-icon"><LuxIcon Icon="LuxIcons.Volume" /></span>
         }
-        <LuxSlider Class="volume-slider" Label="@L["volume.title"]" Value="Value" Minimum="Minimum" Maximum="Maximum" Step="Step" ValueText="@Text" ValueChanged="ValueChanged" />
-        <span class="volume-value">@Text</span>
+        @if (Stepped.HasDelegate)
+        {
+            <IconButton Icon="LuxIcons.Decrease" Label="@L["volume.down"]" OnClick="@(() => Stepped.InvokeAsync(-1))" />
+            <IconButton Icon="LuxIcons.Increase" Label="@L["volume.up"]" OnClick="@(() => Stepped.InvokeAsync(1))" />
+        }
+        else
+        {
+            <LuxSlider Class="volume-slider" Label="@L["volume.title"]" Value="Value" Minimum="Minimum" Maximum="Maximum" Step="Step" ValueText="@Text" ValueChanged="ValueChanged" Released="Released" />
+            <span class="volume-value">@Text</span>
+        }
     </text>;
 
     /// <summary>
     /// The volume
     /// </summary>
-    [Parameter, EditorRequired]
+    [Parameter]
     public double Value { get; set; }
 
     /// <summary>
@@ -67,7 +75,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// <summary>
     /// The volume as it is shown
     /// </summary>
-    [Parameter, EditorRequired]
+    [Parameter]
     public string Text { get; set; } = string.Empty;
 
     /// <summary>
@@ -81,6 +89,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public EventCallback<double> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Raised with the volume the slider is left on, by the pointer or by a key
+    /// </summary>
+    [Parameter]
+    public EventCallback<double> Released { get; set; }
+
+    /// <summary>
+    /// Raised with -1 and 1, for a player that only goes up and down by steps and has no volume to show
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> Stepped { get; set; }
 
     /// <summary>
     /// Mutes the player or lets it sound; a player that cannot be muted has none

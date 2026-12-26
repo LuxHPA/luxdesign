@@ -39,6 +39,7 @@ path = [
     "LuxHPA.Design/Icons/lucide/folder.svg",
     "LuxHPA.Design/Icons/lucide/gauge.svg",
     "LuxHPA.Design/Icons/lucide/globe.svg",
+    "LuxHPA.Design/Icons/lucide/grip-vertical.svg",
     "LuxHPA.Design/Icons/lucide/heart.svg",
     "LuxHPA.Design/Icons/lucide/house.svg",
     "LuxHPA.Design/Icons/lucide/import.svg",
@@ -78,8 +79,10 @@ SPDX-License-Identifier = "ISC"
 
 [[annotations]]
 path = [
+    "LuxHPA.Design/Icons/lucide/arrow-down.svg",
     "LuxHPA.Design/Icons/lucide/arrow-left.svg",
     "LuxHPA.Design/Icons/lucide/arrow-right.svg",
+    "LuxHPA.Design/Icons/lucide/arrow-up.svg",
     "LuxHPA.Design/Icons/lucide/check.svg",
     "LuxHPA.Design/Icons/lucide/chevron-down.svg",
     "LuxHPA.Design/Icons/lucide/chevron-right.svg",

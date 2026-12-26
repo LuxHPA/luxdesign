@@ -1,0 +1,45 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* The rows of the tables of the library, drawn so that the heading stays above them. */
+.lux-table { position: relative; outline: none; }
+.lux-table .data-table { border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.lux-table thead:not(.visually-hidden) th { position: sticky; z-index: 2; top: 0; background: var(--lux-surface-bg); white-space: nowrap; }
+/* What scrolls goes under the heading, also in the room above it. */
+.lux-table thead:not(.visually-hidden) th::before { content: ''; position: absolute; inset: calc(-1 * var(--room)) 0 100%; background: var(--lux-surface-bg); }
+.lux-table :is(th, td) { overflow: hidden; }
+.lux-table :is(th, td):is(:first-child, :last-child) { padding: 0; overflow: visible; }
+.lux-table th { padding-block: 0; overflow: visible; }
+.lux-table td { font: var(--lux-type-body); color: var(--lux-text-2); }
+.lux-table td:nth-child(2) { color: var(--lux-text-1); }
+.lux-table .value { text-align: end; }
+.lux-table td:is(.value, .number) { font: var(--lux-type-mono); }
+/* The tracking of the heading goes past its last letter, which ends where the values do. */
+.lux-table th.value { padding-inline-end: calc(var(--lux-space-8) - var(--lux-type-label-tracking)); }
+.lux-table td.number { padding-inline-end: 14px; text-align: end; }
+.lux-table .number ::deep .table-mark { margin-inline-start: auto; }
+.lux-table ::deep .table-mark { display: block; margin-inline-start: 2px; }
+
+.lux-table th > button { display: inline-flex; align-items: center; gap: 6px; width: 100%; height: 28px; padding: 0; border: 0; border-radius: var(--lux-radius-3); background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.lux-table th > button ::deep .lux-icon { width: 14px; height: 14px; stroke-width: 2.2; color: var(--lux-accent); }
+.lux-table .sorted > button { color: var(--lux-text-1); font-weight: 700; }
+@media (hover: hover) { .lux-table th > button:hover { color: var(--lux-text-1); } }
+
+.lux-table tbody tr { user-select: none; }
+@media (hover: hover) { .lux-table tbody tr:hover { background-color: color-mix(in srgb, var(--lux-text-1) 5%, transparent); } }
+[data-dragging] .lux-table tbody tr:hover { background-color: transparent; }
+.lux-table tbody tr:is([data-selected], [data-lifted]), [data-dragging] .lux-table tbody tr:is([data-selected], [data-lifted]) { background-color: var(--lux-surface-2); }
+.lux-table tr:is([data-selected]:not([data-lifted]), .playing) > td:nth-child(2) { font-weight: var(--lux-type-body-strong-active-weight); }
+.lux-table tr[data-lifted] > td:not(:first-child) { opacity: .38; }
+.lux-table .heading > td { height: var(--lux-row-1); padding: var(--lux-space-16) 0 var(--lux-space-4); font: var(--lux-type-label); letter-spacing: var(--lux-type-label-tracking); text-transform: uppercase; color: var(--lux-text-2); }
+.lux-table tbody tr.heading:hover { background-color: transparent; }
+
+/* The light under the row that plays starts after its mark and ends at the edge of the table. */
+.lux-table .playing { position: relative; }
+.lux-table .playing::after { content: ''; position: absolute; inset: auto 0 0 var(--lead); height: var(--lux-stroke-light); background: linear-gradient(90deg, var(--lux-accent) calc(100% - var(--more)), transparent); }
+.lux-table .playing > td:not(:first-child) { border-color: transparent; }
+.lux-table td:last-child ::deep .icon-button { display: grid; margin-inline-start: auto; }
+
+.lux-table:focus-visible tr[data-current] { outline: var(--lux-stroke-light) solid var(--lux-accent); outline-offset: calc(-1 * var(--lux-stroke-light)); }

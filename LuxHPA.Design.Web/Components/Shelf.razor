@@ -3,10 +3,12 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
+@typeparam TItem
+@inherits DraggedList<TItem>
 @inject IStringLocalizer<Strings> L
 
 @* A shelf: a title, the link to the whole list, and one row of covers, as many as fit, that the arrows and the wheel move sideways; an arrow with nothing left on its side fades *@
-<section class="lux-shelf" aria-labelledby="@_id" data-shelf>
+<section @ref="Element" class="lux-shelf" aria-labelledby="@_id" data-shelf data-list data-carries="@Carries">
     <div class="shelf-heading">
         <h2 id="@_id" data-marquee><span class="marquee-text">@Title</span></h2>
         @if (Href is not null)
@@ -16,7 +18,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <IconButton Class="shelf-back" Small Icon="LuxIcons.OpensPage" Label="@L["shelf.back"]" AccessibleName="@($"{L["shelf.back"]}: {Title}")" data-shelf-way="-1" />
         <IconButton Class="shelf-forward" Small Icon="LuxIcons.OpensPage" Label="@L["shelf.forward"]" AccessibleName="@($"{L["shelf.forward"]}: {Title}")" data-shelf-way="1" />
     </div>
-    <div class="shelf-row quiet-scroll" data-shelf-row="@LuxSizes.ShelfCoverMinDesktop">@ChildContent</div>
+    <div class="shelf-row quiet-scroll" data-shelf-row="@LuxSizes.ShelfCoverMinDesktop">
+        @for (int index = 0; index < Items.Count; index++)
+        {
+            <div class="shelf-item" data-item="@index">@ChildContent(Items[index])</div>
+        }
+    </div>
+    <DragFollower Label="Follower" />
 </section>
 
 @code {
@@ -26,6 +34,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// The id of the title, which names the shelf
     /// </summary>
     private readonly string _id = LuxId.New();
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override ValueTask<TItem> ItemAsync(int index) => ValueTask.FromResult(this.Items[index]);
 
     #endregion
 
@@ -44,10 +59,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
     public string? Href { get; set; }
 
     /// <summary>
-    /// The covers, <see cref="CoverCell"/>
+    /// What the shelf shows
     /// </summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TItem> Items { get; set; } = [];
+
+    /// <summary>
+    /// How an item is drawn, a <see cref="CoverCell"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RenderFragment<TItem> ChildContent { get; set; } = default!;
 
     #endregion
 }

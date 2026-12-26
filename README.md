@@ -9,19 +9,24 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
   title, the shoulder of the stem and its bend into the foot, the window classes, the grid of covers, the
   wings of the player, and the waveform:
   the measures of its bars, their height from the envelope and their placement behind the cursor,
-  with the thread where a bar is missing.
+  with the thread where a bar is missing. Beside it, the rules of a list: which rows are selected
+  (`ListSelection`), where dragged rows go (`RowMove`), and the columns a table shows in its width
+  (`ColumnWidth`).
 - `LuxHPA.Design.Web` holds what the Blazor pages of LuxDSP, the Lux OS panel and the Lux OS installer
   share: the components, the document that hosts the pages (`HostPage`), the style sheet, the
   scripts, the web fonts and the icons of the browser tab. `LFrame` with a `Foot` is the frame of the
   music pages: the navigation in groups beside the stem, the `TrackBar` in the foot, and between them
-  pages of shelves, grids and lists (`Shelf`, `MediaList`, `MasterDetail`, `PanelHost`) whose parts
-  scroll in a `ScrollArea`; they take data and callbacks. A host registers it with `AddLuxPages`
+  pages of shelves, grids, tables and lists (`Shelf`, `MediaList`, `LuxTable`, `MasterDetail`,
+  `PanelHost`) whose parts scroll in a `ScrollArea`; they take data and callbacks. The items of a
+  list are selected with the mouse and the keyboard and dragged onto what names itself with `Drop`;
+  `MoreMenu` is the ⋮ of an item and its context menu, and `SelectionBar` the actions of the
+  selected ones. A component drawn again by an event of the server inherits `BrowserComponent`, which
+  keeps the language and the formats of its browser; elsewhere `BrowserCulture` does. A host registers it with `AddLuxPages`
   and cascades a `PageBrand` to its pages. A component of a single product lives in the repository of
   that product.
 - `LuxHPA.Design.Web.Player` holds the components that show a player of LuxDSP, with the types and the
-  texts of `luxapi`: the dialog of the signal path and the letter index of a list. A host registers it
-  with `AddPlayerComponents`,
-  after `AddLuxPages`.
+  texts of `luxapi`: the dialog of the signal path, the letter index of a list, and the choice of the
+  LuxDSP to use (`LuxDspField`). A host registers it with `AddPlayerComponents`, after `AddLuxPages`.
 - `LuxHPA.Web.Hosting` holds what the servers of the pages share: the gate that takes only the
   requests of the home network (`HomeGate`, `LocalNetworks`), the language kept in a cookie, the
   environment variables, the data files and the stop with the standard input.
@@ -31,7 +36,10 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
   committed.
 - `LuxHPA.Design.Tests` checks the contrast of the colours against WCAG 2.1 AA, the bars of the
   waveform cut at the cursor (`WaveformBarsTests`), their placement with the thread
-  (`WaveformTrackTests`), the columns of the grid of covers (`CoverGridTests`), the requests the gate takes (`HomeGateTests`) and the data files
+  (`WaveformTrackTests`), the columns of the grid of covers (`CoverGridTests`) and of a table
+  (`ColumnWidthTests`), the selection and the reordering of a list (`ListSelectionTests`,
+  `RowMoveTests`), the culture of a page drawn by the server (`BrowserComponentTests`), the choice of
+  the LuxDSP (`LuxDspChoiceTests`), the requests the gate takes (`HomeGateTests`) and the data files
   (`DataFileTests`).
 
 ## Fonts and icons

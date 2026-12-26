@@ -1,0 +1,11 @@
+
+.queue-row { position: relative; display: flex; align-items: center; gap: var(--lux-space-12); height: var(--lux-row-media); }
+.queue-row ::deep .queue-cover { flex: none; width: var(--lux-row-media-image); }
+.queue-text { display: grid; flex: 1 1 0; min-width: 0; }
+.queue-title { font: var(--lux-type-body); font-weight: 500; line-height: 20px; }
+.queue-artist { font: var(--lux-type-secondary); line-height: 17px; color: var(--lux-text-2); }
+.queue-time { flex: none; font: var(--lux-type-mono); color: var(--lux-text-2); }
+.queue-more { flex: none; margin-inline-end: -6px; }
+.playing .queue-title, [data-selected] .queue-title { font-weight: var(--lux-type-body-strong-active-weight); }
+.playing::after { content: ''; position: absolute; inset: auto 0 0 calc(var(--lux-row-media-image) + var(--lux-space-12)); height: var(--lux-stroke-light); background: linear-gradient(90deg, var(--lux-accent) 60%, transparent); filter: var(--lux-glow); pointer-events: none; }
+.past > ::deep * { opacity: .5; }

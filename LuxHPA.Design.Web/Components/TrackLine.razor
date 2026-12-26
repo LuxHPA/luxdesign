@@ -11,14 +11,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @*
     The line of a track: its waveform behind the cursor and the thread still to play after it, along which a press, a drag
-    or the arrows move the cursor. While the user holds it the waveform is cut at the pointer, or the thread of what
-    played goes on to it
+    or the arrows move the cursor. The whole waveform is drawn and cut at the cursor, which moves on in the browser while
+    the track plays, and follows the pointer while the user holds it
 *@
-<div class="track-line" @ref="Element">
-    <LuxSlider Label="@L["track.position"]" Value="Position" Maximum="Duration" KeyStep="KEY_STEP" ValueText="@Time" Disabled="@(Disabled || Duration <= 0)" Released="Seek">
+<div class="track-line" @ref="Element" data-track-line data-anchor="@_anchor" data-moves="@(Moves ? "" : null)">
+    <LuxSlider Label="@L["track.position"]" Value="_position" Maximum="Duration" Step="0.1" KeyStep="KEY_STEP" Disabled="@(Disabled || Duration <= 0)" Released="Seek">
         <span class="line-ahead"></span>
-        <span class="line-reach" style="@FormattableString.Invariant($"--played:{Played}")"></span>
-        <svg class="line-wave" aria-hidden="true" focusable="false"><path class="line-thread" d="@_threads" /><path class="line-bars" d="@_bars" /></svg>
+        <svg class="line-wave line-thread" aria-hidden="true" focusable="false"><path d="@_threads" /></svg>
+        <svg class="line-wave line-bars" style="@FormattableString.Invariant($"--pitch:{WaveformGeometry.Pitch}px")" aria-hidden="true" focusable="false"><path d="@_bars" /></svg>
     </LuxSlider>
 </div>
 
@@ -35,14 +35,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
     #region Fields
 
     /// <summary>
-    /// The outline of the bars behind the cursor
+    /// The outline of the bars
     /// </summary>
     private string _bars = string.Empty;
 
     /// <summary>
-    /// The thread of what played, where a bar is missing
+    /// The thread, where a bar is missing
     /// </summary>
     private string _threads = string.Empty;
+
+    /// <summary>
+    /// What the position was worked out from last
+    /// </summary>
+    private (double Position, long? At, double Duration, bool Still)? _state;
+
+    /// <summary>
+    /// How far the track played when that state came, which the browser moves on from
+    /// </summary>
+    private double _position;
+
+    /// <summary>
+    /// Counts those states: the browser takes the position again at each, also when it is the same as before
+    /// </summary>
+    private int _anchor;
 
     #endregion
 
@@ -51,7 +66,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        (double, long?, double, bool) state = (this.Position, this.PositionAt, this.Duration, this.Still);
+
         this.Draw();
+        if (state == this._state)
+            return;
+        this._state = state;
+        this._anchor++;
+        this._position = this.Position + (this.PositionAt is long at ? (Environment.TickCount64 - at) / 1000.0 : 0);
+        if (this.Duration > 0)
+            this._position = Math.Min(this._position, this.Duration);
     }
 
     /// <inheritdoc />
@@ -73,7 +97,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         const double axis = WaveformGeometry.TallestHalfDesktop;
         const double width = WaveformGeometry.BarWidth;
         const double radius = width / 2;
-        WaveformTrack track = WaveformTrack.Place(this.Channels, this.Step, this.Played, 0, this.Width, WaveformGeometry.TallestHalfDesktop);
+        WaveformTrack track = WaveformTrack.Place(this.Channels, this.Step, 1, 0, this.Width, WaveformGeometry.TallestHalfDesktop);
         StringBuilder bars = new StringBuilder();
         StringBuilder threads = new StringBuilder();
 
@@ -93,27 +117,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
     #region Properties
 
     /// <summary>
-    /// How far the track played, from 0 to 1
+    /// The position moves on in the browser
     /// </summary>
-    private double Played => this.Duration > 0 ? Math.Clamp(this.Position / this.Duration, 0, 1) : 0;
+    private bool Moves => this.PositionAt is not null && !this.Still;
 
     /// <summary>
-    /// How far the track played, in seconds
+    /// How far the track played, in seconds, at <see cref="PositionAt"/>
     /// </summary>
     [Parameter]
     public double Position { get; set; }
+
+    /// <summary>
+    /// When the track was at <see cref="Position"/>, as <see cref="Environment.TickCount64"/> tells it, and the position
+    /// moves on from there; null for a track that stands still
+    /// </summary>
+    [Parameter]
+    public long? PositionAt { get; set; }
+
+    /// <summary>
+    /// The position stops where it is, as while the player is being reached again
+    /// </summary>
+    [Parameter]
+    public bool Still { get; set; }
 
     /// <summary>
     /// The length of the track, in seconds; 0 when it has none, as a radio, and then the cursor does not move
     /// </summary>
     [Parameter]
     public double Duration { get; set; }
-
-    /// <summary>
-    /// The time played and the length, as they are read
-    /// </summary>
-    [Parameter]
-    public string? Time { get; set; }
 
     /// <summary>
     /// The envelopes of the channels, one point every <see cref="Step"/>, as <see cref="WaveformTrack.Place"/> takes them

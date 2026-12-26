@@ -5,16 +5,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @inject IStringLocalizer<Strings> L
 
-@* A cover of a grid or of a shelf, which opens its page, with its title and a line under it; its play appears under the pointer and with the focus, its ⋮ is always there. The one that plays has the light under its cover *@
-<div class="cover-cell @(Playing ? "playing" : null)">
+@* A cover of a grid or of a shelf, which opens its page, with its title and a line under it; its play appears under the pointer and with the focus, its ⋮ is always there, and the right button opens the same menu. In a grid, a circle that appears the same way selects it, and stays while something is selected. The one that plays has the light under its cover *@
+<div class="cover-cell @(Playing ? "playing" : null) @(Selected ? "selected" : null)" data-context>
     <div class="cell-cover">
         <a href="@Href" aria-label="@Title"><Cover Images="Images" Icon="Icon" Person="Person" /></a>
+        @if (OnSelect.HasDelegate)
+        {
+            <button type="button" class="cell-pick" role="checkbox" aria-checked="@(Selected ? "true" : "false")" aria-label="@($"{L["select"]}: {Title}")" @onclick="OnSelect"><LuxIcon Icon="LuxIcons.Confirm" /></button>
+        }
         <ChipButton Class="cell-play" Side="LuxChips.Cover" Icon="LuxIcons.Play" Label="@($"{L["track.play"]}: {Title}")" OnClick="OnPlay" />
     </div>
     <div class="cell-title">
         <a href="@Href" class="cell-text" tabindex="-1" aria-hidden="true" data-marquee><span class="marquee-text">@Title</span></a>
-        <IconButton Id="@_id" Class="cell-more" Icon="LuxIcons.More" Label="@L["more"]" AccessibleName="@($"{L["more"]}: {Title}")" aria-haspopup="menu" aria-expanded="false" />
-        <LuxMenu Anchor="@_id">@Menu</LuxMenu>
+        <MoreMenu Class="cell-more" Of="@Title">@Menu</MoreMenu>
     </div>
     <div class="cell-line">
         <span class="cell-text" data-marquee><span class="marquee-text">@Subtitle</span></span>
@@ -26,15 +29,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 </div>
 
 @code {
-    #region Fields
-
-    /// <summary>
-    /// The id of the ⋮, which anchors its menu
-    /// </summary>
-    private readonly string _id = LuxId.New();
-
-    #endregion
-
     #region Properties
 
     /// <summary>
@@ -84,6 +78,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public bool Playing { get; set; }
+
+    /// <summary>
+    /// It is selected
+    /// </summary>
+    [Parameter]
+    public bool Selected { get; set; }
+
+    /// <summary>
+    /// Selects it or leaves it out; a cover out of a grid has none
+    /// </summary>
+    [Parameter]
+    public EventCallback OnSelect { get; set; }
 
     /// <summary>
     /// Plays it
