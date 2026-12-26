@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+using LuxHPA.Design.Geometry;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using System.Globalization;
 
 namespace LuxHPA.Design.Web.Services;
 
@@ -52,6 +54,22 @@ public sealed class PageScript : PageModule
     /// <param name="dialog">The dialog element</param>
     /// <returns>A task that completes when the dialog is open</returns>
     public Task ShowDialogAsync(ElementReference dialog) => this.RunAsync("showDialog", dialog);
+
+    /// <summary>
+    /// Whether the viewport matches a media query now
+    /// </summary>
+    /// <param name="query">The media query, as <see cref="PhoneMedia"/></param>
+    /// <returns>Whether it matches</returns>
+    public Task<bool> MatchesMediaAsync(string query) => this.AskAsync<bool>("matchesMedia", query);
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The media query of a page as narrow as a phone
+    /// </summary>
+    public static string PhoneMedia { get; } = string.Create(CultureInfo.InvariantCulture, $"(width < {WindowClasses.TabletMinWidth}px)");
 
     #endregion
 }

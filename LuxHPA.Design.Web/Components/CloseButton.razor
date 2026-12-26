@@ -1,0 +1,21 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inject IStringLocalizer<Strings> L
+
+@* The ✕ at the end of the header of a dialog *@
+<IconButton Icon="LuxIcons.Clear" Label="@L["close"]" OnClick="OnClick" />
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// Closes the dialog
+    /// </summary>
+    [Parameter, EditorRequired]
+    public EventCallback OnClick { get; set; }
+
+    #endregion
+}

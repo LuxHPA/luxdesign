@@ -1,0 +1,16 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inject IUiLanguage Language
+@inject IStringLocalizer<Strings> L
+
+@* The command of the language in the stem, with the current one as its label. In the menu of the ⋮ LanguageItems takes its place *@
+@{
+    string language = UiLanguages.Find(Language.Current).Name;
+}
+<StemCommand Label="@language" AriaLabel="@($"{L["language.title"]}: {language}")">
+    <Icon><LuxIcon Icon="LuxIcons.Language" /></Icon>
+    <Items><LanguageItems /></Items>
+</StemCommand>

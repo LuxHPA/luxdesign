@@ -15,5 +15,10 @@ export function guardUnload(guard) {
   unloadGuarded = guard;
 }
 
+/** Whether the viewport matches a media query now. */
+export function matchesMedia(query) {
+  return matchMedia(query).matches;
+}
+
 export { themeMode, chooseTheme } from './theme.js';
 export { showDialog } from './controls.js';

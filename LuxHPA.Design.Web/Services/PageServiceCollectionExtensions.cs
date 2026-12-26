@@ -36,13 +36,24 @@ public static class PageServiceCollectionExtensions
     /// <returns><paramref name="services"/></returns>
     public static IServiceCollection AddBrowserLanguage(this IServiceCollection services)
     {
+        return services.AddPageCultures([new CultureInfo("en"), new CultureInfo("it")], new AcceptLanguageHeaderRequestCultureProvider());
+    }
+
+    /// <summary>
+    /// Shows the pages in one of some cultures
+    /// </summary>
+    /// <param name="services">The services of the host</param>
+    /// <param name="cultures">The cultures, the one of a request without a choice first</param>
+    /// <param name="choice">Reads the culture of a request</param>
+    /// <returns><paramref name="services"/></returns>
+    public static IServiceCollection AddPageCultures(this IServiceCollection services, IList<CultureInfo> cultures, IRequestCultureProvider choice)
+    {
         return services.Configure<RequestLocalizationOptions>(options =>
         {
-            CultureInfo[] cultures = [new CultureInfo("en"), new CultureInfo("it")];
-            options.DefaultRequestCulture = new RequestCulture("en");
+            options.DefaultRequestCulture = new RequestCulture(cultures[0]);
             options.SupportedCultures = cultures;
             options.SupportedUICultures = cultures;
-            options.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
+            options.RequestCultureProviders = [choice];
         });
     }
 

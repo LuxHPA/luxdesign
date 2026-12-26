@@ -1,0 +1,12 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inject IUiLanguage Language
+
+@* The languages to choose from as items of a menu, the current one checked *@
+@foreach (UiLanguage language in UiLanguages.All)
+{
+    <LuxMenuItem @key="language.Code" Checked="@(language.Code == Language.Current)" lang="@language.Code" OnClick="@(() => Language.ChangeAsync(language.Code))">@language.Name</LuxMenuItem>
+}

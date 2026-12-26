@@ -33,4 +33,16 @@
   <data name="connection.retry" xml:space="preserve">
     <value>Retry</value>
   </data>
+  <data name="close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="language.title" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="number.increase" xml:space="preserve">
+    <value>Increase</value>
+  </data>
+  <data name="number.decrease" xml:space="preserve">
+    <value>Decrease</value>
+  </data>
 </root>
