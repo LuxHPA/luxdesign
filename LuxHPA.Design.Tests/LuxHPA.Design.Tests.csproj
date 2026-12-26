@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
@@ -16,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LuxHPA.Design\LuxHPA.Design.csproj" />
+    <ProjectReference Include="..\LuxHPA.Web.Hosting\LuxHPA.Web.Hosting.csproj" />
   </ItemGroup>
 
 </Project>
