@@ -1,0 +1,113 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@using System.Globalization
+
+@*
+    The document the pages of a product run in: the icons, the tokens, the styles of this library and then those of the
+    product, the theme from the first paint, the pages, and the dialog of the reconnection
+*@
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+<head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <title>@Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="@Hex(LuxColors.SurfaceBg.Light)" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="@Hex(LuxColors.SurfaceBg.Dark)" />
+    <link rel="icon" href="@Assets["_content/LuxHPA.Design.Web/favicon.ico"]" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="@Assets["_content/LuxHPA.Design.Web/favicon-32.png"]" sizes="32x32" />
+    <link rel="icon" type="image/png" href="@Assets["_content/LuxHPA.Design.Web/favicon-16.png"]" sizes="16x16" />
+    <link rel="icon" type="image/png" href="@Assets["_content/LuxHPA.Design.Web/icon-192.png"]" sizes="192x192" />
+    <link rel="apple-touch-icon" href="@Assets["_content/LuxHPA.Design.Web/apple-touch-icon.png"]" />
+    <ResourcePreloader />
+    <LuxTokens />
+    <link rel="stylesheet" href="@Assets["_content/LuxHPA.Design.Web/ui.css"]" />
+    @foreach (string styles in Styles)
+    {
+        <link rel="stylesheet" href="@Assets[styles]" />
+    }
+    <ImportMap />
+    <HeadOutlet @rendermode="Interactive" />
+</head>
+@* Embedded in an app, the body carries the theme of the app from the first paint: data-embedded for the pages,
+   data-theme for the colours *@
+<body data-embedded="@EmbeddedTheme" data-theme="@(EmbeddedTheme == "dark" ? "dark" : null)">
+    @* In a browser the theme it keeps, read as theme.js reads it, holds from the first paint too; theme.js follows it afterwards *@
+    <script>
+        try {
+            if (!document.body.dataset.embedded) {
+                const mode = JSON.parse(localStorage.getItem('fluentui-blazor:theme-settings'))?.mode;
+                if (mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.body.setAttribute('data-theme', 'dark');
+                }
+            }
+        } catch {
+            // Without a storage, or with a kept value that is not JSON, theme.js applies the theme when the pages start
+        }
+    </script>
+    @ChildContent
+    <ReconnectModal Disconnected="@Disconnected" />
+    @* Every page is interactive, so a navigation never loads a page from the server: one requested before the router
+       intercepts the navigations, as a redirect while the pages start, goes to the router too, and the attributes the
+       scripts set on the document, such as the theme, stay. A lost connection is retried every second for a minute, so
+       the pages come back as soon as their server does, and then the reconnection dialog gives up and offers a retry *@
+    <script src="@Assets["_framework/blazor.web.js"]" autostart="false"></script>
+    <script>Blazor.start({ ssr: { disableDomPreservation: true }, circuit: { reconnectionOptions: { maxRetries: 60, retryIntervalMilliseconds: 1000 } } });</script>
+</body>
+</html>
+
+@code {
+    #region Private methods
+
+    /// <summary>
+    /// An opaque colour of the design library as the browser bar takes it
+    /// </summary>
+    /// <param name="argb">The colour, as 0xAARRGGBB</param>
+    /// <returns>The colour as <c>#rrggbb</c></returns>
+    private static string Hex(uint argb) => $"#{argb & 0xFFFFFF:x6}";
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// How the pages run: in the server, while the browser receives their updates
+    /// </summary>
+    public static IComponentRenderMode Interactive { get; } = new InteractiveServerRenderMode(prerender: false);
+
+    /// <summary>
+    /// The title of the browser tab until a page has its own
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The style sheets of the product, after the one of this library
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Styles { get; set; } = [];
+
+    /// <summary>
+    /// What the dialog of the reconnection says once it gave up
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Disconnected { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The theme of the app that embeds the pages, <c>light</c> or <c>dark</c>; none in a browser
+    /// </summary>
+    [Parameter]
+    public string? EmbeddedTheme { get; set; }
+
+    /// <summary>
+    /// The pages, which run in <see cref="Interactive"/>
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    #endregion
+}

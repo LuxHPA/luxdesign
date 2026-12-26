@@ -1,0 +1,11 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* A figure: the name in the label type, the value in the display type, the bar of the share in the accent on a rule. */
+.meter { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--lux-space-8); min-width: 0; }
+.meter-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--lux-space-8); color: var(--lux-text-1); font: var(--lux-type-display-sm); }
+.meter-detail { min-width: 0; max-width: 100%; color: var(--lux-text-2); font: var(--lux-type-body); }
+.meter-track { block-size: var(--lux-stroke-light); background: var(--lux-rule); }
+.meter-bar { block-size: 100%; background: var(--lux-accent); transition: inline-size var(--lux-motion-yard); }

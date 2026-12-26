@@ -1,0 +1,59 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A command of the stem: its icon on the ribbon and its label under it. With items it opens them in a menu beside it *@
+<button type="button" id="@_id" class="stem-command" aria-haspopup="@(Items is null ? null : "menu")" aria-expanded="@(Items is null ? null : "false")" aria-label="@AriaLabel" @onclick="OnClick">
+    @Icon
+    <span class="command-label" data-marquee aria-hidden="@(AriaLabel is null ? null : "true")"><span class="marquee-text">@Label</span></span>
+</button>
+@if (Items is not null)
+{
+    <LuxMenu Anchor="@_id" Beside>@Items</LuxMenu>
+}
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The id of the command, which anchors its menu
+    /// </summary>
+    private readonly string _id = LuxId.New();
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The icon, one or more <see cref="LuxIcon"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RenderFragment? Icon { get; set; }
+
+    /// <summary>
+    /// The label under the icon: what the command does, or its current value
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The name read for the command in place of its label
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// The items of the menu the command opens
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Items { get; set; }
+
+    /// <summary>
+    /// What a command without a menu does
+    /// </summary>
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    #endregion
+}

@@ -7,6 +7,9 @@ path = [
     "*.slnx",
     "**/*.csproj",
     "**/*.md",
+    "**/*.resx",
+    "LuxHPA.Design.Web/wwwroot/*.png",
+    "LuxHPA.Design.Web/wwwroot/*.ico",
 ]
 SPDX-FileCopyrightText = "2026 Simone Filippini <info@simonefilippini.it>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
@@ -14,7 +17,7 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 [[annotations]]
 path = [
     "LuxHPA.Design/Fonts/*.ttf",
-    "LuxHPA.Design/Fonts/*.woff2",
+    "LuxHPA.Design.Web/wwwroot/fonts/*.woff2",
     "LuxHPA.Design/Fonts/OFL.txt",
 ]
 precedence = "override"

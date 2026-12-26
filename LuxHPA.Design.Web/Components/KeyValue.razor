@@ -1,0 +1,68 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@*
+    A row of data in a <dl class="data-rows">: the key on the left in text.2, the value on the right on one line, scrolling
+    when it does not fit, in Geist Mono when it is a technical datum; a row with a command opens what it tells of
+*@
+<div class="@(Mono ? "mono" : null) @Class"
+     role="@(OnClick.HasDelegate ? "button" : null)"
+     tabindex="@(OnClick.HasDelegate ? 0 : null)"
+     @onclick="OnClick"
+     @onkeydown="KeyAsync">
+    <dt>@Key</dt>
+    <dd data-marquee><span class="marquee-text">@ChildContent</span></dd>
+</div>
+
+@code {
+    #region Private methods
+
+    /// <summary>
+    /// Runs the command of the row on Enter and Space
+    /// </summary>
+    /// <param name="key">The key pressed</param>
+    /// <returns>A task that completes when the command ran</returns>
+    private async Task KeyAsync(KeyboardEventArgs key)
+    {
+        if (this.OnClick.HasDelegate && key.Key is "Enter" or " ")
+            await this.OnClick.InvokeAsync();
+    }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The key
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The value
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// The value is a technical datum, in Geist Mono
+    /// </summary>
+    [Parameter]
+    public bool Mono { get; set; }
+
+    /// <summary>
+    /// The command of the row, none for a row that only tells
+    /// </summary>
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    /// <summary>
+    /// Classes added to the row
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    #endregion
+}

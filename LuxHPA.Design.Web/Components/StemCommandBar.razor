@@ -1,0 +1,123 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@implements IDisposable
+@inject IStringLocalizer<Strings> L
+@inject ThemeChoice ThemeChoice
+
+@*
+    The commands at the bottom of the stem: the theme, between those of the product. On a wide desktop each is a command
+    with its current value as label; narrower, and on phones, one ⋮ opens them all in a menu, a divider between them
+*@
+<div class="stem-wide">
+    @{
+        string theme = this.Name(ThemeChoice.Mode);
+    }
+    @Before
+    <StemCommand Label="@theme" AriaLabel="@($"{L["theme.title"]}: {theme}")" Items="@ThemeItems">
+        <Icon>
+            @* The icon follows the theme in force, which the system decides when the choice follows it *@
+            <LuxIcon Icon="LuxIcons.ThemeLight" Class="light-icon" />
+            <LuxIcon Icon="LuxIcons.ThemeDark" Class="dark-icon" />
+        </Icon>
+    </StemCommand>
+    @After
+</div>
+<div class="stem-narrow">
+    <IconButton Id="@_menuId" Icon="LuxIcons.More" Label="@L["menu"]" aria-haspopup="menu" aria-expanded="false" />
+    <LuxMenu Anchor="@_menuId" Beside>
+        @if (ItemsBefore is not null)
+        {
+            @ItemsBefore
+            <LuxDivider />
+        }
+        @ThemeItems
+        @if (ItemsAfter is not null)
+        {
+            <LuxDivider />
+            @ItemsAfter
+        }
+    </LuxMenu>
+</div>
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The id of the ⋮, which anchors its menu
+    /// </summary>
+    private readonly string _menuId = LuxId.New();
+
+    #endregion
+
+    #region Public methods
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        this.ThemeChoice.Changed -= this.StateHasChanged;
+    }
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        this.ThemeChoice.Changed += this.StateHasChanged;
+    }
+
+    #endregion
+
+    #region Private methods
+
+    /// <summary>
+    /// The name of a theme
+    /// </summary>
+    /// <param name="mode">The theme</param>
+    /// <returns>The name</returns>
+    private string Name(ThemeMode mode) => this.L["theme." + mode.ToString().ToLowerInvariant()];
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The themes to choose from, the current one checked
+    /// </summary>
+    private RenderFragment ThemeItems => @<text>
+        @foreach (ThemeMode mode in ThemeChoice.All)
+        {
+            <LuxMenuItem @key="mode" Checked="@(mode == ThemeChoice.Mode)" OnClick="@(() => ThemeChoice.ChooseAsync(mode))">@this.Name(mode)</LuxMenuItem>
+        }
+    </text>;
+
+    /// <summary>
+    /// The commands above the theme, each a <see cref="StemCommand"/>
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Before { get; set; }
+
+    /// <summary>
+    /// The items of those commands in the menu of the ⋮
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ItemsBefore { get; set; }
+
+    /// <summary>
+    /// The commands under the theme, each a <see cref="StemCommand"/>
+    /// </summary>
+    [Parameter]
+    public RenderFragment? After { get; set; }
+
+    /// <summary>
+    /// The items of those commands in the menu of the ⋮
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ItemsAfter { get; set; }
+
+    #endregion
+}

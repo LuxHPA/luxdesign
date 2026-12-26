@@ -1,0 +1,15 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* The ⋮ on the ribbon. */
+.stem-narrow { display: none; justify-content: center; align-items: center; height: var(--lux-nav-pitch); }
+.stem-narrow ::deep .icon-button { width: 100%; }
+.stem-narrow ::deep .icon-button:focus-visible { outline-offset: calc(-1 * var(--lux-stroke-light)); }
+
+/* Narrower desktops, phones, tablets and windows lower than a landscape phone: the commands in the menu of the ⋮. */
+@media (max-width: 1359px), (height < 480px), (pointer: coarse) and (not (any-pointer: fine)) {
+  .stem-wide { display: none; }
+  .stem-narrow { display: flex; }
+}

@@ -1,14 +1,19 @@
 # LuxDesign
 
 The design system of [Lux High Precision Audio](https://luxhpa.github.io): the tokens (colours, type, shapes, spacing,
-sizes, frame, elevation, motion), the geometry, the fonts and the icons, shared by the LuxDroid app
-and the interface of LuxDSP.
+sizes, frame, elevation, motion), the geometry, the fonts and the icons, and the components
+of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lux OS.
 
 - `LuxHPA.Design` holds the tokens and the geometry as C#, and the original font and icon files.
-  LuxDroid and the interface of LuxDSP read it directly. The geometry covers the chip, the tapered
+  LuxDroid and `LuxHPA.Design.Web` read it directly. The geometry covers the chip, the tapered
   title, the shoulder of the stem, the window classes, the wings of the player, and the waveform:
   the measures of its bars, their height from the envelope and their placement behind the cursor,
   with the thread where a bar is missing.
+- `LuxHPA.Design.Web` holds what the Blazor pages of LuxDSP, the Lux OS panel and the Lux OS installer
+  share: the components, the document that hosts the pages (`HostPage`), the style sheet, the
+  scripts, the web fonts and the icons of the browser tab. A host registers it with `AddLuxPages`
+  and cascades a `PageBrand` to its pages. A component of a single product lives in the repository of
+  that product.
 - `LuxHPA.Design.Generator` writes the Android resources from it: the colours Android draws with in
   `values` and `values-night`, the motion of a page in `values` and `interpolator`, and a vector
   drawable for each icon in use in `drawable`. The LuxDroid build runs it; nothing it writes is
@@ -21,7 +26,8 @@ and the interface of LuxDSP.
 
 - Geist and Geist Mono, variable on the `wght` axis, from the
   [Geist release v1.10.0](https://github.com/vercel/geist-font/releases/tag/v1.10.0):
-  `Geist[wght]` and `GeistMono[wght]` as TTF and WOFF2, in `LuxHPA.Design/Fonts`.
+  `Geist[wght]` and `GeistMono[wght]` as TTF in `LuxHPA.Design/Fonts` and as WOFF2 in
+  `LuxHPA.Design.Web/wwwroot/fonts`.
 - The icons in use, from the [Lucide release 1.93.0](https://github.com/lucide-icons/lucide/releases/tag/1.93.0)
   (`lucide-icons-1.93.0.zip`), in `LuxHPA.Design/Icons/lucide`. `LuxIcons` names each by the
   function it shows.

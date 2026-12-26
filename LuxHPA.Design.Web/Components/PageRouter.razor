@@ -1,0 +1,50 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inject ThemeChoice ThemeChoice
+
+@* The pages of a product in their layout, with the snackbar over them; an address without a page leads to one of them *@
+<Router AppAssembly="Pages" NotFoundPage="NotFoundPage">
+    <Found Context="route">
+        <RouteView RouteData="route" DefaultLayout="Layout" />
+        <FocusOnNavigate RouteData="route" Selector="h1" />
+    </Found>
+</Router>
+<LuxSnackbar />
+
+@code {
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await this.ThemeChoice.LoadAsync();
+    }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The assembly of the pages
+    /// </summary>
+    [Parameter, EditorRequired]
+    public System.Reflection.Assembly Pages { get; set; } = default!;
+
+    /// <summary>
+    /// The page of an address without a page
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Type NotFoundPage { get; set; } = default!;
+
+    /// <summary>
+    /// The layout of the pages
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Type Layout { get; set; } = default!;
+
+    #endregion
+}

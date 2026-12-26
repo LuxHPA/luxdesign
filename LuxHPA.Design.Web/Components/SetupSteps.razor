@@ -1,0 +1,58 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* The steps of a first setup: a card per step, one under the other; the current one shows its content, a step done or still to come only its title, a done one with its good dot *@
+<ol class="setup-steps" aria-label="@Label">
+    @for (int index = 0; index < Titles.Count; index++)
+    {
+        string title = Titles[index];
+        <li @key="title" class="card setup-step @(index < Current ? "done" : index > Current ? "pending" : "current")" aria-current="@(index == Current ? "step" : null)">
+            @if (index == Current)
+            {
+                @ChildContent
+            }
+            else
+            {
+                <div class="card-header">
+                    @if (index < Current)
+                    {
+                        <Node Tone="LuxTone.Good" />
+                    }
+                    <h2 data-marquee><span class="marquee-text">@title</span></h2>
+                </div>
+            }
+        </li>
+    }
+</ol>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The name of the list for assistive technologies
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The titles of the steps, in their order, each different from the others
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Titles { get; set; } = [];
+
+    /// <summary>
+    /// The position of the current step
+    /// </summary>
+    [Parameter, EditorRequired]
+    public int Current { get; set; }
+
+    /// <summary>
+    /// The content of the current step
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    #endregion
+}

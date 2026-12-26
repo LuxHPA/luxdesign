@@ -1,0 +1,47 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A figure of the statistics: its name, its value large, the detail after it on one line, scrolling when it does not fit, and, for a share, a bar as long as the share *@
+<section class="card meter">
+    <h2 class="meter-name">@Name</h2>
+    <p class="meter-value"><span class="numeric">@Value</span>@if (Detail is not null)
+        {
+            <span class="meter-detail numeric" data-marquee><span class="marquee-text">@Detail</span></span>
+        }</p>
+    @if (Share is double share)
+    {
+        <div class="meter-track" role="presentation"><div class="meter-bar" style="inline-size: @(Math.Clamp(share, 0, 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+    }
+</section>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// What the figure measures
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The value
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = string.Empty;
+
+    /// <summary>
+    /// What follows the value, as the total it is part of
+    /// </summary>
+    [Parameter]
+    public string? Detail { get; set; }
+
+    /// <summary>
+    /// The share the bar shows, 0 to 100; without it there is no bar
+    /// </summary>
+    [Parameter]
+    public double? Share { get; set; }
+
+    #endregion
+}
