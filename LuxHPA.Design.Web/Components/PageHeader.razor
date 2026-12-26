@@ -7,13 +7,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     The header of a page: the back arrow, at the top of the stem on a phone, the tapered title, or a field that edits it and reads as the title, the
     reconnection beside it, then the sections of the page and its action icons. It stays at the top while the page
     scrolls, over a fade of the background, and names the browser tab when it is the header of the page. Above the
-    header of the page, on a desktop with the destinations, the name of the product leads to its home
+    header of the page, on a desktop with the destinations, the name of the product leads to its home. Over what fills
+    the page, as the cover of the player, the title is read by assistive technologies and the product is not drawn
 *@
 @inject IStringLocalizer<Strings> L
 @if (DocumentTitle is not null)
 {
     <PageTitle>@DocumentTitle · @Brand.Name</PageTitle>
-    @if (Brand.Home is not null)
+    @if (Brand.Home is not null && !HideTitle)
     {
         <a class="page-brand" href="@Brand.Home" aria-label="@Brand.HomeLabel">@Brand.Name</a>
     }
@@ -30,6 +31,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
                 @TitleField
                 <TaperTitle Text="@Title" Drawing />
             </div>
+        }
+        else if (HideTitle)
+        {
+            <h1 id="@TitleId" class="visually-hidden" tabindex="-1">@Title</h1>
         }
         else
         {
@@ -75,6 +80,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public string? TitleId { get; set; }
+
+    /// <summary>
+    /// The title is not drawn, where what the page shows says it
+    /// </summary>
+    [Parameter]
+    public bool HideTitle { get; set; }
 
     /// <summary>
     /// A field that edits the title, in place of the heading

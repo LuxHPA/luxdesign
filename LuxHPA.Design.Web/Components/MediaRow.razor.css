@@ -6,4 +6,7 @@
 .media-row { --row-gap: 14px; padding-inline: var(--lux-space-8); border-radius: var(--lux-radius-12); color: var(--lux-text-1); text-decoration: none; }
 .media-row:focus-visible { outline-offset: calc(-1 * var(--lux-stroke-light)); }
 .row-title { flex: 1 1 auto; min-width: 0; font: var(--lux-type-body); font-weight: 450; }
+/* The cover starts at the edge of the shelf, as the covers of the shelves around it do. */
+.shelf-card { --lux-row-media: var(--lux-card-media); --lux-row-media-image: var(--lux-card-media-image); padding: 0; }
+.shelf-card > .row-title { font-weight: 550; }
 .media-row[aria-current] { background: var(--lux-surface-2); }

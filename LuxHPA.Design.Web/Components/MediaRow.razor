@@ -3,8 +3,8 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
-@* A row of the list beside a detail: its cover and its name, which open the detail; the one open is on a surface *@
-<a class="media-row cover-row lux-veil" href="@Href" aria-current="@(Selected ? "true" : null)">
+@* A cover with a name beside it, which open a page: a row of the list beside a detail, where the one open is on a surface, or a card of a shelf, with a larger cover *@
+<a class="media-row cover-row @(Card ? "shelf-card" : "lux-veil")" href="@Href" aria-current="@(Selected ? "true" : null)">
     <Cover Class="row-cover" Images="Images" Icon="Icon" Person="Person" />
     <span class="row-title" data-marquee><span class="marquee-text">@Text</span></span>
 </a>
@@ -13,7 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     #region Properties
 
     /// <summary>
-    /// The address of the detail
+    /// The address of the page
     /// </summary>
     [Parameter, EditorRequired]
     public string Href { get; set; } = string.Empty;
@@ -41,6 +41,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public bool Person { get; set; }
+
+    /// <summary>
+    /// It is a card of a <see cref="Shelf{TItem}"/> with <see cref="Shelf{TItem}.Cards"/>
+    /// </summary>
+    [Parameter]
+    public bool Card { get; set; }
 
     /// <summary>
     /// Its detail is open

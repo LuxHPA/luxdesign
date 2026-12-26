@@ -231,6 +231,21 @@ public static class LuxSizes
     public const double ShelfCoverMinDesktop = 140;
 
     /// <summary>
+    /// A card of a shelf with the name beside its image, on the desktop
+    /// </summary>
+    public const double CardMediaDesktop = 72;
+
+    /// <summary>
+    /// The image of that card
+    /// </summary>
+    public const double CardMediaImageDesktop = 64;
+
+    /// <summary>
+    /// The narrowest that card is: the shelf shows as many as fit
+    /// </summary>
+    public const double ShelfCardMinDesktop = 240;
+
+    /// <summary>
     /// The cover of the heading of a detail on the desktop
     /// </summary>
     public const double DetailCoverDesktop = 176;

@@ -17,4 +17,5 @@
   scroll-snap-type: x proximity;
   scroll-padding-inline: 6px;
 }
+.shelf-row.cards { --shelf-columns: 4; }
 .shelf-item { min-width: 0; scroll-snap-align: start; }

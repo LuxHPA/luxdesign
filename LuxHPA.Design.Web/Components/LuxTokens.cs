@@ -117,6 +117,8 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "nav-commands-bottom", Px(LuxSizes.NavCommandsBottom));
         Variable(css, "row-media", Px(LuxSizes.RowMediaDesktop));
         Variable(css, "row-media-image", Px(LuxSizes.RowMediaImageDesktop));
+        Variable(css, "card-media", Px(LuxSizes.CardMediaDesktop));
+        Variable(css, "card-media-image", Px(LuxSizes.CardMediaImageDesktop));
         Variable(css, "grid-gap-x", Px(LuxSizes.GridGapXTablet));
         Variable(css, "grid-gap-y", Px(LuxSizes.GridGapYTablet));
         Variable(css, "cell-title-gap", Px(LuxSizes.CellTitleGap));

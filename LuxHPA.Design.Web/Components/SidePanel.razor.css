@@ -9,6 +9,9 @@
 .panel-title ::deep .taper-title { flex: none; line-height: 36px; }
 .panel-facts { min-width: 0; font: var(--lux-type-secondary); color: var(--lux-text-2); }
 .panel-actions { display: flex; flex: none; align-items: center; gap: var(--lux-space-20); min-height: 36px; }
+/* The bar starts where the actions do and is as high as they are while it is on one row. */
+.panel-selection { min-width: 0; }
+.panel-selection > ::deep .page-tools { margin-block: 0; }
 @container (width <= 560px) { .panel-heading { flex-direction: column; align-items: stretch; margin-block-end: 6px; } }
 /* The action that deletes has the size of those beside it. */
 .panel-actions ::deep .ghostdanger { height: var(--lux-button-ghost-small); font: var(--lux-type-secondary); font-weight: 550; }

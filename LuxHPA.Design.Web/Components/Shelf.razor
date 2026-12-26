@@ -7,13 +7,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @inherits DraggedList<TItem>
 @inject IStringLocalizer<Strings> L
 
-@* A shelf: a title, the link to the whole list, and one row of covers, as many as fit, that the arrows and the wheel move sideways; an arrow with nothing left on its side fades *@
+@* A shelf: a title, the link to the whole list, and one row of covers, or of cards with the name beside a small cover, as many as fit, that the arrows and the wheel move sideways; an arrow with nothing left on its side fades *@
 <section @ref="Element" class="lux-shelf" aria-labelledby="@_id" data-shelf data-list data-carries="@Carries">
     <ShelfHeading Id="@_id" Title="@Title" Href="@Href">
         <IconButton Class="shelf-back" Small Icon="LuxIcons.OpensPage" Label="@L["shelf.back"]" AccessibleName="@($"{L["shelf.back"]}: {Title}")" data-shelf-way="-1" />
         <IconButton Class="shelf-forward" Small Icon="LuxIcons.OpensPage" Label="@L["shelf.forward"]" AccessibleName="@($"{L["shelf.forward"]}: {Title}")" data-shelf-way="1" />
     </ShelfHeading>
-    <div class="shelf-row quiet-scroll" data-shelf-row="@LuxSizes.ShelfCoverMinDesktop">
+    <div class="shelf-row quiet-scroll @(Cards ? "cards" : null)" data-shelf-row="@(Cards ? LuxSizes.ShelfCardMinDesktop : LuxSizes.ShelfCoverMinDesktop)">
         @for (int index = 0; index < Items.Count; index++)
         {
             <div class="shelf-item" data-item="@index">@ChildContent(Items[index])</div>
@@ -60,7 +60,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     public IReadOnlyList<TItem> Items { get; set; } = [];
 
     /// <summary>
-    /// How an item is drawn, a <see cref="CoverCell"/>
+    /// The items are cards, wider than the covers
+    /// </summary>
+    [Parameter]
+    public bool Cards { get; set; }
+
+    /// <summary>
+    /// How an item is drawn: a <see cref="CoverCell"/>, or a <see cref="MediaRow"/> with <see cref="MediaRow.Card"/>
     /// </summary>
     [Parameter, EditorRequired]
     public RenderFragment<TItem> ChildContent { get; set; } = default!;
