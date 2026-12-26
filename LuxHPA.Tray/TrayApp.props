@@ -1,7 +1,8 @@
 <!--
   The project of a tray app imports this file after TrayCommand, the server of the product, as luxdsp. The app is
   <TrayCommand>-tray, not the name of the product: on a case-insensitive file system that name is the one of the
-  server. Its icons are Assets/<TrayCommand>.ico and Assets/tray-macos.png.
+  server. Its icons are those of the suite, in Assets here; a product with its own sets TrayIcons, before the import, to
+  a folder with the same three files. The disk image and the Windows installer take their icon from there too.
 -->
 <Project>
   <PropertyGroup>
@@ -9,7 +10,8 @@
     <AssemblyName>$(TrayCommand)-tray</AssemblyName>
     <!-- The menu follows the language of the system, English or Italian -->
     <InvariantGlobalization>false</InvariantGlobalization>
-    <ApplicationIcon>Assets/$(TrayCommand).ico</ApplicationIcon>
+    <TrayIcons Condition="'$(TrayIcons)' == ''">$(MSBuildThisFileDirectory)Assets/</TrayIcons>
+    <ApplicationIcon>$(TrayIcons)tray-windows.ico</ApplicationIcon>
   </PropertyGroup>
   <!-- A publish for a platform is self-contained and trimmed, without symbol files -->
   <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
@@ -18,8 +20,8 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    <AvaloniaResource Include="Assets/tray-macos.png" />
-    <AvaloniaResource Include="Assets/$(TrayCommand).ico" />
+    <AvaloniaResource Include="$(TrayIcons)tray-macos.png" Link="Assets/tray-macos.png" />
+    <AvaloniaResource Include="$(TrayIcons)tray-windows.ico" Link="Assets/tray-windows.ico" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)LuxHPA.Tray.csproj" />
   </ItemGroup>
   <!-- SkiaSharp and HarfBuzzSharp carry the symbol files of their native libraries, which stay out of the publish -->

@@ -32,6 +32,7 @@ work=$(cd "$3" && pwd)
 release=$(cd "$4" && pwd)
 load_product "$sources" "$1"
 set_version "$5"
+icons=$(dotnet msbuild "$repo/$PRODUCT_TRAY" -getProperty:TrayIcons)
 shift 5
 
 for rid in "$@"; do
@@ -58,7 +59,7 @@ for rid in "$@"; do
   mv "$app/Contents/MacOS/server/doc" "$app/Contents/Resources/doc"
   mv "$app/Contents/MacOS/licenses/"* "$app/Contents/Resources/doc/licenses/"
   rmdir "$app/Contents/MacOS/licenses"
-  cp "$repo/deploy/macos/$PRODUCT_NAME.icns" "$app/Contents/Resources/"
+  cp "$icons/app-macos.icns" "$app/Contents/Resources/$PRODUCT_NAME.icns"
   fill "$packaging/macos/Info.plist" > "$app/Contents/Info.plist"
   plutil -lint "$app/Contents/Info.plist" >/dev/null
   ln -s /Applications "$stage/Applications"

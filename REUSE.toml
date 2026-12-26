@@ -8,6 +8,7 @@ path = [
     "**/*.csproj",
     "**/*.md",
     "**/*.resx",
+    "LuxHPA.Tray/Assets/*",
     "LuxHPA.Tray/TrayApp.props",
     "LuxHPA.Web.Hosting/ServerApp.props",
     "packaging/freebsd/display",

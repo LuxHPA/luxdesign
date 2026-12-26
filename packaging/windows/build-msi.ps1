@@ -36,7 +36,7 @@ $descriptor = @{}
 foreach ($line in [regex]::Matches((Get-Content -Raw (Join-Path $repo 'deploy' 'product.env')), '(?m)^(\w+)=(?:"([^"]*)"|(\S*))')) {
     $descriptor[$line.Groups[1].Value] = $line.Groups[2].Value + $line.Groups[3].Value
 }
-$icon = Join-Path $repo $descriptor.PRODUCT_WINDOWS_ICON
+$icon = Join-Path (dotnet msbuild (Join-Path $repo $descriptor.PRODUCT_TRAY) -getProperty:TrayIcons) 'tray-windows.ico'
 
 foreach ($platform in $Platforms) {
     # The runtime identifier, the platform name of the release files and the WiX platform.

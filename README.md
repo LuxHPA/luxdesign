@@ -36,9 +36,9 @@ share to reach a computer: the tray app and the scripts of the packages.
   environment variables, the data files, the log file and the stop with the standard input. The project of
   a server imports `ServerApp.props`, which publishes it as a single file.
 - `LuxHPA.Tray` is the tray app of Windows and macOS: it starts the server of a product as a child process, shows its
-  status, opens its interface and stops it. The project of a product imports `TrayApp.props`, holds its icons and calls
-  `TrayProgram.Run` with a `TrayProduct`. The publish holds the license of each package it carries; `Licenses` keeps,
-  by version, those of the packages that ship without one.
+  status, opens its interface and stops it. The project of a product imports `TrayApp.props`, which gives it the icons
+  of the suite, those of `Assets`, and calls `TrayProgram.Run` with a `TrayProduct`. The publish holds the license of
+  each package it carries; `Licenses` keeps, by version, those of the packages that ship without one.
 - `LuxHPA.Design.Generator` writes the Android resources from it: the colours Android draws with in
   `values` and `values-night`, the motion of a page in `values` and `interpolator`, and a vector
   drawable for each icon in use in `drawable`. The LuxDroid build runs it; nothing it writes is
@@ -78,9 +78,9 @@ of its libraries and of this repository side by side:
 | `manual.sh` | the PDF of a manual page, for the clone and the page given |
 | `container.sh` | the program and its documents, inside the build stage of the Docker image |
 
-The product gives, in its repository, `docs/<product>.8` and `.pdf`, `LICENSE`, `deploy/macos/<name>.icns`, the variables
-of its service in `deploy/service.env`, where `@DATA_DIR@` and `@PROGRAM_DIR@` are the folders of the platform, and the
-descriptor `deploy/product.env`, with every name below, empty where the product has nothing to say:
+The product gives, in its repository, `docs/<product>.8` and `.pdf`, `LICENSE`, the variables of its service in
+`deploy/service.env`, where `@DATA_DIR@` and `@PROGRAM_DIR@` are the folders of the platform, and the descriptor
+`deploy/product.env`, with every name below, empty where the product has nothing to say:
 
 | Name | Value |
 |---|---|
@@ -97,7 +97,6 @@ descriptor `deploy/product.env`, with every name below, empty where the product 
 | `PRODUCT_FREEBSD_DEPENDS` | the same for FreeBSD, separated by spaces |
 | `PRODUCT_WINDOWS_ID` | the start of the identifiers in the installer |
 | `PRODUCT_WINDOWS_UPGRADE_CODE` | the code that ties the versions of the installer, the same for ever |
-| `PRODUCT_WINDOWS_ICON` | the icon |
 | `PRODUCT_WINDOWS_UDP` | `yes` for a server that also answers on the UDP port of the same number |
 
 A product that puts more next to its server has `deploy/extras.sh`, with the functions `prepare_extras <work>` and

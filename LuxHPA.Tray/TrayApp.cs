@@ -118,7 +118,7 @@ public sealed class TrayApp : Application
         {
             Icon = new WindowIcon(AssetLoader.Open(new Uri(OperatingSystem.IsMacOS()
                 ? $"avares://{this._product.TrayCommand}/Assets/tray-macos.png"
-                : $"avares://{this._product.TrayCommand}/Assets/{this._product.Command}.ico"))),
+                : $"avares://{this._product.TrayCommand}/Assets/tray-windows.ico"))),
             ToolTipText = this._product.Name,
             Menu = [this._status, open, new NativeMenuItemSeparator(), version, new NativeMenuItemSeparator(), quit],
         };
