@@ -7,7 +7,7 @@
 # documents and the licenses in /doc.
 #
 # Usage: packaging/container.sh <product> <sources> <architecture> <version>
-#   product       the repository of the product, as luxdsp
+#   product       the repository of the product, as luxdsp, or its folder in a repository, as luxos/panel
 #   sources       the folder with the clones of the product, of its libraries and of luxdesign side by side
 #   architecture  amd64 or arm64, the TARGETARCH of Docker
 #   version       the release version, N.N.N

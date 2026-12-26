@@ -24,7 +24,7 @@ need() {
 }
 
 # Reads the descriptor of the product into variables that the templates find in the environment, and sets $repo, the
-# clone of the product.
+# clone of the product, or the folder of a product that is a part of a repository.
 # load_product <sources> <product>
 load_product() {
   repo=$1/$2
@@ -110,10 +110,10 @@ service_environment() {
   fill "$repo/deploy/service.env"
 }
 
-# Checks what the publish of the server reads: the repositories, the documents of the product, whose PDF is kept in the
-# repository, the license and the notices of .NET. They are LICENSE.txt and ThirdPartyNotices.txt in the Microsoft SDK,
-# LICENSE.TXT and THIRD-PARTY-NOTICES.TXT in the SDK built from source, as the FreeBSD ports build it. Then prepares
-# what the product adds to the server.
+# Checks what the publish of the server reads: the repositories, the documents of a product with a docs folder, whose PDF
+# is kept in the repository, the license and the notices of .NET. They are LICENSE.txt and ThirdPartyNotices.txt in the
+# Microsoft SDK, LICENSE.TXT and THIRD-PARTY-NOTICES.TXT in the SDK built from source, as the FreeBSD ports build it.
+# Then prepares what the product adds to the server.
 # prepare_publish <sources> <work>
 prepare_publish() {
   local library document
@@ -121,9 +121,11 @@ prepare_publish() {
   for library in $PRODUCT_LIBRARIES; do
     [ -d "$1/$library" ] || fail "missing repository in $1: $library"
   done
-  for document in "docs/$PRODUCT.8" "docs/$PRODUCT.pdf" LICENSE; do
-    [ -f "$repo/$document" ] || fail "missing: $repo/$document"
-  done
+  if [ -d "$repo/docs" ]; then
+    for document in "docs/$PRODUCT.8" "docs/$PRODUCT.pdf" LICENSE; do
+      [ -f "$repo/$document" ] || fail "missing: $repo/$document"
+    done
+  fi
   dotnet_root=$(dirname "$(readlink -f "$(command -v dotnet)")")
   dotnet_license=$(find "$dotnet_root" -maxdepth 1 -iname LICENSE.txt | head -n 1)
   dotnet_notices=$(find "$dotnet_root" -maxdepth 1 \( -iname ThirdPartyNotices.txt -o -iname THIRD-PARTY-NOTICES.TXT \) | head -n 1)
@@ -136,7 +138,7 @@ prepare_publish() {
 }
 
 # Publishes the server self-contained with the version, and puts what goes with it in the same folder: the executables
-# the product adds, on FreeBSD the libunwind libraries, and doc/ with the man page, its PDF and the licenses.
+# the product adds, on FreeBSD the libunwind libraries, and doc/ with the documents of the product and the licenses.
 # publish_server <sources> <work> <rid> <folder>
 publish_server() {
   local sources=$1 work=$2 rid=$3 publish=$4 licenses=$4/doc/licenses
@@ -162,13 +164,16 @@ publish_server() {
 
   # The .NET runtime inside the executable comes with its license and notices, the fonts and the icons of the
   # interface with theirs.
-  mkdir -p "$licenses/$PRODUCT" "$licenses/dotnet" "$licenses/geist" "$licenses/lucide"
-  cp "$repo/docs/$PRODUCT.8" "$repo/docs/$PRODUCT.pdf" "$publish/doc/"
-  cp "$repo/LICENSE" "$licenses/$PRODUCT/"
+  mkdir -p "$licenses/dotnet" "$licenses/geist" "$licenses/lucide"
   cp "$dotnet_license" "$licenses/dotnet/LICENSE.txt"
   cp "$dotnet_notices" "$licenses/dotnet/ThirdPartyNotices.txt"
   cp "$sources/luxdesign/LuxHPA.Design/Fonts/OFL.txt" "$licenses/geist/"
   cp "$sources/luxdesign/LuxHPA.Design/Icons/lucide/LICENSE" "$licenses/lucide/"
+  if [ -d "$repo/docs" ]; then
+    mkdir -p "$licenses/$PRODUCT"
+    cp "$repo/docs/$PRODUCT.8" "$repo/docs/$PRODUCT.pdf" "$publish/doc/"
+    cp "$repo/LICENSE" "$licenses/$PRODUCT/"
+  fi
   if [ "$rid" = freebsd.15-x64 ]; then
     cp -L /usr/local/lib/libunwind.so.11 /usr/local/lib/libunwind-x86_64.so.11 "$publish/"
     mkdir -p "$licenses/libunwind"
