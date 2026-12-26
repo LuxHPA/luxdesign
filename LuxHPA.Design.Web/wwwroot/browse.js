@@ -399,19 +399,54 @@ document.addEventListener('dblclick', (event) => {
     found.component.invokeMethodAsync('OnRunAsync', found.index);
   }
 });
-/** A menu opened on a row out of the selection is for that row alone. */
+/** A menu controls.js opened on a row out of the selection is for that row alone. */
 document.addEventListener('contextmenu', (event) => {
   const found = itemOf(event);
-  if (found?.item.getAttribute('aria-selected') === 'false' && !around(event, 'a[href]')) {
+  if (found?.item.getAttribute('aria-selected') === 'false' && event.defaultPrevented) {
     found.component.invokeMethodAsync('OnPickAsync', found.index, false, false);
   }
 });
+
+/** The move of the rows selected that is under way, and those that wait for it. */
+let shifting = null;
+
+/** Moves the rows selected by one place. Each press waits for the one before it; a key held down goes as fast as they end. */
+async function shift(list, distance, repeated) {
+  if (repeated && shifting) {
+    return;
+  }
+  const before = shifting;
+  const move = (async () => {
+    await before;
+    const row = await lists.get(list).invokeMethodAsync('OnShiftAsync', distance);
+    if (row !== null) {
+      reveal(list, row);
+    }
+  })();
+  shifting = move;
+  try {
+    await move;
+  } finally {
+    if (shifting === move) {
+      shifting = null;
+    }
+  }
+}
+
 document.addEventListener('keydown', async (event) => {
   const list = event.target;
-  if (!(list instanceof Element) || !list.matches(`${LIST}[data-picks]`) || event.defaultPrevented || event.altKey) {
+  if (!(list instanceof Element) || !list.matches(`${LIST}[data-picks]`) || event.defaultPrevented) {
     return;
   }
   const command = event.ctrlKey || event.metaKey;
+  if (event.altKey) {
+    const distance = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+    if (distance && !command && !event.shiftKey && list.dataset.moves !== undefined) {
+      event.preventDefault();
+      await shift(list, distance, event.repeat);
+    }
+    return;
+  }
   const all = command && event.key.toLowerCase() === 'a';
   const taken = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Enter'].includes(event.key)
     || (event.key === 'Escape' && list.dataset.picking !== undefined) || (event.key === 'Delete' && list.dataset.removes !== undefined);

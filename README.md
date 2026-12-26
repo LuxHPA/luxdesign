@@ -10,7 +10,7 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
   wings of the player, and the waveform:
   the measures of its bars, their height from the envelope and their placement behind the cursor,
   with the thread where a bar is missing. Beside it, the rules of a list: which rows are selected
-  (`ListSelection`), where dragged rows go (`RowMove`), and the columns a table shows in its width
+  (`ListSelection`), where moved rows go (`RowMove`), and the columns a table shows in its width
   (`ColumnWidth`).
 - `LuxHPA.Design.Web` holds what the Blazor pages of LuxDSP, the Lux OS panel and the Lux OS installer
   share: the components, the document that hosts the pages (`HostPage`), the style sheet, the
@@ -18,7 +18,8 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
   music pages: the navigation in groups beside the stem, the `TrackBar` in the foot, and between them
   pages of shelves, grids, tables and lists (`Shelf`, `MediaList`, `LuxTable`, `MasterDetail`,
   `PanelHost`) whose parts scroll in a `ScrollArea`; they take data and callbacks. The items of a
-  list are selected with the mouse and the keyboard and dragged onto what names itself with `Drop`;
+  list are selected with the mouse and the keyboard, dragged onto what names itself with `Drop`, and
+  moved in a list that can be reordered by dragging or with Alt and the arrows;
   `MoreMenu` is the ⋮ of an item and its context menu, and `SelectionBar` the actions of the
   selected ones. A component drawn again by an event of the server inherits `BrowserComponent`, which
   keeps the language and the formats of its browser; elsewhere `BrowserCulture` does. A host registers it with `AddLuxPages`

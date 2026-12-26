@@ -3,9 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-.media-row { display: flex; align-items: center; gap: 14px; height: var(--lux-row-media); padding-inline: var(--lux-space-8); border-radius: var(--lux-radius-12); color: var(--lux-text-1); text-decoration: none; }
+.media-row { --row-gap: 14px; padding-inline: var(--lux-space-8); border-radius: var(--lux-radius-12); color: var(--lux-text-1); text-decoration: none; }
 .media-row:focus-visible { outline-offset: calc(-1 * var(--lux-stroke-light)); }
-.media-row ::deep .row-cover { flex: none; width: var(--lux-row-media-image); }
-.row-text { flex: 1 1 auto; min-width: 0; font: var(--lux-type-body); font-weight: 450; }
+.row-title { flex: 1 1 auto; min-width: 0; font: var(--lux-type-body); font-weight: 450; }
 .media-row[aria-current] { background: var(--lux-surface-2); }
-.media-row[aria-current] .row-text { font-weight: var(--lux-type-body-strong-active-weight); }

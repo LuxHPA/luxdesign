@@ -105,14 +105,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
     protected override bool Picks => !this.Covers && base.Picks;
 
     /// <inheritdoc />
+    protected override Func<TItem, bool>? HeadingOf => this.Heading;
+
+    /// <inheritdoc />
     protected override int PerLine => this._grid.Columns;
 
     /// <inheritdoc />
     protected override double LineHeight => this._grid.RowHeight;
 
     /// <summary>
-    /// How an item is drawn: a <see cref="MediaRow"/> or a <see cref="QueueRow"/>, or a <see cref="CoverCell"/> with
-    /// <see cref="Covers"/>
+    /// How an item is drawn: a <see cref="MediaRow"/>, a <see cref="QueueRow"/> or a <see cref="BrowseRow"/>, or a
+    /// <see cref="CoverCell"/> with <see cref="Covers"/>
     /// </summary>
     [Parameter, EditorRequired]
     public RenderFragment<ListItem<TItem>> ChildContent { get; set; } = default!;
@@ -122,6 +125,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public bool Covers { get; set; }
+
+    /// <summary>
+    /// Whether an item is the heading of those after it, a <see cref="BrowseRow"/> with <see cref="BrowseRow.Heading"/>:
+    /// the mouse, the keyboard and the selection of the whole list pass over it
+    /// </summary>
+    [Parameter]
+    public Func<TItem, bool>? Heading { get; set; }
 
     #endregion
 

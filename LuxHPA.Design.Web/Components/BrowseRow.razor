@@ -1,0 +1,107 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A row of a catalog, as a folder, an album, a track or a station: its cover or its icon, its title, the line that goes with it and its time. One that opens a page is a link as long as the row, with the arrow at its end unless it has its ⋮; the one that plays has the light under it. A heading is the title of the rows after it *@
+@if (Heading)
+{
+    <div class="browse-row browse-heading" role="gridcell"><h2 data-marquee><span class="marquee-text">@Title</span></h2></div>
+}
+else
+{
+    <div class="browse-row cover-row @(Playing ? "playing lux-light" : null)">
+        @if (Href is null)
+        {
+            <div class="row-main" role="gridcell">@Main</div>
+        }
+        else
+        {
+            <a class="row-main" role="gridcell" href="@Href" tabindex="-1" @onclick="OnOpen">@Main</a>
+        }
+        @if (Menu is not null)
+        {
+            <div class="row-more" role="gridcell"><MoreMenu TabIndex="-1" Of="@Title">@Menu</MoreMenu></div>
+        }
+    </div>
+}
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The cover, the texts and the arrow
+    /// </summary>
+    private RenderFragment Main => @<text>
+        <Cover Class="@(Images.Count == 0 ? "row-cover bare" : "row-cover")" Images="Images" Icon="Icon" />
+        <span class="row-title" data-marquee><span class="marquee-text">@Title</span></span>
+        <span class="row-line" data-marquee><span class="marquee-text">@Subtitle</span></span>
+        <span class="row-time">@Time</span>
+        @if (Href is not null && Menu is null)
+        {
+            <LuxIcon Icon="LuxIcons.OpensPage" Class="row-arrow" />
+        }
+    </text>;
+
+    /// <summary>
+    /// The title
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The line that goes with the title, as the artist
+    /// </summary>
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    /// <summary>
+    /// The length of a track
+    /// </summary>
+    [Parameter]
+    public string? Time { get; set; }
+
+    /// <summary>
+    /// The addresses of the images, as <see cref="Cover.Images"/>; without them the icon stands alone
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<string> Images { get; set; } = [];
+
+    /// <summary>
+    /// What the row is of
+    /// </summary>
+    [Parameter]
+    public LuxHPA.Design.Icons.LuxIcon Icon { get; set; } = LuxIcons.Album;
+
+    /// <summary>
+    /// The address of the page the row opens; one that only plays has none
+    /// </summary>
+    [Parameter]
+    public string? Href { get; set; }
+
+    /// <summary>
+    /// Raised when a click opens the page, before it does
+    /// </summary>
+    [Parameter]
+    public EventCallback OnOpen { get; set; }
+
+    /// <summary>
+    /// The items of the ⋮, <see cref="LuxMenuItem"/>; a row without actions has none
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Menu { get; set; }
+
+    /// <summary>
+    /// The track playing comes from here
+    /// </summary>
+    [Parameter]
+    public bool Playing { get; set; }
+
+    /// <summary>
+    /// The row is the heading of those after it, as <see cref="MediaList{TItem}.Heading"/> tells the list
+    /// </summary>
+    [Parameter]
+    public bool Heading { get; set; }
+
+    #endregion
+}

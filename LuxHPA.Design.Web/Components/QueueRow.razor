@@ -1,9 +1,9 @@
 
 @* A row of the queue: the cover, the title and the artist, the handle that moves it, which appears under the pointer, the time and the ⋮; the one that plays has the light under it, those already played are faded *@
-<div class="queue-row @(Playing ? "playing" : null) @(Past ? "past" : null)">
-    <Cover Class="queue-cover" Images="Images" Icon="LuxIcons.TrackPlaceholder" />
+<div class="queue-row cover-row @(Playing ? "playing lux-light" : null) @(Past ? "past" : null)">
+    <Cover Class="row-cover" Images="Images" Icon="LuxIcons.TrackPlaceholder" />
     <div class="queue-text" role="gridcell">
-        <span class="queue-title" data-marquee><span class="marquee-text">@Title</span></span>
+        <span class="queue-title row-title" data-marquee><span class="marquee-text">@Title</span></span>
         <span class="queue-artist" data-marquee><span class="marquee-text">@Artist</span></span>
     </div>
     @if (Movable)

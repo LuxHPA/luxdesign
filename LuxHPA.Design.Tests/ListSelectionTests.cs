@@ -125,5 +125,43 @@ public sealed class ListSelectionTests
         Assert.Equal(4, selection.Current);
     }
 
+    /// <summary>
+    /// The headings among the rows of an extension or of the whole list are left out, wherever they stand
+    /// </summary>
+    [Fact]
+    public void TheHeadingsAreLeftOut()
+    {
+        ListSelection selection = new ListSelection();
+
+        selection.SelectAll(8);
+        selection.Except([0, 3, 4, 7]);
+
+        Assert.Equal([new RowRange(1, 2), new RowRange(5, 6)], selection.Ranges);
+        Assert.Equal(4, selection.Count);
+    }
+
+    /// <summary>
+    /// The selection and the row of the keyboard stay on the rows that move, also when that row was just left out
+    /// </summary>
+    [Fact]
+    public void TheSelectionFollowsTheRowsThatMove()
+    {
+        ListSelection selection = new ListSelection();
+
+        selection.Pick(2);
+        selection.Toggle(5);
+        selection.Shift(1);
+        Assert.Equal([3, 6], selection.Rows);
+        Assert.Equal(6, selection.Current);
+
+        selection.Toggle(6);
+        selection.Shift(-1);
+        Assert.Equal([2], selection.Rows);
+        Assert.Equal(2, selection.Current);
+
+        selection.Extend(4);
+        Assert.Equal([2, 3, 4], selection.Rows);
+    }
+
     #endregion
 }

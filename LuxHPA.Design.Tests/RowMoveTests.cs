@@ -57,16 +57,54 @@ public sealed class RowMoveTests
                 List<int> list = Enumerable.Range(0, total).ToList();
                 RowRange landed = RowMove.Landed(rows, gap);
 
-                foreach (RowMove move in RowMove.Drop(rows, gap))
-                {
-                    int row = list[move.From];
-                    list.RemoveAt(move.From);
-                    list.Insert(move.To, row);
-                }
+                Run(RowMove.Drop(rows, gap), list);
 
                 Assert.Equal(expected, list);
                 Assert.Equal(rows, list.GetRange(landed.First, landed.Count));
             }
+        }
+    }
+
+    /// <summary>
+    /// Any rows moved by one place keep their distances, and stay when one of them is at that end of the list
+    /// </summary>
+    /// <param name="distance">1 for down, -1 for up</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void TheMovesOneByOneBringEachRowToTheNextPlace(int distance)
+    {
+        const int total = 6;
+
+        for (int chosen = 1; chosen < 1 << total; chosen++)
+        {
+            List<int> rows = Enumerable.Range(0, total).Where(row => (chosen >> row & 1) == 1).ToList();
+            bool stay = rows.Contains(distance > 0 ? total - 1 : 0);
+            List<int> list = Enumerable.Range(0, total).ToList();
+
+            Run(RowMove.Shift(rows, distance, total), list);
+
+            Assert.Equal(rows, rows.Select(row => list[stay ? row : row + distance]));
+            Assert.Equal(Enumerable.Range(0, total).Except(rows), list.Except(rows));
+        }
+    }
+
+    #endregion
+
+    #region Private methods
+
+    /// <summary>
+    /// Runs moves on a list one by one, as the server does
+    /// </summary>
+    /// <param name="moves">The moves</param>
+    /// <param name="list">The list</param>
+    private static void Run(IReadOnlyList<RowMove> moves, List<int> list)
+    {
+        foreach (RowMove move in moves)
+        {
+            int row = list[move.From];
+            list.RemoveAt(move.From);
+            list.Insert(move.To, row);
         }
     }
 

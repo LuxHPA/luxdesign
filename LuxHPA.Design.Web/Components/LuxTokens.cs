@@ -138,7 +138,9 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "volume", Px(LuxSizes.VolumeWidth));
         Variable(css, "volume-popup", Px(LuxSizes.VolumePopupWidth));
         Variable(css, "pick", Px(LuxSizes.CoverPick));
+        Variable(css, "table-more", Px(LuxSizes.TableMore));
         Variable(css, "grip", Px(LuxSizes.RowGrip));
+        Variable(css, "browse-title", Number(LuxSizes.BrowseTitleRatio * 100) + "%");
         Frame(css, LuxFrame.Desktop, StemShoulder.Desktop, LuxType.Display);
         Variable(css, "taper-last", Number(TaperWeights.Last));
 

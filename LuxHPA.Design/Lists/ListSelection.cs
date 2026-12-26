@@ -54,31 +54,62 @@ public sealed class ListSelection
     /// <param name="index">The index of the row</param>
     public void Toggle(int index)
     {
-        List<RowRange> ranges = new List<RowRange>();
-        RowRange added = new RowRange(index, index);
-        bool selected = this.Contains(index);
-
-        foreach (RowRange range in this._ranges)
+        if (this.Contains(index))
         {
-            if (selected && range.First <= index && index <= range.Last)
-            {
-                if (range.First < index)
-                    ranges.Add(range with { Last = index - 1 });
-                if (index < range.Last)
-                    ranges.Add(range with { First = index + 1 });
-            }
-            else if (!selected && range.Last == index - 1)
-                added = added with { First = range.First };
-            else if (!selected && range.First == index + 1)
-                added = added with { Last = range.Last };
-            else
-                ranges.Add(range);
+            this.Except([index]);
         }
-        if (!selected)
+        else
+        {
+            List<RowRange> ranges = new List<RowRange>();
+            RowRange added = new RowRange(index, index);
+
+            foreach (RowRange range in this._ranges)
+            {
+                if (range.Last == index - 1)
+                    added = added with { First = range.First };
+                else if (range.First == index + 1)
+                    added = added with { Last = range.Last };
+                else
+                    ranges.Add(range);
+            }
             ranges.Add(added);
-        this._ranges = ranges.OrderBy(range => range.First).ToList();
+            this._ranges = ranges.OrderBy(range => range.First).ToList();
+        }
         this._anchor = index;
         this.Current = index;
+    }
+
+    /// <summary>
+    /// Takes rows away from the selection, as the headings among the rows of an extension
+    /// </summary>
+    /// <param name="rows">The indexes of the rows</param>
+    public void Except(IEnumerable<int> rows)
+    {
+        foreach (int row in rows)
+        {
+            int at = this._ranges.FindIndex(range => range.First <= row && row <= range.Last);
+            if (at < 0)
+                continue;
+            RowRange range = this._ranges[at];
+            this._ranges.RemoveAt(at);
+            if (row < range.Last)
+                this._ranges.Insert(at, range with { First = row + 1 });
+            if (range.First < row)
+                this._ranges.Insert(at, range with { Last = row - 1 });
+        }
+    }
+
+    /// <summary>
+    /// Follows the rows selected when each of them moves by the same distance; one of them is the current one then
+    /// </summary>
+    /// <param name="distance">How many places they move down, negative for up</param>
+    public void Shift(int distance)
+    {
+        if (!this.Contains(this.Current))
+            this.Current = this._ranges[0].First;
+        this.Current += distance;
+        this._anchor = this.Current;
+        this._ranges = this._ranges.Select(range => new RowRange(range.First + distance, range.Last + distance)).ToList();
     }
 
     /// <summary>

@@ -1,0 +1,16 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* The line between two rows is drawn in the row, so that the light of the one that plays covers it. */
+.browse-row { --row-gap: var(--lux-space-16); box-shadow: inset 0 -1px var(--lux-rule); }
+.row-main { display: grid; flex: 1 1 0; grid-template-columns: var(--lux-row-media-image) calc(var(--lux-browse-title) - var(--row-gap)) minmax(0, 1fr) auto calc(var(--lux-table-more) - var(--lux-space-8)); align-items: center; column-gap: var(--row-gap); min-width: 0; height: 100%; font: var(--lux-type-body); color: var(--lux-text-2); text-decoration: none; }
+.row-main ::deep .bare { background: none; }
+.row-title { color: var(--lux-text-1); }
+.row-time { font: var(--lux-type-mono); }
+/* The arrow and the ⋮ end the row in the same place, the ⋮ over the link. */
+.row-main ::deep .row-arrow { justify-self: center; width: var(--lux-icon-small); height: var(--lux-icon-small); }
+.row-more { position: absolute; right: 0; }
+.browse-heading { display: flex; align-items: end; height: var(--lux-row-media); padding-block-end: var(--lux-space-8); }
+.browse-heading > h2 { min-width: 0; }

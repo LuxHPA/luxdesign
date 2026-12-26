@@ -346,6 +346,11 @@ public static class LuxSizes
     public const double TableMore = 38;
 
     /// <summary>
+    /// The part of a row of a catalog its title takes, with the gap after it
+    /// </summary>
+    public const double BrowseTitleRatio = .44;
+
+    /// <summary>
     /// The handle that moves a row
     /// </summary>
     public const double RowGrip = 28;

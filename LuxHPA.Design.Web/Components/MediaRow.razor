@@ -4,9 +4,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
 @* A row of the list beside a detail: its cover and its name, which open the detail; the one open is on a surface *@
-<a class="media-row lux-veil" href="@Href" aria-current="@(Selected ? "true" : null)">
+<a class="media-row cover-row lux-veil" href="@Href" aria-current="@(Selected ? "true" : null)">
     <Cover Class="row-cover" Images="Images" Icon="Icon" Person="Person" />
-    <span class="row-text" data-marquee><span class="marquee-text">@Text</span></span>
+    <span class="row-title" data-marquee><span class="marquee-text">@Text</span></span>
 </a>
 
 @code {

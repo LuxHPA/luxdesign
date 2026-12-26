@@ -29,6 +29,22 @@ public readonly record struct RowMove(int From, int To)
     }
 
     /// <summary>
+    /// The moves that bring each row to the next place, in their order: each counts on the ones before it
+    /// </summary>
+    /// <param name="rows">The indexes of the rows, in the order of the list</param>
+    /// <param name="distance">1 for down, -1 for up</param>
+    /// <param name="total">How many rows the list has</param>
+    /// <returns>The moves; none for rows of which one is at the end of the list already</returns>
+    public static IReadOnlyList<RowMove> Shift(IReadOnlyCollection<int> rows, int distance, int total)
+    {
+        // The first to move is the nearest to the end they go to, so that each leaves its place to the next
+        IEnumerable<int> order = distance > 0 ? rows.Reverse() : rows;
+        List<RowMove> moves = order.Select(row => new RowMove(row, row + distance)).ToList();
+
+        return moves.All(move => move.To >= 0 && move.To < total) ? moves : [];
+    }
+
+    /// <summary>
     /// Where rows dropped are once moved
     /// </summary>
     /// <param name="rows">The indexes of the rows dropped, in the order of the list</param>

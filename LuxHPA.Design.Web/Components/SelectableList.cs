@@ -29,6 +29,11 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
     /// </summary>
     private int _target;
 
+    /// <summary>
+    /// Whether each row read is a heading, in a list with headings; other rows take their places when the list changes
+    /// </summary>
+    private readonly Dictionary<int, bool> _headings = new Dictionary<int, bool>();
+
     #endregion
 
     #region Public methods
@@ -53,6 +58,7 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
     {
         this.Selection?.Clear();
         await this.ScrollToAsync(0);
+        this._headings.Clear();
         await this.RefreshAsync();
         await this.SelectionChanged.InvokeAsync();
     }
@@ -83,15 +89,22 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
     /// <param name="toggle">Ctrl, or Cmd on a Mac, is down</param>
     /// <returns>A task that completes when the page follows the selection</returns>
     [JSInvokable]
-    public Task OnPickAsync(int index, bool extend, bool toggle)
+    public async Task OnPickAsync(int index, bool extend, bool toggle)
     {
         if (extend)
+        {
             this.Selection!.Extend(index);
+            await this.LeaveHeadingsAsync();
+        }
         else if (toggle)
+        {
             this.Selection!.Toggle(index);
+        }
         else
+        {
             this.Selection!.Pick(index);
-        return this.SelectionChanged.InvokeAsync();
+        }
+        await this.SelectionChanged.InvokeAsync();
     }
 
     /// <summary>
@@ -129,9 +142,12 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
             return null;
         if (next is not null)
         {
-            next = Math.Clamp(next.Value, 0, this.Total - 1);
-            await this.OnPickAsync(next.Value, extend, false);
-            return next;
+            int row = await this.RowAsync(Math.Clamp(next.Value, 0, this.Total - 1), key is "ArrowUp" or "PageUp" or "End" ? -1 : 1);
+            if (row < 0 || row >= this.Total)
+                return null;
+            await this.OnPickAsync(row, extend, false);
+            // The first row of a group comes into view with its heading
+            return row <= current && this._headings.GetValueOrDefault(row - 1) ? row - 1 : row;
         }
 
         switch (key)
@@ -148,6 +164,7 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
                 break;
             case "a":
                 selection.SelectAll(this.Total);
+                await this.LeaveHeadingsAsync();
                 await this.SelectionChanged.InvokeAsync();
                 break;
         }
@@ -168,9 +185,24 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
         if (moves.Count == 0)
             return;
         this.Selection!.Pick(RowMove.Landed(rows, gap));
-        await this.Moved.InvokeAsync(moves);
-        await this.RefreshAsync();
-        await this.SelectionChanged.InvokeAsync();
+        await this.MoveAsync(moves);
+    }
+
+    /// <summary>
+    /// Takes the keys that move the rows selected by one place from the browser
+    /// </summary>
+    /// <param name="distance">1 for down, -1 for up</param>
+    /// <returns>The index of the row to keep in view, null to stay</returns>
+    [JSInvokable]
+    public async Task<int?> OnShiftAsync(int distance)
+    {
+        IReadOnlyList<RowMove> moves = RowMove.Shift(this.Selection!.Rows.ToList(), distance, this.Total);
+
+        if (moves.Count == 0)
+            return null;
+        this.Selection.Shift(distance);
+        await this.MoveAsync(moves);
+        return moves[0].To;
     }
 
     #endregion
@@ -192,12 +224,21 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
     protected virtual async ValueTask<ItemsProviderResult<TItem>> ReadAsync(ItemsProviderRequest request)
     {
         ItemsProviderResult<TItem> items = await this.ItemsProvider!(request);
+        bool changed = this.Total != items.TotalItemCount;
 
-        if (this.Total != items.TotalItemCount)
+        if (changed)
         {
             this.Total = items.TotalItemCount;
-            this.StateHasChanged();
+            this._headings.Clear();
         }
+        if (this.HeadingOf is not null)
+        {
+            foreach ((int index, TItem item) in items.Items.Index())
+                this._headings[request.StartIndex + index] = this.HeadingOf(item);
+        }
+        // Drawn once its headings are known, as the current row is none of them
+        if (changed)
+            this.StateHasChanged();
         return items;
     }
 
@@ -222,6 +263,9 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
     /// <returns>The attributes</returns>
     protected Dictionary<string, object> Row(int index)
     {
+        if (this._headings.GetValueOrDefault(index))
+            return new Dictionary<string, object> { ["role"] = "row", ["aria-rowindex"] = index + 1 };
+
         Dictionary<string, object> attributes = new Dictionary<string, object> { ["data-item"] = index };
 
         if (this.Lifted?.Contains(index) == true && this.Moved.HasDelegate)
@@ -235,9 +279,74 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
         attributes["aria-rowindex"] = index + 1;
         attributes["aria-selected"] = this.Selection!.Contains(index) ? "true" : "false";
         attributes["data-context"] = string.Empty;
-        if (index == Math.Max(0, this.Selection.Current))
+        if (index == this.Current)
             attributes["data-current"] = string.Empty;
         return attributes;
+    }
+
+    #endregion
+
+    #region Private methods
+
+    /// <summary>
+    /// The row the keyboard reaches: the first from an index that is no heading, or the nearest the other way when only
+    /// headings are left
+    /// </summary>
+    /// <param name="index">The index</param>
+    /// <param name="way">1 to look down, -1 to look up</param>
+    /// <returns>The index of the row, out of the list when it has only headings</returns>
+    private async Task<int> RowAsync(int index, int way)
+    {
+        int row = index;
+
+        while (row >= 0 && row < this.Total && await this.IsHeadingAsync(row))
+            row += way;
+        if (row >= 0 && row < this.Total)
+            return row;
+        row = index;
+        while (row >= 0 && row < this.Total && await this.IsHeadingAsync(row))
+            row -= way;
+        return row;
+    }
+
+    /// <summary>
+    /// Whether a row is a heading, which is read when it was not yet
+    /// </summary>
+    /// <param name="index">The index of the row</param>
+    /// <returns>True when it is</returns>
+    private async Task<bool> IsHeadingAsync(int index)
+    {
+        if (this.HeadingOf is not null && !this._headings.ContainsKey(index))
+            await this.ItemAsync(index);
+        return this._headings.GetValueOrDefault(index);
+    }
+
+    /// <summary>
+    /// Takes the headings away from the rows just selected in one range, which are read to know them
+    /// </summary>
+    /// <returns>A task that completes when only rows are selected</returns>
+    private async Task LeaveHeadingsAsync()
+    {
+        if (this.HeadingOf is null || this.Selection!.Count == 0)
+            return;
+
+        RowRange range = this.Selection.Ranges[0];
+
+        if (this.Selection.Rows.Any(row => !this._headings.ContainsKey(row)))
+            await this.ReadAsync(new ItemsProviderRequest(range.First, range.Count, CancellationToken.None));
+        this.Selection.Except(this._headings.Where(row => row.Value).Select(row => row.Key));
+    }
+
+    /// <summary>
+    /// Has the page move rows, which are already selected where they go, and draws them there
+    /// </summary>
+    /// <param name="moves">The moves</param>
+    /// <returns>A task that completes when the rows are drawn</returns>
+    private async Task MoveAsync(IReadOnlyList<RowMove> moves)
+    {
+        await this.Moved.InvokeAsync(moves);
+        await this.RefreshAsync();
+        await this.SelectionChanged.InvokeAsync();
     }
 
     #endregion
@@ -268,13 +377,16 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
             attributes["tabindex"] = 0;
             attributes["aria-multiselectable"] = "true";
             attributes["aria-rowcount"] = this.Total;
-            attributes["aria-activedescendant"] = $"{this._id}-{Math.Max(0, this.Selection!.Current)}";
+            attributes["aria-activedescendant"] = $"{this._id}-{this.Current}";
             if (this.Label is not null)
                 attributes["aria-label"] = this.Label;
             if (this.Remove.HasDelegate)
                 attributes["data-removes"] = string.Empty;
             if (this.Moved.HasDelegate)
+            {
                 attributes["data-moves"] = string.Empty;
+                attributes["aria-keyshortcuts"] = "Alt+ArrowUp Alt+ArrowDown";
+            }
             return attributes;
         }
     }
@@ -283,6 +395,16 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
     /// The rows are selected with a click and the arrows, rather than each with a control of its own
     /// </summary>
     protected virtual bool Picks => this.Selection is not null;
+
+    /// <summary>
+    /// Tells the items that are headings of those after them, which are not selected; a list without headings has none
+    /// </summary>
+    protected virtual Func<TItem, bool>? HeadingOf => null;
+
+    /// <summary>
+    /// The row the keyboard is on; before the first key, the first that is no heading
+    /// </summary>
+    private int Current => this.Selection!.Current >= 0 ? this.Selection.Current : Enumerable.Range(0, this._headings.Count + 1).First(row => !this._headings.GetValueOrDefault(row));
 
     /// <summary>
     /// How many items are on a line
@@ -341,7 +463,8 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
     public EventCallback Remove { get; set; }
 
     /// <summary>
-    /// Moves rows, one move after the other, when they are dragged to another place; a list that keeps its order has none
+    /// Moves rows, one move after the other, when they are dragged to another place or moved by one with Alt and an arrow; a
+    /// list that keeps its order has none
     /// </summary>
     [Parameter]
     public EventCallback<IReadOnlyList<RowMove>> Moved { get; set; }

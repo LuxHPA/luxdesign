@@ -37,8 +37,7 @@
 .lux-table tbody tr.heading:hover { background-color: transparent; }
 
 /* The light under the row that plays starts after its mark and ends at the edge of the table. */
-.lux-table .playing { position: relative; }
-.lux-table .playing::after { content: ''; position: absolute; inset: auto 0 0 var(--lead); height: var(--lux-stroke-light); background: linear-gradient(90deg, var(--lux-accent) calc(100% - var(--more)), transparent); }
+.lux-table .playing { --light-from: var(--lead); --light-fade: calc(100% - var(--lux-table-more)); }
 .lux-table .playing > td:not(:first-child) { border-color: transparent; }
 .lux-table td:last-child ::deep .icon-button { display: grid; margin-inline-start: auto; }
 
