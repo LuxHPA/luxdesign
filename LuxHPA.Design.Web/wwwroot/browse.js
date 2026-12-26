@@ -387,10 +387,13 @@ function reveal(list, index) {
   view.scroller.scrollTop += Math.min(0, top - view.top) + Math.max(0, top + view.height - view.bottom);
 }
 
+/** On a Mac the key that deletes is Backspace, and the one that adds to a selection is Command. */
+const MAC = navigator.platform.startsWith('Mac');
+
 document.addEventListener('click', (event) => {
   const found = itemOf(event);
   if (found?.list.dataset.picks !== undefined && !around(event, 'a[href]')) {
-    found.component.invokeMethodAsync('OnPickAsync', found.index, event.shiftKey, navigator.platform.startsWith('Mac') ? event.metaKey : event.ctrlKey);
+    found.component.invokeMethodAsync('OnPickAsync', found.index, event.shiftKey, MAC ? event.metaKey : event.ctrlKey);
   }
 });
 document.addEventListener('dblclick', (event) => {
@@ -448,14 +451,15 @@ document.addEventListener('keydown', async (event) => {
     return;
   }
   const all = command && event.key.toLowerCase() === 'a';
-  const taken = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Enter'].includes(event.key)
-    || (event.key === 'Escape' && list.dataset.picking !== undefined) || (event.key === 'Delete' && list.dataset.removes !== undefined);
+  const key = MAC && event.key === 'Backspace' ? 'Delete' : event.key;
+  const taken = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Enter'].includes(key)
+    || (key === 'Escape' && list.dataset.picking !== undefined) || (key === 'Delete' && list.dataset.removes !== undefined);
   if (!all && (command || !taken)) {
     return;
   }
   event.preventDefault();
   const view = viewOf(list);
-  const row = await lists.get(list).invokeMethodAsync('OnKeyAsync', all ? 'a' : event.key, event.shiftKey, Math.max(1, Math.floor((view.bottom - view.top) / view.height) - 1));
+  const row = await lists.get(list).invokeMethodAsync('OnKeyAsync', all ? 'a' : key, event.shiftKey, Math.max(1, Math.floor((view.bottom - view.top) / view.height) - 1));
   if (row !== null) {
     reveal(list, row);
   }
