@@ -14,13 +14,20 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
   scripts, the web fonts and the icons of the browser tab. A host registers it with `AddLuxPages`
   and cascades a `PageBrand` to its pages. A component of a single product lives in the repository of
   that product.
+- `LuxHPA.Design.Web.Player` holds the components that show a player of LuxDSP, with the types and the
+  texts of `luxapi`: the dialog of the signal path. A host registers it with `AddPlayerComponents`,
+  after `AddLuxPages`.
+- `LuxHPA.Web.Hosting` holds what the servers of the pages share: the gate that takes only the
+  requests of the home network (`HomeGate`, `LocalNetworks`), the language kept in a cookie, the
+  environment variables, the data files and the stop with the standard input.
 - `LuxHPA.Design.Generator` writes the Android resources from it: the colours Android draws with in
   `values` and `values-night`, the motion of a page in `values` and `interpolator`, and a vector
   drawable for each icon in use in `drawable`. The LuxDroid build runs it; nothing it writes is
   committed.
 - `LuxHPA.Design.Tests` checks the contrast of the colours against WCAG 2.1 AA, the bars of the
-  waveform cut at the cursor (`WaveformBarsTests`) and their placement with the thread
-  (`WaveformTrackTests`).
+  waveform cut at the cursor (`WaveformBarsTests`), their placement with the thread
+  (`WaveformTrackTests`), the requests the gate takes (`HomeGateTests`) and the data files
+  (`DataFileTests`).
 
 ## Fonts and icons
 
@@ -34,11 +41,12 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
 
 ## Build
 
-The library depends only on the .NET runtime; `luxdroid` and `luxdsp` reference it by relative
-path, so it is cloned next to them. The build needs the .NET 10 SDK.
+`LuxHPA.Design` depends only on the .NET runtime. `LuxHPA.Design.Web.Player` and `LuxHPA.Web.Hosting`
+reference `luxapi` by relative path, and `luxdroid`, `luxdsp` and `luxos` reference this repository
+the same way, so the repositories are cloned side by side. The build needs the .NET 10 SDK.
 
 ```sh
-git clone https://github.com/LuxHPA/luxdesign.git
+for repo in luxdesign luxapi; do git clone https://github.com/LuxHPA/$repo.git; done
 dotnet build luxdesign/LuxDesign.slnx -c Release
 dotnet test luxdesign/LuxDesign.slnx
 ```
