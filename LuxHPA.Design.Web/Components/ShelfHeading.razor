@@ -1,0 +1,46 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inject IStringLocalizer<Strings> L
+
+@* The title of a few items of a list, with the link to the whole list and, at its end, what moves them *@
+<div class="shelf-heading">
+    <h2 id="@Id" data-marquee><span class="marquee-text">@Title</span></h2>
+    @if (Href is not null)
+    {
+        <LuxButton Class="shelf-all" Appearance="LuxButtonAppearance.GhostSmall" Href="@Href" aria-label="@($"{L["shelf.seeAll"]}: {Title}")">@L["shelf.seeAll"]</LuxButton>
+    }
+    @ChildContent
+</div>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The id of the title, for what it names
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>
+    /// The title
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The address of the whole list; items that are all of it have none
+    /// </summary>
+    [Parameter]
+    public string? Href { get; set; }
+
+    /// <summary>
+    /// The buttons that move the items
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    #endregion
+}

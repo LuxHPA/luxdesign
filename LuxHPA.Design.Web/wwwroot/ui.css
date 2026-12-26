@@ -249,6 +249,8 @@ body[data-embedded] .lux-dialog::before { content: ''; position: absolute; top: 
   padding: 0 var(--lux-space-16);
   font: var(--lux-type-body);
   cursor: pointer;
+  color: inherit;
+  text-decoration: none;
   outline: none;
   user-select: none;
 }

@@ -3,26 +3,27 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
-@* An item of a LuxMenu: an action, or one of a group of exclusive choices when Checked is given, marked by a node in the accent unless it has an icon *@
-<div class="lux-option @(Danger ? "danger" : null) @Class"
-     id="@_id"
-     role="@(Checked.HasValue ? "menuitemradio" : "menuitem")"
-     tabindex="-1"
-     aria-checked="@(Checked.HasValue ? (Checked.Value ? "true" : "false") : null)"
-     aria-disabled="@(Disabled ? "true" : null)"
-     @onclick="ClickAsync"
-     @attributes="AdditionalAttributes">
-    @if (Icon is not null)
-    {
-        <LuxIcon Icon="Icon" Class="item-icon" />
-    }
-    else if (Checked.HasValue)
-    {
-        <Node Tone="@(Checked.Value ? LuxTone.Accent : LuxTone.Neutral)" Filled="Checked.Value" />
-    }
-    <span class="option-text" data-marquee><span class="marquee-text">@ChildContent</span></span>
-    @End
-</div>
+@* An item of a LuxMenu: an action, or one of a group of exclusive choices when Checked is given, marked by a node in the accent unless it has an icon; with an address it is a link to another application *@
+@if (Href is null)
+{
+    <div class="lux-option @(Danger ? "danger" : null) @Class"
+         id="@_id"
+         role="@(Checked.HasValue ? "menuitemradio" : "menuitem")"
+         tabindex="-1"
+         aria-checked="@(Checked.HasValue ? (Checked.Value ? "true" : "false") : null)"
+         aria-disabled="@(Disabled ? "true" : null)"
+         @onclick="ClickAsync"
+         @attributes="AdditionalAttributes">
+        @Content
+    </div>
+}
+else
+{
+    <a class="lux-option @Class" id="@_id" role="menuitem" tabindex="-1" href="@Href" target="_blank" rel="noopener" @attributes="AdditionalAttributes">
+        @Content
+        <LuxIcon Icon="LuxIcons.OpensOutside" Class="item-icon" />
+    </a>
+}
 
 @code {
     #region Fields
@@ -45,6 +46,28 @@ SPDX-License-Identifier: GPL-3.0-or-later
     #endregion
 
     #region Properties
+
+    /// <summary>
+    /// The icon or the node, the text and what follows it
+    /// </summary>
+    private RenderFragment Content => @<text>
+        @if (Icon is not null)
+        {
+            <LuxIcon Icon="Icon" Class="item-icon" />
+        }
+        else if (Checked.HasValue)
+        {
+            <Node Tone="@(Checked.Value ? LuxTone.Accent : LuxTone.Neutral)" Filled="Checked.Value" />
+        }
+        <span class="option-text" data-marquee><span class="marquee-text">@ChildContent</span></span>
+        @End
+    </text>;
+
+    /// <summary>
+    /// The address the item opens in a new tab, with the arrow that says so; without it the item does <see cref="OnClick"/>
+    /// </summary>
+    [Parameter]
+    public string? Href { get; set; }
 
     /// <summary>
     /// The text of the item

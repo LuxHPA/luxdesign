@@ -9,15 +9,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @* A shelf: a title, the link to the whole list, and one row of covers, as many as fit, that the arrows and the wheel move sideways; an arrow with nothing left on its side fades *@
 <section @ref="Element" class="lux-shelf" aria-labelledby="@_id" data-shelf data-list data-carries="@Carries">
-    <div class="shelf-heading">
-        <h2 id="@_id" data-marquee><span class="marquee-text">@Title</span></h2>
-        @if (Href is not null)
-        {
-            <LuxButton Class="shelf-all" Appearance="LuxButtonAppearance.GhostSmall" Href="@Href" aria-label="@($"{L["shelf.seeAll"]}: {Title}")">@L["shelf.seeAll"]</LuxButton>
-        }
+    <ShelfHeading Id="@_id" Title="@Title" Href="@Href">
         <IconButton Class="shelf-back" Small Icon="LuxIcons.OpensPage" Label="@L["shelf.back"]" AccessibleName="@($"{L["shelf.back"]}: {Title}")" data-shelf-way="-1" />
         <IconButton Class="shelf-forward" Small Icon="LuxIcons.OpensPage" Label="@L["shelf.forward"]" AccessibleName="@($"{L["shelf.forward"]}: {Title}")" data-shelf-way="1" />
-    </div>
+    </ShelfHeading>
     <div class="shelf-row quiet-scroll" data-shelf-row="@LuxSizes.ShelfCoverMinDesktop">
         @for (int index = 0; index < Items.Count; index++)
         {

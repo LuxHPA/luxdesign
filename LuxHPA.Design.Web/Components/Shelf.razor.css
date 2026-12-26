@@ -4,14 +4,6 @@
  */
 
 .lux-shelf { margin-block-end: var(--lux-grid-gap-y); }
-.shelf-heading { display: flex; align-items: center; height: 36px; margin-block-end: var(--lux-space-8); }
-.shelf-heading > h2 { flex: 0 1 auto; min-width: 0; margin-inline-end: auto; }
-.shelf-heading ::deep .shelf-all { margin-inline: var(--lux-space-16) 18px; }
-.shelf-heading ::deep .icon-button { color: var(--lux-text-1); }
-.shelf-heading ::deep .shelf-back .lux-icon { transform: rotate(180deg); }
-.shelf-heading ::deep .shelf-forward { margin-inline-end: -6px; }
-.shelf-heading ::deep [aria-disabled="true"] { opacity: .38; cursor: default; }
-.shelf-heading ::deep [aria-disabled="true"]::before { visibility: hidden; }
 /* The padding keeps the focus ring and the light of a cover within the scroll. */
 .shelf-row {
   --shelf-columns: 7;

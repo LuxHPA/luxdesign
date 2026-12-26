@@ -20,6 +20,7 @@
 .lux-table th.value { padding-inline-end: calc(var(--lux-space-8) - var(--lux-type-label-tracking)); }
 .lux-table td.number { padding-inline-end: 14px; text-align: end; }
 .lux-table .number ::deep .table-mark { margin-inline-start: auto; }
+.table-image { display: block; width: 26px; }
 .lux-table ::deep .table-mark { display: block; margin-inline-start: 2px; }
 
 .lux-table th > button { display: inline-flex; align-items: center; gap: 6px; width: 100%; height: 28px; padding: 0; border: 0; border-radius: var(--lux-radius-3); background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }

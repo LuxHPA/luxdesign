@@ -10,7 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @*
     A table of a list of any length: its heading stays while the rows scroll, a column the list can follow sorts it, and in a
-    narrow page the least important columns go. Each row starts with its mark, the chip of the one that plays, its number or
+    narrow page the least important columns go. Each row starts with its mark, the chip of the one that plays, its number, its cover or
     the handle that moves it, and ends with its ⋮
 *@
 <div @ref="Element" class="lux-table @(HideHeadings ? "bare" : null)" style="@FormattableString.Invariant($"--lead:{Lead}px")" @attributes="Attributes">
@@ -151,6 +151,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
             {
                 <Chip Class="table-mark" Side="LuxChips.Mark" />
             }
+            else if (Image is not null)
+            {
+                <span class="table-image">@Image(row.Item)</span>
+            }
             else if (Number is not null)
             {
                 @Number(row)
@@ -170,7 +174,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// <summary>
     /// The width of the first column
     /// </summary>
-    private double Lead => this.Number is not null ? LuxSizes.TableNumber : this.Moved.HasDelegate ? LuxSizes.TableGrip : LuxSizes.TableMark;
+    private double Lead => this.Number is not null || this.Image is not null ? LuxSizes.TableNumber : this.Moved.HasDelegate ? LuxSizes.TableGrip : LuxSizes.TableMark;
 
     /// <summary>
     /// The columns the table has room for, with their widths
@@ -219,6 +223,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public Func<ListItem<TItem>, string>? Number { get; set; }
+
+    /// <summary>
+    /// The <see cref="Cover"/> of an item, in the place of its number, for a few items of many albums
+    /// </summary>
+    [Parameter]
+    public RenderFragment<TItem>? Image { get; set; }
 
     /// <summary>
     /// Whether a row is the one that plays
