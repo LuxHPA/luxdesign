@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LuxHPA.Design\LuxHPA.Design.csproj" />
+    <ProjectReference Include="..\LuxHPA.Design.Web.Player\LuxHPA.Design.Web.Player.csproj" />
     <ProjectReference Include="..\LuxHPA.Web.Hosting\LuxHPA.Web.Hosting.csproj" />
   </ItemGroup>
 
