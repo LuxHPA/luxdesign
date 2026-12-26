@@ -16,6 +16,7 @@
   background: var(--lux-accent);
   color: var(--lux-on-accent);
   font: var(--lux-type-body-strong);
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition: filter var(--lux-motion-press), transform var(--lux-motion-press);
