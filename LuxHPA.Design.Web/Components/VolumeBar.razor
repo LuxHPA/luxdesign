@@ -38,8 +38,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
         }
         @if (Stepped.HasDelegate)
         {
-            <IconButton Icon="LuxIcons.Decrease" Label="@L["volume.down"]" OnClick="@(() => Stepped.InvokeAsync(-1))" />
-            <IconButton Icon="LuxIcons.Increase" Label="@L["volume.up"]" OnClick="@(() => Stepped.InvokeAsync(1))" />
+            <IconButton Icon="LuxIcons.Decrease" Label="@DownLabel" OnClick="@(() => Stepped.InvokeAsync(-1))" />
+            <IconButton Icon="LuxIcons.Increase" Label="@UpLabel" OnClick="@(() => Stepped.InvokeAsync(1))" />
         }
         else
         {
@@ -101,6 +101,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public EventCallback<int> Stepped { get; set; }
+
+    /// <summary>
+    /// The name of −, needed with <see cref="Stepped"/>
+    /// </summary>
+    [Parameter]
+    public string? DownLabel { get; set; }
+
+    /// <summary>
+    /// The name of +, needed with <see cref="Stepped"/>
+    /// </summary>
+    [Parameter]
+    public string? UpLabel { get; set; }
 
     /// <summary>
     /// Mutes the player or lets it sound; a player that cannot be muted has none

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>LuxHPA.Design.Player</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LuxHPA.Design\LuxHPA.Design.csproj" />
+    <ProjectReference Include="..\..\luxapi\LuxHPA.Api.Presentation\LuxHPA.Api.Presentation.csproj" />
+  </ItemGroup>
+
+</Project>

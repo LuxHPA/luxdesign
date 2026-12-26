@@ -24,6 +24,8 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
   keeps the language and the formats of its browser; elsewhere `BrowserCulture` does. A host registers it with `AddLuxPages`
   and cascades a `PageBrand` to its pages. A component of a single product lives in the repository of
   that product.
+- `LuxHPA.Design.Player` gives the actions on the music and the items of a catalog, which are types of
+  `luxapi`, their icons (`MusicIcons`), for LuxDroid and LuxController.
 - `LuxHPA.Design.Web.Player` holds the components that show a player of LuxDSP, with the types and the
   texts of `luxapi`: the dialog of the signal path, the letter index of a list, and the choice of the
   LuxDSP to use (`LuxDspField`). A host registers it with `AddPlayerComponents`, after `AddLuxPages`.
@@ -54,8 +56,8 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
 
 ## Build
 
-`LuxHPA.Design` depends only on the .NET runtime. `LuxHPA.Design.Web.Player` and `LuxHPA.Web.Hosting`
-reference `luxapi` by relative path, and `luxdroid`, `luxdsp` and `luxos` reference this repository
+`LuxHPA.Design` depends only on the .NET runtime. `LuxHPA.Design.Player`, `LuxHPA.Design.Web.Player` and
+`LuxHPA.Web.Hosting` reference `luxapi` by relative path, and `luxdroid`, `luxdsp` and `luxos` reference this repository
 the same way, so the repositories are cloned side by side. The build needs the .NET 10 SDK.
 
 ```sh

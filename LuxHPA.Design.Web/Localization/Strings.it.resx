@@ -84,12 +84,6 @@
   <data name="volume.unmute" xml:space="preserve">
     <value>Riattiva l'audio</value>
   </data>
-  <data name="volume.down" xml:space="preserve">
-    <value>Abbassa il volume</value>
-  </data>
-  <data name="volume.up" xml:space="preserve">
-    <value>Alza il volume</value>
-  </data>
   <data name="select" xml:space="preserve">
     <value>Seleziona</value>
   </data>

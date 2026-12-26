@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="LuxHPA.Design/LuxHPA.Design.csproj" />
+  <Project Path="LuxHPA.Design.Player/LuxHPA.Design.Player.csproj" />
   <Project Path="LuxHPA.Design.Web/LuxHPA.Design.Web.csproj" />
   <Project Path="LuxHPA.Design.Web.Player/LuxHPA.Design.Web.Player.csproj" />
   <Project Path="LuxHPA.Web.Hosting/LuxHPA.Web.Hosting.csproj" />
