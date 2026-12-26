@@ -14,4 +14,5 @@
   -webkit-mask: linear-gradient(transparent, #000 var(--room), #000 calc(100% - var(--lux-scroll-fade)), transparent);
   mask: linear-gradient(transparent, #000 var(--room), #000 calc(100% - var(--lux-scroll-fade)), transparent);
 }
-.with-aside > .scroll-content { right: calc(var(--lux-letter-column) - var(--room)); }
+/* What stays at the right has its column while there is any. */
+.scroll-area:has(> .scroll-content + *) > .scroll-content { right: calc(var(--lux-letter-column) - var(--room)); }

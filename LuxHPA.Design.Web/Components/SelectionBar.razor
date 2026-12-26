@@ -4,8 +4,8 @@
 @* The row above a list while more than one of its items is selected, in the place of its tools: how many they are, what is done with all of them, and the × that leaves them *@
 <PageTools>
     <strong class="selection-count" role="status">@L["selection.count", Selection.Count]</strong>
-    @ChildContent
-    <IconButton Class="selection-leave" Icon="LuxIcons.Clear" Label="@L["selection.leave"]" OnClick="LeaveAsync" />
+    <div class="selection-actions">@ChildContent</div>
+    <div class="selection-leave"><IconButton Icon="LuxIcons.Clear" Label="@L["selection.leave"]" OnClick="LeaveAsync" /></div>
 </PageTools>
 
 @code {

@@ -8,5 +8,6 @@
 .lux-dialog-header ::deep .taper-title { flex: 1 1 0; }
 /* The content scrolls between the header and the actions; its padding keeps the focus rings of its controls in view. */
 .lux-dialog-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--lux-space-16); min-width: 0; min-height: 0; margin: calc(-1 * var(--lux-space-8)); padding: var(--lux-space-8); overflow-y: auto; }
+.lux-dialog-body.flush { margin: calc(-1 * var(--lux-space-8)) calc(-1 * var(--lux-space-24)) calc(-1 * var(--lux-space-24)); padding: 0 0 var(--lux-scroll-fade); -webkit-mask: linear-gradient(#000 calc(100% - var(--lux-scroll-fade)), transparent); mask: linear-gradient(#000 calc(100% - var(--lux-scroll-fade)), transparent); }
 .lux-dialog-body > ::deep * { flex: none; }
 .lux-dialog-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--lux-space-24); }

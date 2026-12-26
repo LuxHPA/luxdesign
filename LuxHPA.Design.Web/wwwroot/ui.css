@@ -311,3 +311,17 @@ body[data-embedded] .lux-dialog::before { content: ''; position: absolute; top: 
   0%, 15% { transform: translateX(0); }
   85%, 100% { transform: translateX(var(--marquee-shift)); }
 }
+/* In the frame with a foot it fades where it goes on; its focus ring stays whole. */
+@property --before { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --after { syntax: '<number>'; inherits: false; initial-value: 1; }
+:root:has(.lux-frame.wide) [data-marquee][data-overflowing]:not(:focus-visible) {
+  --fade: min(var(--lux-text-fade), 30%);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 calc(var(--before) * var(--fade)), #000 calc(100% - var(--after) * var(--fade)), transparent);
+  mask: linear-gradient(90deg, transparent, #000 calc(var(--before) * var(--fade)), #000 calc(100% - var(--after) * var(--fade)), transparent);
+  animation: marquee-fade var(--marquee-time) linear infinite alternate;
+}
+@keyframes marquee-fade {
+  0%, 15% { --before: 0; --after: 1; }
+  30%, 70% { --before: 1; --after: 1; }
+  85%, 100% { --before: 1; --after: 0; }
+}

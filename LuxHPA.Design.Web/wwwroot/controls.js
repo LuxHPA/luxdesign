@@ -383,7 +383,7 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-/** Opens a dialog as modal, with the focus on its first field or on its first action that destroys nothing. */
+/** Opens a dialog as modal, with the focus on its first field, on the option in force of a choice, or on its first action that destroys nothing. */
 export function showDialog(dialog) {
   if (!dialog || dialog.open) {
     return;
@@ -397,7 +397,7 @@ export function showDialog(dialog) {
   const first = dialog.querySelector('input:not([type="hidden"]):not([type="file"]):not([disabled]), textarea:not([disabled]), [data-chooses-files]:not([disabled])')
     ?? dialog.querySelector('[data-autofocus]')
     ?? dialog.querySelector('.lux-dialog-actions button:not([data-danger]):not([disabled])');
-  first?.focus();
+  (first?.type === 'radio' ? dialog.querySelector(`input[name="${CSS.escape(first.name)}"]:checked`) ?? first : first)?.focus();
 }
 
 /** Closes a dialog and gives the focus back to what opened it. */

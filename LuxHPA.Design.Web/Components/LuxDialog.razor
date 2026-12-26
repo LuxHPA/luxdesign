@@ -23,7 +23,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
             <TaperTitle Text="@(Title ?? string.Empty)" Level="2" Size="LuxType.DisplaySm" Id="@_titleId" />
             @HeaderContent
         </header>
-        <div class="lux-dialog-body">@ChildContent</div>
+        <div class="lux-dialog-body @(Flush ? "flush" : null)">@ChildContent</div>
         @if (Actions is not null)
         {
             <footer class="lux-dialog-actions">@Actions</footer>
@@ -173,6 +173,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public int Width { get; set; } = 440;
+
+    /// <summary>
+    /// The content is a list, whose rows reach the edges of the dialog and fade at its bottom while they go on
+    /// </summary>
+    [Parameter]
+    public bool Flush { get; set; }
 
     /// <summary>
     /// What Escape does, and a tap on the scrim while none of the actions runs; without it the dialog closes

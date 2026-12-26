@@ -1,0 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.selection-count { line-height: var(--lux-field); white-space: nowrap; }
+/* The actions go under the count when they do not fit beside it, and leave the × its corner. */
+.selection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lux-space-8) var(--lux-space-28); min-width: 0; margin-inline-end: calc(var(--lux-touch) + var(--lux-space-12)); }
+/* The × is level with the count, and ends where the ⋮ of the rows do. */
+.selection-leave { position: absolute; top: calc((var(--lux-field) - var(--lux-touch)) / 2); right: -9px; }

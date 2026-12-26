@@ -3,14 +3,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-.page-tools { display: flex; flex: none; align-items: center; gap: var(--lux-space-28); min-height: var(--lux-field); margin-block: var(--lux-space-12) var(--lux-space-16); }
+/* What does not fit beside the rest goes under it. */
+.page-tools { position: relative; display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--lux-space-8) var(--lux-space-28); min-height: var(--lux-field); margin-block: var(--lux-space-12) var(--lux-space-16); }
 .page-tools > ::deep :first-child { margin-inline-end: auto; }
-/* What is taller than the field leaves the list where it is, and the × ends where the ⋮ of the rows do. */
-.page-tools > ::deep .icon-button { margin: -2px -9px -2px -8px; }
-.page-tools > ::deep .selection-count { white-space: nowrap; }
-/* The actions of a selection keep their words: they go under its count and its ×. */
-@media (width < 800px) {
-  .page-tools { flex-wrap: wrap; gap: var(--lux-space-8) var(--lux-space-16); }
-  .page-tools > ::deep .selection-count { flex: 1 0 calc(100% - var(--lux-touch) - var(--lux-space-16)); }
-  .page-tools > ::deep .selection-count ~ :not(.selection-leave) { order: 1; }
-}

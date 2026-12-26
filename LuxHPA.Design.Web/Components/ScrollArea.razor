@@ -4,7 +4,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
 @* The part of a page that scrolls above the foot, fading at its bottom, with what stays at its right while it scrolls, as the letter index *@
-<div class="scroll-area @(Aside is null ? null : "with-aside")">
+<div class="scroll-area">
     <div class="scroll-content quiet-scroll" data-scroller>@ChildContent</div>
     @Aside
 </div>

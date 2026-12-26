@@ -30,6 +30,11 @@ public sealed class LuxTokens : ComponentBase
     /// </summary>
     private const string MonoFamily = "Geist Mono";
 
+    /// <summary>
+    /// The frame with a foot, and the message shown over it, which is drawn outside it
+    /// </summary>
+    private const string WideFrame = ".lux-frame.wide,:root:has(.lux-frame.wide) .lux-snackbar-region";
+
     #endregion
 
     #region Static fields
@@ -122,6 +127,7 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "pane-gap", Px(LuxSizes.PaneGap));
         Variable(css, "panel-gap", Px(LuxSizes.PanelGap));
         Variable(css, "scroll-fade", Px(LuxSizes.ScrollFade));
+        Variable(css, "text-fade", Px(LuxSizes.TextFade));
         Variable(css, "search-field", Px(LuxSizes.SearchFieldWidth));
         Variable(css, "filter-field", Px(LuxSizes.FilterFieldWidth));
         Variable(css, "letter-column", Px(LuxSizes.LetterColumn));
@@ -178,14 +184,14 @@ public sealed class LuxTokens : ComponentBase
         css.Append("}}");
 
         // The frame with a foot, of the desktop whatever the window, its labels hidden when it is narrow
-        css.Append(".lux-frame.wide{");
+        css.Append(WideFrame).Append('{');
         Frame(css, LuxFrame.Wide, StemShoulder.Desktop, LuxType.Display);
         Variable(css, "foot", Px(LuxFrame.Wide.FootHeight));
         Variable(css, "stem-bend", Px(StemBend.Height));
         Variable(css, "stem-bend-below", Px(StemBend.Below));
         Variable(css, "stem-bend-reach", Px(StemBend.Reach));
         Variable(css, "stem-bend-mask", Bend());
-        css.Append($"}}@media (width<{Px(WindowClasses.NavLabelsMinWidth)}){{.lux-frame.wide{{");
+        css.Append($"}}@media (width<{Px(WindowClasses.NavLabelsMinWidth)}){{{WideFrame}{{");
         Frame(css, LuxFrame.WideNarrow, StemShoulder.Desktop, LuxType.Display);
         css.Append("}}");
 

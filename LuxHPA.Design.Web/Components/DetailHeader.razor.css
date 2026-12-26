@@ -12,5 +12,6 @@
 .detail-facts { display: flex; flex-wrap: wrap; gap: 0 18px; margin: var(--lux-space-8) 0 0; padding: 0; list-style: none; font: var(--lux-type-secondary); color: var(--lux-text-2); }
 .detail-facts > :first-child:last-child { margin: 0; }
 .detail-facts .technical { font: var(--lux-type-mono); line-height: inherit; }
-.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lux-space-28); min-height: 64px; margin-block-start: auto; }
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; align-self: stretch; gap: 0 var(--lux-space-28); min-height: 64px; margin-block-start: auto; }
 .detail-actions > ::deep .icon-button { margin-inline-start: -14px; }
+.detail-actions > ::deep .page-tools { flex: 1 1 100%; min-width: 0; margin-block: 0; }

@@ -5,6 +5,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @* A confirmation that the user answers before going on, with the fields it asks for, if any: Escape and the cancel button close it, and a tap on the scrim while the action does not run *@
 <LuxDialog @ref="_dialog" Title="@Title" Closed="Closed">
+    <HeaderContent>
+        @if (Closable)
+        {
+            <CloseButton OnClick="HideAsync" />
+        }
+    </HeaderContent>
     <ChildContent>
         @if (!string.IsNullOrEmpty(Text))
         {
@@ -87,6 +93,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public bool ConfirmDisabled { get; set; }
+
+    /// <summary>
+    /// The header has the ✕ that closes the dialog, as the cancel button does
+    /// </summary>
+    [Parameter]
+    public bool Closable { get; set; }
 
     /// <summary>
     /// The action of the button that goes on runs: a loading thread takes the place of its label

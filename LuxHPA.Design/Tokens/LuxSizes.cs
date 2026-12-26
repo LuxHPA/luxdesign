@@ -256,6 +256,11 @@ public static class LuxSizes
     public const double ScrollFade = 40;
 
     /// <summary>
+    /// The fade over an end of a text on one line, while it goes on past it
+    /// </summary>
+    public const double TextFade = 24;
+
+    /// <summary>
     /// The search field in the header of a page
     /// </summary>
     public const double SearchFieldWidth = 300;

@@ -20,7 +20,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <MoreMenu Class="cell-more" Of="@Title">@Menu</MoreMenu>
     </div>
     <div class="cell-line">
-        <span class="cell-text" data-marquee><span class="marquee-text">@Subtitle</span></span>
+        @if (!string.IsNullOrEmpty(Subtitle))
+        {
+            <span class="cell-text" data-marquee><span class="marquee-text">@Subtitle</span></span>
+        }
         @if (Format is not null)
         {
             <span class="cell-format">@Format</span>
