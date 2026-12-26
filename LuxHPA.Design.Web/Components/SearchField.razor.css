@@ -1,0 +1,17 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.search-field { flex: none; width: var(--lux-search-field); max-width: 100%; }
+.search-field[inert] { opacity: .38; }
+.search-field.filter { width: var(--lux-filter-field); flex-shrink: 1; }
+/* Without a label the field is its control alone. */
+.search-field ::deep .lux-field { gap: 0; }
+.search-field ::deep .field-control { gap: var(--lux-space-8); color: var(--lux-text-2); }
+.search-field ::deep .field-control > .lux-icon { flex: none; width: var(--lux-icon-field); height: var(--lux-icon-field); }
+.search-field ::deep input { appearance: none; }
+.search-field ::deep input::-webkit-search-cancel-button { display: none; }
+.search-field ::deep .search-clear { width: 24px; height: 24px; margin-inline-end: calc(-1 * var(--lux-space-4)); }
+.search-field ::deep .search-clear::before { width: 24px; height: 24px; }
+.search-field ::deep .search-clear .lux-icon { width: var(--lux-icon-field); height: var(--lux-icon-field); }

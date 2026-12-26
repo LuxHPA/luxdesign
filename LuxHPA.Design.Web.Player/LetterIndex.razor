@@ -1,0 +1,73 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inject IStringLocalizer<PlayerTexts> L
+@using LuxHPA.Design.Tokens
+
+@* The letter index at the right of a list the music server indexes: # and A to Z, a letter without items dimmed, the one of the first item in view lit. A press or a drag jumps to the items of the letter level with the pointer, shown large in a chip beside it; a letter without items jumps where the next one with items starts *@
+<div class="letter-index" role="toolbar" aria-orientation="vertical" aria-label="@L["letters.title"]" data-letters>
+    @for (int index = 0; index < LetterJumps.LETTERS.Length; index++)
+    {
+        int offset = _jumps[index];
+        char letter = LetterJumps.LETTERS[index];
+        <button type="button" class="@(_present.Contains(letter) ? null : "absent") @(index == _current ? "current" : null)" tabindex="@(index == _current ? 0 : -1)" aria-current="@(index == _current ? "true" : null)" @onclick="@(() => Jump.InvokeAsync(offset))">@letter</button>
+    }
+    <span class="letter-bubble" data-letter-bubble aria-hidden="true"><Chip Side="LuxChips.LetterBubble"><span class="letter-shown" data-letter-shown></span></Chip></span>
+</div>
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The index in the list each letter jumps to
+    /// </summary>
+    private int[] _jumps = [];
+
+    /// <summary>
+    /// The letters with items
+    /// </summary>
+    private HashSet<char> _present = [];
+
+    /// <summary>
+    /// The letter of the first item in view, by its index in <see cref="LetterJumps.LETTERS"/>
+    /// </summary>
+    private int _current;
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        this._jumps = LetterJumps.Of(this.Letters);
+        this._present = this.Letters.Select(known => known.Letter[0]).ToHashSet();
+        this._current = LetterJumps.LetterOf(this.Letters, this.First);
+    }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The letters with items and the index of the first item of each, in the order of the list; not empty
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IndexLetter> Letters { get; set; } = [];
+
+    /// <summary>
+    /// The index in the list of the first item in view
+    /// </summary>
+    [Parameter]
+    public int First { get; set; }
+
+    /// <summary>
+    /// Raised with the index in the list of the item to scroll to
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> Jump { get; set; }
+
+    #endregion
+}

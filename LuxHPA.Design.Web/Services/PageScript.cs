@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using LuxHPA.Design.Geometry;
+using LuxHPA.Design.Web.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using System.Globalization;
@@ -61,6 +62,32 @@ public sealed class PageScript : PageModule
     /// <param name="query">The media query, as <see cref="PhoneMedia"/></param>
     /// <returns>Whether it matches</returns>
     public Task<bool> MatchesMediaAsync(string query) => this.AskAsync<bool>("matchesMedia", query);
+
+    /// <summary>
+    /// Tells a component the width of its element, now and at each change
+    /// </summary>
+    /// <param name="element">The element</param>
+    /// <param name="component">The component told, through its <see cref="MeasuredComponent.OnWidthAsync"/></param>
+    /// <returns>A task that completes when the width is watched</returns>
+    public Task WatchWidthAsync(ElementReference element, DotNetObjectReference<MeasuredComponent> component) =>
+        this.RunAsync("watchWidth", element, component);
+
+    /// <summary>
+    /// Tells a list its first row in view, at each change
+    /// </summary>
+    /// <param name="list">The element of the list, in a <see cref="ScrollArea"/></param>
+    /// <param name="component">The list told, through its <c>OnFirstRowAsync</c></param>
+    /// <returns>A task that completes when the list is watched</returns>
+    public Task WatchFirstRowAsync(ElementReference list, DotNetObjectReference<MeasuredComponent> component) =>
+        this.RunAsync("watchFirstRow", list, component);
+
+    /// <summary>
+    /// Scrolls a list to one of its rows
+    /// </summary>
+    /// <param name="list">The element of the list, in a <see cref="ScrollArea"/></param>
+    /// <param name="row">The index of the row</param>
+    /// <returns>A task that completes when the list has scrolled</returns>
+    public Task ScrollToRowAsync(ElementReference list, int row) => this.RunAsync("scrollToRow", list, row);
 
     #endregion
 

@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
-@* An item of a LuxMenu: an action, or one of a group of exclusive choices when Checked is given, marked by a node in the accent *@
+@* An item of a LuxMenu: an action, or one of a group of exclusive choices when Checked is given, marked by a node in the accent unless it has an icon *@
 <div class="lux-option @(Danger ? "danger" : null) @Class"
      id="@_id"
      role="@(Checked.HasValue ? "menuitemradio" : "menuitem")"
@@ -12,15 +12,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
      aria-disabled="@(Disabled ? "true" : null)"
      @onclick="ClickAsync"
      @attributes="AdditionalAttributes">
-    @if (Checked.HasValue)
-    {
-        <Node Tone="@(Checked.Value ? LuxTone.Accent : LuxTone.Neutral)" Filled="Checked.Value" />
-    }
-    else if (Icon is not null)
+    @if (Icon is not null)
     {
         <LuxIcon Icon="Icon" Class="item-icon" />
     }
+    else if (Checked.HasValue)
+    {
+        <Node Tone="@(Checked.Value ? LuxTone.Accent : LuxTone.Neutral)" Filled="Checked.Value" />
+    }
     <span class="option-text" data-marquee><span class="marquee-text">@ChildContent</span></span>
+    @End
 </div>
 
 @code {
@@ -56,6 +57,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public LuxHPA.Design.Icons.LuxIcon? Icon { get; set; }
+
+    /// <summary>
+    /// What the item says at its end, as the state of a player
+    /// </summary>
+    [Parameter]
+    public RenderFragment? End { get; set; }
 
     /// <summary>
     /// The item is one of a group of exclusive choices, chosen or not

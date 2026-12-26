@@ -1,0 +1,25 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.lux-slider { --share: 0; position: relative; height: var(--lux-touch); min-width: 0; }
+.lux-slider > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; cursor: pointer; }
+.lux-slider > input:disabled { cursor: default; }
+.lux-slider > input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.lux-slider > input::-moz-range-track { height: 100%; background: none; }
+/* A drawing of its own has no thumb: the one of the input is a hair wide, so that the range is the width of the drawing. */
+.lux-slider > input::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; opacity: 0; }
+.lux-slider > input::-moz-range-thumb { width: 1px; height: 100%; border: 0; opacity: 0; }
+
+/* The focus is on the thumb, the part that moves. */
+.plain > input:focus-visible { outline: none; }
+.plain > input:focus-visible::-webkit-slider-thumb { outline: var(--lux-stroke-light) solid var(--lux-accent); outline-offset: 3px; }
+.plain > input:focus-visible::-moz-range-thumb { outline: var(--lux-stroke-light) solid var(--lux-accent); outline-offset: 3px; }
+
+/* The line, the light on the part travelled, the thumb centred on the ends of the line at the ends of the range. */
+.slider-track, .slider-light { position: absolute; top: calc(50% - var(--lux-stroke-light) / 2); left: 0; width: 100%; height: var(--lux-stroke-light); border-radius: calc(var(--lux-stroke-light) / 2); background: var(--lux-line); }
+.slider-light { width: calc(100% * var(--share)); background: var(--lux-accent); filter: var(--lux-glow); }
+.plain > input { left: calc(var(--lux-slider-thumb) / -2); width: calc(100% + var(--lux-slider-thumb)); }
+.plain > input::-webkit-slider-thumb { width: var(--lux-slider-thumb); height: var(--lux-slider-thumb); margin-top: calc((var(--lux-touch) - var(--lux-slider-thumb)) / 2); border-radius: var(--lux-radius-5); background: var(--lux-accent); opacity: 1; }
+.plain > input::-moz-range-thumb { width: var(--lux-slider-thumb); height: var(--lux-slider-thumb); border-radius: var(--lux-radius-5); background: var(--lux-accent); opacity: 1; }

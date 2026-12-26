@@ -1,0 +1,12 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.lux-cover { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: var(--lux-radius-3); background: var(--lux-surface-2); color: var(--lux-text-2); }
+.person { border-radius: var(--lux-person); }
+/* The icon keeps its size in a row and grows with a larger cover. */
+.lux-cover > ::deep .cover-icon { width: max(var(--lux-icon), 30%); height: auto; }
+.cover-images { position: absolute; inset: 0; display: grid; }
+.cover-images img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mosaic { grid-template: 1fr 1fr / 1fr 1fr; }

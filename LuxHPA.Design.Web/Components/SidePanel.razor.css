@@ -1,0 +1,14 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.side-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; container-type: inline-size; }
+.panel-heading { display: flex; flex: none; align-items: center; gap: 0 var(--lux-space-20); margin-block-end: 10px; }
+.panel-title { display: flex; flex: 1 1 auto; align-items: baseline; gap: var(--lux-space-12); min-width: 0; height: 36px; }
+.panel-title ::deep .taper-title { flex: none; line-height: 36px; }
+.panel-facts { min-width: 0; font: var(--lux-type-secondary); color: var(--lux-text-2); }
+.panel-actions { display: flex; flex: none; align-items: center; gap: var(--lux-space-20); min-height: 36px; }
+@container (width <= 560px) { .panel-heading { flex-direction: column; align-items: stretch; margin-block-end: 6px; } }
+/* The action that deletes has the size of those beside it. */
+.panel-actions ::deep .ghostdanger { height: var(--lux-button-ghost-small); font: var(--lux-type-secondary); font-weight: 550; }

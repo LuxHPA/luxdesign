@@ -1,0 +1,19 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.volume-wide, .volume-popup:popover-open { display: flex; align-items: center; }
+.volume-narrow { display: none; }
+.volume-icon { display: grid; flex: none; place-items: center; width: var(--lux-touch); height: var(--lux-touch); color: var(--lux-text-2); }
+.volume-icon ::deep .lux-icon { width: var(--lux-icon); height: var(--lux-icon); }
+.volume-wide ::deep .volume-slider { width: var(--lux-volume); margin-inline: var(--lux-space-8) var(--lux-space-12); }
+/* Room for three digits, so that nothing moves under the pointer when the volume passes 9 or 99. */
+.volume-value { flex: none; min-width: 3ch; font: var(--lux-type-mono); color: var(--lux-text-2); }
+.volume-popup { width: min(var(--lux-volume-popup), calc(100vw - 16px)); height: 56px; padding-inline: var(--lux-space-8) var(--lux-space-16); overflow: visible; }
+.volume-popup ::deep .volume-slider { flex: 1 1 0; margin-inline: var(--lux-space-12) var(--lux-space-16); }
+/* Narrower, the slider would leave the track no room in the bar. */
+@media (width < 1200px) {
+  .volume-wide { display: none; }
+  .volume-narrow { display: block; }
+}

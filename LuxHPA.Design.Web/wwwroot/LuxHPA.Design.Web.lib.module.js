@@ -5,6 +5,7 @@
 
 import { applyTheme } from './theme.js';
 import './controls.js';
+import './browse.js';
 
-// The theme in force is applied before the pages start, and the controls take their keys.
+// The theme in force is applied before the pages start, and the controls take their keys and their pointer.
 applyTheme();

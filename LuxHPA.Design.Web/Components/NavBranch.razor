@@ -1,0 +1,74 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A destination that opens the list of what it holds under itself: its name leads to its page, its arrow opens and closes the list, which takes the height the other destinations leave and scrolls in it *@
+<div class="nav-branch" inert="@Disabled">
+    <NavItem Href="@Href" Label="@Label" Icon="Icon" />
+    <button type="button" class="branch-arrow" aria-label="@ListLabel" aria-expanded="@(Open ? "true" : "false")" aria-controls="@_id" @onclick="@(() => OpenChanged.InvokeAsync(!Open))"><LuxIcon Icon="LuxIcons.Expand" /></button>
+</div>
+<div id="@_id" class="nav-list @(Open ? "open" : null)" inert="@Disabled" role="group" aria-label="@ListLabel"><div class="nav-list-items quiet-scroll" data-fades>@ChildContent</div></div>
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The id of the list, which its arrow names
+    /// </summary>
+    private readonly string _id = LuxId.New();
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The address of the destination, relative to the base of the interface
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The name of the destination
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The icon of the destination, from <see cref="LuxHPA.Design.Icons.LuxIcons"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public LuxHPA.Design.Icons.LuxIcon Icon { get; set; } = default!;
+
+    /// <summary>
+    /// The name of the list, read for it and for its arrow
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string ListLabel { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The list is open
+    /// </summary>
+    [Parameter]
+    public bool Open { get; set; }
+
+    /// <summary>
+    /// Raised when the arrow opens or closes the list
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    /// <summary>
+    /// Neither the destination nor its list can be opened, as while the server is not found
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// The list, each entry a <see cref="NavItem"/> without an icon
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    #endregion
+}

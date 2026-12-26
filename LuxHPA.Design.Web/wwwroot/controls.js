@@ -119,6 +119,10 @@ function open(popup, from) {
   const start = from === 'last' ? items[items.length - 1]
     : listbox ? popup.querySelector('[aria-selected="true"]') ?? items[0] : items[0];
   mark(popup, start, listbox ? anchor : null);
+  // A popup of controls rather than choices, as the volume, gives the focus to its last control, the one it opens for
+  if (popup.getAttribute('role') === 'dialog') {
+    [...popup.querySelectorAll('button:not(:disabled), input:not(:disabled)')].at(-1)?.focus();
+  }
 }
 
 /** Closes a popup, giving the focus back to its anchor when asked. */
@@ -178,6 +182,15 @@ document.addEventListener('pointerdown', (event) => {
     }
   });
 }, true);
+
+/** A popup of controls closes when the focus moves on, out of it and of its anchor. */
+document.addEventListener('focusin', (event) => {
+  document.querySelectorAll(`[role="dialog"][popover][data-anchor]${OPEN}`).forEach((popup) => {
+    if (!popup.contains(event.target) && !anchorOf(popup)?.contains(event.target)) {
+      close(popup, false);
+    }
+  });
+});
 
 /** The keys of a trigger, a listbox, a menu, tabs, a number field and an element with keys of its own. */
 document.addEventListener('keydown', (event) => {
@@ -241,6 +254,14 @@ document.addEventListener('keydown', (event) => {
       event.preventDefault();
       mark(menu, step(menu, target.closest('[role^="menuitem"]'), key), null);
     }
+    return;
+  }
+
+  // A popup of controls
+  const controls = target.closest('[role="dialog"][popover][data-anchor]');
+  if (controls && key === 'Escape') {
+    event.preventDefault();
+    close(controls, true);
     return;
   }
 

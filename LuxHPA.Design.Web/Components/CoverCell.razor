@@ -1,0 +1,101 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inject IStringLocalizer<Strings> L
+
+@* A cover of a grid or of a shelf, which opens its page, with its title and a line under it; its play appears under the pointer and with the focus, its ⋮ is always there. The one that plays has the light under its cover *@
+<div class="cover-cell @(Playing ? "playing" : null)">
+    <div class="cell-cover">
+        <a href="@Href" aria-label="@Title"><Cover Images="Images" Icon="Icon" Person="Person" /></a>
+        <ChipButton Class="cell-play" Side="LuxChips.Cover" Icon="LuxIcons.Play" Label="@($"{L["track.play"]}: {Title}")" OnClick="OnPlay" />
+    </div>
+    <div class="cell-title">
+        <a href="@Href" class="cell-text" tabindex="-1" aria-hidden="true" data-marquee><span class="marquee-text">@Title</span></a>
+        <IconButton Id="@_id" Class="cell-more" Icon="LuxIcons.More" Label="@L["more"]" AccessibleName="@($"{L["more"]}: {Title}")" aria-haspopup="menu" aria-expanded="false" />
+        <LuxMenu Anchor="@_id">@Menu</LuxMenu>
+    </div>
+    <div class="cell-line">
+        <span class="cell-text" data-marquee><span class="marquee-text">@Subtitle</span></span>
+        @if (Format is not null)
+        {
+            <span class="cell-format">@Format</span>
+        }
+    </div>
+</div>
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The id of the ⋮, which anchors its menu
+    /// </summary>
+    private readonly string _id = LuxId.New();
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The address of the page of the cover
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The title
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The line under the title, as the artist or the number of tracks
+    /// </summary>
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    /// <summary>
+    /// The format of the audio, at the end of that line
+    /// </summary>
+    [Parameter]
+    public string? Format { get; set; }
+
+    /// <summary>
+    /// The addresses of the images, as <see cref="Cover.Images"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Images { get; set; } = [];
+
+    /// <summary>
+    /// What the cover is of, shown while it has no image
+    /// </summary>
+    [Parameter]
+    public LuxHPA.Design.Icons.LuxIcon Icon { get; set; } = LuxIcons.Album;
+
+    /// <summary>
+    /// The image is of a person or a group
+    /// </summary>
+    [Parameter]
+    public bool Person { get; set; }
+
+    /// <summary>
+    /// The track playing comes from here
+    /// </summary>
+    [Parameter]
+    public bool Playing { get; set; }
+
+    /// <summary>
+    /// Plays it
+    /// </summary>
+    [Parameter, EditorRequired]
+    public EventCallback OnPlay { get; set; }
+
+    /// <summary>
+    /// The items of the ⋮, <see cref="LuxMenuItem"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RenderFragment? Menu { get; set; }
+
+    #endregion
+}

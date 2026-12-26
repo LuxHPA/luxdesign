@@ -1,0 +1,16 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.detail-header { --side: var(--lux-detail-cover); display: flex; gap: var(--lux-space-28); margin-block: var(--lux-space-12) var(--lux-space-20); }
+.in-pane { --side: var(--lux-detail-cover-pane); }
+.detail-header > ::deep .detail-cover { flex: none; align-self: start; width: var(--side); }
+.detail-text { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; min-width: 0; min-height: var(--side); }
+.detail-text > ::deep .taper-title { align-self: stretch; }
+.detail-author { max-width: 100%; font: var(--lux-type-title); color: var(--lux-text-1); }
+.detail-facts { display: flex; flex-wrap: wrap; gap: 0 18px; margin: var(--lux-space-8) 0 0; padding: 0; list-style: none; font: var(--lux-type-secondary); color: var(--lux-text-2); }
+.detail-facts > :first-child:last-child { margin: 0; }
+.detail-facts .technical { font: var(--lux-type-mono); line-height: inherit; }
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--lux-space-28); min-height: 64px; margin-block-start: auto; }
+.detail-actions > ::deep .icon-button { margin-inline-start: -14px; }

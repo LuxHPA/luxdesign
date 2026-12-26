@@ -1,0 +1,143 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inherits MeasuredComponent
+@inject IStringLocalizer<Strings> L
+@using LuxHPA.Design.Geometry
+@using System.Globalization
+@using System.Text
+
+@*
+    The line of a track: its waveform behind the cursor and the thread still to play after it, along which a press, a drag
+    or the arrows move the cursor. While the user holds it the waveform is cut at the pointer, or the thread of what
+    played goes on to it
+*@
+<div class="track-line" @ref="Element">
+    <LuxSlider Label="@L["track.position"]" Value="Position" Maximum="Duration" KeyStep="KEY_STEP" ValueText="@Time" Disabled="@(Disabled || Duration <= 0)" Released="Seek">
+        <span class="line-ahead"></span>
+        <span class="line-reach" style="@FormattableString.Invariant($"--played:{Played}")"></span>
+        <svg class="line-wave" aria-hidden="true" focusable="false"><path class="line-thread" d="@_threads" /><path class="line-bars" d="@_bars" /></svg>
+    </LuxSlider>
+</div>
+
+@code {
+    #region Constants
+
+    /// <summary>
+    /// The seconds an arrow moves the cursor by
+    /// </summary>
+    private const double KEY_STEP = 5;
+
+    #endregion
+
+    #region Fields
+
+    /// <summary>
+    /// The outline of the bars behind the cursor
+    /// </summary>
+    private string _bars = string.Empty;
+
+    /// <summary>
+    /// The thread of what played, where a bar is missing
+    /// </summary>
+    private string _threads = string.Empty;
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        this.Draw();
+    }
+
+    /// <inheritdoc />
+    protected override Task MeasuredAsync()
+    {
+        this.Draw();
+        return Task.CompletedTask;
+    }
+
+    #endregion
+
+    #region Private methods
+
+    /// <summary>
+    /// Draws the waveform in the width of the line
+    /// </summary>
+    private void Draw()
+    {
+        const double axis = WaveformGeometry.TallestHalfDesktop;
+        const double width = WaveformGeometry.BarWidth;
+        const double radius = width / 2;
+        WaveformTrack track = WaveformTrack.Place(this.Channels, this.Step, this.Played, 0, this.Width, WaveformGeometry.TallestHalfDesktop);
+        StringBuilder bars = new StringBuilder();
+        StringBuilder threads = new StringBuilder();
+
+        foreach (WaveformBar bar in track.Bars)
+        {
+            double straight = 2 * (bar.Half - radius);
+            bars.Append(CultureInfo.InvariantCulture, $"M{bar.X:0.##} {axis - bar.Half + radius:0.##}a{radius} {radius} 0 0 1 {width} 0v{straight:0.##}a{radius} {radius} 0 0 1 {-width} 0z");
+        }
+        foreach (WaveformThread thread in track.Threads)
+            threads.Append(CultureInfo.InvariantCulture, $"M{thread.From:0.##} {axis}H{thread.To:0.##}");
+        this._bars = bars.ToString();
+        this._threads = threads.ToString();
+    }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// How far the track played, from 0 to 1
+    /// </summary>
+    private double Played => this.Duration > 0 ? Math.Clamp(this.Position / this.Duration, 0, 1) : 0;
+
+    /// <summary>
+    /// How far the track played, in seconds
+    /// </summary>
+    [Parameter]
+    public double Position { get; set; }
+
+    /// <summary>
+    /// The length of the track, in seconds; 0 when it has none, as a radio, and then the cursor does not move
+    /// </summary>
+    [Parameter]
+    public double Duration { get; set; }
+
+    /// <summary>
+    /// The time played and the length, as they are read
+    /// </summary>
+    [Parameter]
+    public string? Time { get; set; }
+
+    /// <summary>
+    /// The envelopes of the channels, one point every <see cref="Step"/>, as <see cref="WaveformTrack.Place"/> takes them
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<byte[]> Channels { get; set; } = [];
+
+    /// <summary>
+    /// The length of a point of the envelopes, as a share of the track
+    /// </summary>
+    [Parameter]
+    public double Step { get; set; }
+
+    /// <summary>
+    /// The cursor cannot be moved
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Raised with the second the user moved the cursor to
+    /// </summary>
+    [Parameter]
+    public EventCallback<double> Seek { get; set; }
+
+    #endregion
+}

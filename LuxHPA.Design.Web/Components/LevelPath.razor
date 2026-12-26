@@ -1,0 +1,35 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inject IStringLocalizer<Strings> L
+
+@* The path to a page inside others, as a folder of a service: each level above it a link, then its own name *@
+<nav class="level-path" aria-label="@L["path.title"]">
+    <ol>
+        @foreach (PathLevel level in Above)
+        {
+            <li><a class="quiet-link" href="@level.Href" data-marquee><span class="marquee-text">@level.Name</span></a><LuxIcon Icon="LuxIcons.OpensPage" /></li>
+        }
+        <li aria-current="page"><span data-marquee><span class="marquee-text">@Current</span></span></li>
+    </ol>
+</nav>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The levels above the page, from the first
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<PathLevel> Above { get; set; } = [];
+
+    /// <summary>
+    /// The name of the page
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Current { get; set; } = string.Empty;
+
+    #endregion
+}

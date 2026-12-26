@@ -1,0 +1,83 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* The head of a detail: its cover, beside it its title when the page around it has another, whom it is by, its facts and its actions along the bottom of the cover *@
+<div class="detail-header @(Title is null ? null : "in-pane")">
+    <Cover Class="detail-cover" Images="Images" Icon="Icon" Person="Person" />
+    <div class="detail-text">
+        @if (Title is not null)
+        {
+            <TaperTitle Text="@Title" Level="2" Size="LuxType.DisplayMd" />
+        }
+        @if (Author is not null)
+        {
+            <a class="detail-author quiet-link" href="@AuthorHref" data-marquee><span class="marquee-text">@Author</span></a>
+        }
+        @if (Facts.Count > 0)
+        {
+            <ul class="detail-facts">
+                @foreach (DetailFact fact in Facts)
+                {
+                    <li class="@(fact.Technical ? "technical" : null)">@fact.Text</li>
+                }
+            </ul>
+        }
+        <div class="detail-actions">@Actions</div>
+    </div>
+</div>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The title, in the pane of a detail; a page of its own has it in its <see cref="PageHeader"/>
+    /// </summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// Whom it is by
+    /// </summary>
+    [Parameter]
+    public string? Author { get; set; }
+
+    /// <summary>
+    /// The address of the page of <see cref="Author"/>
+    /// </summary>
+    [Parameter]
+    public string? AuthorHref { get; set; }
+
+    /// <summary>
+    /// The facts, in a row
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<DetailFact> Facts { get; set; } = [];
+
+    /// <summary>
+    /// The addresses of the images, as <see cref="Cover.Images"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Images { get; set; } = [];
+
+    /// <summary>
+    /// What the detail is of, shown while it has no image
+    /// </summary>
+    [Parameter]
+    public LuxHPA.Design.Icons.LuxIcon Icon { get; set; } = LuxIcons.Album;
+
+    /// <summary>
+    /// The image is of a person or a group
+    /// </summary>
+    [Parameter]
+    public bool Person { get; set; }
+
+    /// <summary>
+    /// The actions: a <see cref="ChipButton"/> that plays, small ghost buttons, the ⋮ last
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RenderFragment? Actions { get; set; }
+
+    #endregion
+}

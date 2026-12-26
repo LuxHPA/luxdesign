@@ -1,0 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.chip-button { display: inline-flex; flex: none; align-items: center; gap: var(--lux-space-16); padding: 0; border: 0; background: none; color: var(--lux-text-1); font: var(--lux-type-body-strong); white-space: nowrap; cursor: pointer; transition: filter var(--lux-motion-press); }
+.chip-button:disabled { cursor: default; }
+.chip-button:active:not(:disabled) { filter: brightness(.84); }
+@media (hover: hover) { .chip-button:hover:not(:disabled) { filter: brightness(1.08); } }

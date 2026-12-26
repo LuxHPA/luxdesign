@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
-@* A button of the design system: primary or danger filled, ghost text over a hairline; while its action runs a loading thread takes the place of the label and the button does not react. With an address it is a link that looks the same *@
+@* A button of the design system: primary or danger filled, ghost text over a hairline, plain text alone; while its action runs a loading thread takes the place of the label and the button does not react. With an address it is a link that looks the same *@
 @if (Href is not null)
 {
     <a href="@Href" id="@Id" class="lux-button @Appearance.ToString().ToLowerInvariant() @Class" data-danger="@Destructive" data-autofocus="@(Autofocus ? string.Empty : null)" @attributes="AdditionalAttributes">@Label</a>

@@ -45,4 +45,61 @@
   <data name="number.decrease" xml:space="preserve">
     <value>Diminuisci</value>
   </data>
+  <data name="track.play" xml:space="preserve">
+    <value>Riproduci</value>
+  </data>
+  <data name="track.pause" xml:space="preserve">
+    <value>Pausa</value>
+  </data>
+  <data name="track.previous" xml:space="preserve">
+    <value>Precedente</value>
+  </data>
+  <data name="track.next" xml:space="preserve">
+    <value>Successivo</value>
+  </data>
+  <data name="track.shuffle" xml:space="preserve">
+    <value>Casuale</value>
+  </data>
+  <data name="track.repeatOff" xml:space="preserve">
+    <value>Ripeti disattivato</value>
+  </data>
+  <data name="track.repeatAll" xml:space="preserve">
+    <value>Ripeti tutto</value>
+  </data>
+  <data name="track.repeatOne" xml:space="preserve">
+    <value>Ripeti brano</value>
+  </data>
+  <data name="track.position" xml:space="preserve">
+    <value>Posizione</value>
+  </data>
+  <data name="track.player" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="volume.title" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="volume.mute" xml:space="preserve">
+    <value>Silenzia</value>
+  </data>
+  <data name="volume.unmute" xml:space="preserve">
+    <value>Riattiva l'audio</value>
+  </data>
+  <data name="more" xml:space="preserve">
+    <value>Altre opzioni</value>
+  </data>
+  <data name="clear" xml:space="preserve">
+    <value>Cancella</value>
+  </data>
+  <data name="shelf.seeAll" xml:space="preserve">
+    <value>Mostra tutto</value>
+  </data>
+  <data name="shelf.back" xml:space="preserve">
+    <value>Indietro</value>
+  </data>
+  <data name="shelf.forward" xml:space="preserve">
+    <value>Avanti</value>
+  </data>
+  <data name="path.title" xml:space="preserve">
+    <value>Percorso</value>
+  </data>
 </root>

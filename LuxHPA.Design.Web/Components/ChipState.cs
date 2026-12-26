@@ -24,6 +24,16 @@ public enum ChipState
     Dead,
 
     /// <summary>
+    /// Nothing to light it, as a player without a track: outlined in the colour of the thread
+    /// </summary>
+    Off,
+
+    /// <summary>
+    /// Waiting for the server: outlined in the warning colour
+    /// </summary>
+    Waiting,
+
+    /// <summary>
     /// The current destination, dug into the ribbon of the stem: the background of the page, its pins in on-ribbon
     /// </summary>
     Nav,

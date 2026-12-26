@@ -23,6 +23,17 @@ p { color: var(--lux-text-2); }
 a { color: var(--lux-accent); }
 code { font: var(--lux-type-mono); overflow-wrap: anywhere; }
 .numeric { font-variant-numeric: tabular-nums; }
+/* A list that scrolls under the wheel and the keys without a bar: what is cut at its ends says that it goes on. */
+.quiet-scroll, .lux-tabs { scrollbar-width: none; }
+.quiet-scroll::-webkit-scrollbar, .lux-tabs::-webkit-scrollbar { display: none; }
+/* A name that leads to its page: it reads as the text around it, underlined under the pointer. */
+.quiet-link { color: inherit; text-decoration: none; }
+@media (hover: hover) { .quiet-link[href]:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
+/* A row that answers to a press: the veil over it, in its corners. */
+.lux-veil { position: relative; }
+.lux-veil::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--lux-text-1); opacity: 0; transition: opacity var(--lux-motion-press); pointer-events: none; }
+.lux-veil:active::before { opacity: .09; }
+@media (hover: hover) { .lux-veil:hover:not(:active)::before { opacity: .05; } }
 
 :focus-visible {
   outline: var(--lux-stroke-light) solid var(--lux-accent);
@@ -275,8 +286,7 @@ body[data-embedded] .lux-dialog::before { content: ''; position: absolute; top: 
 
 /* Tabs, tags and states of the design library. */
 /* The tabs scroll sideways; their padding keeps the focus ring of a tab within the scroll. */
-.lux-tabs { display: flex; gap: 22px; margin: -6px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
-.lux-tabs::-webkit-scrollbar { display: none; }
+.lux-tabs { display: flex; gap: 22px; margin: -6px; padding: 6px; overflow-x: auto; }
 .lux-tab { position: relative; flex: none; min-height: var(--lux-touch); padding: 0; border: 0; background: none; color: var(--lux-text-2); font: var(--lux-type-body); cursor: pointer; white-space: nowrap; }
 .lux-tab[aria-selected="true"] { color: var(--lux-text-1); font-weight: 550; }
 .lux-tab[aria-selected="true"]::after { content: ''; position: absolute; inset: auto 0 0; height: var(--lux-stroke-light); background: var(--lux-accent); }

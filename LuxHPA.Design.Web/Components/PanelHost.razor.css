@@ -1,0 +1,13 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.panel-host { display: grid; flex: 1 1 0; min-height: 0; }
+.panel-content { min-width: 0; min-height: 0; }
+.open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.open > .panel-content { padding-inline-end: var(--lux-panel-gap); }
+@media (width < 960px) {
+  .open { grid-template-columns: minmax(0, 1fr); }
+  .open > .panel-content { display: none; }
+}

@@ -29,6 +29,11 @@ public enum LuxButtonAppearance
     GhostSmall,
 
     /// <summary>
+    /// A command of the row above a list, as its order: the text alone after its icon
+    /// </summary>
+    Plain,
+
+    /// <summary>
     /// A secondary action that destroys something: text in the error colour over a hairline
     /// </summary>
     GhostDanger,

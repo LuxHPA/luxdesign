@@ -1,0 +1,49 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A panel beside the content: its title, a line of facts and its actions over what scrolls in it; the actions go under the title when the panel is too narrow for one row *@
+<section class="side-panel" aria-label="@Title">
+    <div class="panel-heading">
+        <div class="panel-title">
+            <TaperTitle Text="@Title" Level="2" Size="LuxType.DisplaySm" />
+            <span class="panel-facts" data-marquee><span class="marquee-text">@Facts</span></span>
+        </div>
+        @if (Actions is not null)
+        {
+            <div class="panel-actions">@Actions</div>
+        }
+    </div>
+    <ScrollArea>@ChildContent</ScrollArea>
+</section>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The title
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// A line beside the title, as the number of tracks and the time left
+    /// </summary>
+    [Parameter]
+    public string? Facts { get; set; }
+
+    /// <summary>
+    /// The actions, small ghost buttons, the one that deletes last
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+
+    /// <summary>
+    /// What the panel lists
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    #endregion
+}

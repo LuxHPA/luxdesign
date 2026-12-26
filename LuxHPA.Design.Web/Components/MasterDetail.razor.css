@@ -1,0 +1,14 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.master-detail { position: relative; display: grid; flex: 1 1 0; grid-template-columns: var(--lux-list-pane) minmax(0, 1fr); gap: var(--lux-pane-gap); min-height: 0; }
+.pane-list, .pane-detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.pane-list > ::deep .page-tools { margin: var(--lux-space-12) var(--lux-letter-column) var(--lux-space-8) 0; }
+.pane-list > ::deep .page-tools > .search-field { width: 60%; }
+.master-detail::before { content: ''; position: absolute; top: var(--lux-space-12); bottom: var(--lux-scroll-fade); left: calc(var(--lux-list-pane) + var(--lux-pane-gap) / 2); width: var(--lux-stroke-hair); background: linear-gradient(var(--lux-line), var(--lux-rule) 60%, transparent); }
+@media (width < 960px) {
+  .master-detail { grid-template-columns: minmax(0, 1fr); }
+  .master-detail::before, .master-detail:not(.chosen) > .pane-detail, .chosen > .pane-list { display: none; }
+}

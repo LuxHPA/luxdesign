@@ -104,6 +104,32 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "icon", Px(LuxSizes.Icon));
         Variable(css, "icon-small", Px(LuxSizes.IconSmall));
         Variable(css, "icon-field", Px(LuxSizes.IconField));
+        Variable(css, "nav-width", Px(LuxSizes.NavWidth));
+        Variable(css, "nav-group", Px(LuxSizes.RowNavGroup));
+        Variable(css, "nav-nested", Px(LuxSizes.RowNavNested));
+        Variable(css, "nav-fade", Px(LuxSizes.NavFade));
+        Variable(css, "nav-commands-bottom", Px(LuxSizes.NavCommandsBottom));
+        Variable(css, "row-media", Px(LuxSizes.RowMediaDesktop));
+        Variable(css, "row-media-image", Px(LuxSizes.RowMediaImageDesktop));
+        Variable(css, "grid-gap-x", Px(LuxSizes.GridGapXTablet));
+        Variable(css, "grid-gap-y", Px(LuxSizes.GridGapYTablet));
+        Variable(css, "cell-title-gap", Px(LuxSizes.CellTitleGap));
+        Variable(css, "person", Number(LuxShape.RadiusPersonRatio * 100) + "%");
+        Variable(css, "detail-cover", Px(LuxSizes.DetailCoverDesktop));
+        Variable(css, "detail-cover-pane", Px(LuxSizes.DetailCover));
+        Variable(css, "list-pane", Px(LuxSizes.ListPane));
+        Variable(css, "pane-gap", Px(LuxSizes.PaneGap));
+        Variable(css, "panel-gap", Px(LuxSizes.PanelGap));
+        Variable(css, "scroll-fade", Px(LuxSizes.ScrollFade));
+        Variable(css, "search-field", Px(LuxSizes.SearchFieldWidth));
+        Variable(css, "filter-field", Px(LuxSizes.FilterFieldWidth));
+        Variable(css, "letter-column", Px(LuxSizes.LetterColumn));
+        Variable(css, "letter-pitch", Px(LuxSizes.LetterPitch));
+        Variable(css, "foot-cover", Px(LuxSizes.FootCover));
+        Variable(css, "foot-cover-left", Px(LuxSizes.FootCoverLeft));
+        Variable(css, "slider-thumb", Px(LuxSizes.SliderThumb));
+        Variable(css, "volume", Px(LuxSizes.VolumeWidth));
+        Variable(css, "volume-popup", Px(LuxSizes.VolumePopupWidth));
         Frame(css, LuxFrame.Desktop, StemShoulder.Desktop, LuxType.Display);
         Variable(css, "taper-last", Number(TaperWeights.Last));
 
@@ -146,6 +172,18 @@ public sealed class LuxTokens : ComponentBase
         css.Append("}}");
         css.Append($"@media (height<{Px(WindowClasses.PhoneLandscapeMaxHeight)}){{body[data-embedded]{{");
         Frame(css, LuxFrame.PhoneLandscape, StemShoulder.PhoneLandscape, LuxType.DisplayMd);
+        css.Append("}}");
+
+        // The frame with a foot, of the desktop whatever the window, its labels hidden when it is narrow
+        css.Append(".lux-frame.wide{");
+        Frame(css, LuxFrame.Wide, StemShoulder.Desktop, LuxType.Display);
+        Variable(css, "foot", Px(LuxFrame.Wide.FootHeight));
+        Variable(css, "stem-bend", Px(StemBend.Height));
+        Variable(css, "stem-bend-below", Px(StemBend.Below));
+        Variable(css, "stem-bend-reach", Px(StemBend.Reach));
+        Variable(css, "stem-bend-mask", Bend());
+        css.Append($"}}@media (width<{Px(WindowClasses.NavLabelsMinWidth)}){{.lux-frame.wide{{");
+        Frame(css, LuxFrame.WideNarrow, StemShoulder.Desktop, LuxType.Display);
         css.Append("}}");
 
         css.Append("@media (prefers-reduced-motion:reduce){:root{");
@@ -196,11 +234,9 @@ public sealed class LuxTokens : ComponentBase
         double width = frame.StemWidth;
         string curve = FormattableString.Invariant(
             $"M{width} 0C{width - shoulder.InnerPull} {shoulder.TopDrop} 0 {shoulder.OuterDrop} 0 {shoulder.Height}L{width} {shoulder.Height}Z");
-        string mask = FormattableString.Invariant(
-            $"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {width} {shoulder.Height}'%3E%3Cpath d='{curve}'/%3E%3C/svg%3E");
         Variable(css, "stem-top", Px(shoulder.Top));
         Variable(css, "stem-shoulder", Px(shoulder.Height));
-        Variable(css, "stem-shoulder-mask", $"url(\"data:image/svg+xml,{mask}\")");
+        Variable(css, "stem-shoulder-mask", Mask(width, shoulder.Height, curve));
         Variable(css, "stem", Px(frame.StemWidth));
         Variable(css, "stem-inset", Px(frame.StemInset));
         Variable(css, "content-left", Px(frame.ContentLeft));
@@ -212,6 +248,29 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "nav-label", frame.NavLabels ? "block" : "none");
         Variable(css, "taper-first", Number(TaperWeights.Steps.ToList().IndexOf(title)));
     }
+
+    /// <summary>
+    /// The bend at the bottom of the stem of the frame with a foot as a mask, from where its inner edge leaves the vertical
+    /// </summary>
+    /// <returns>The CSS image</returns>
+    private static string Bend()
+    {
+        double width = LuxFrame.Wide.StemWidth;
+        double axis = StemBend.InnerStart;
+        string curve = FormattableString.Invariant(
+            $"M0 0V{axis - StemBend.OuterStart}C0 {axis - StemBend.OuterPullDown} {StemBend.OuterPullRight} {axis + StemBend.Below} {StemBend.Reach} {axis + StemBend.Below}V{axis - StemBend.Above}C{StemBend.InnerPullRight} {axis - StemBend.Above} {width} {axis - StemBend.InnerPullUp} {width} 0Z");
+        return Mask(StemBend.Reach, StemBend.Height, curve);
+    }
+
+    /// <summary>
+    /// A shape as a CSS image, to mask with
+    /// </summary>
+    /// <param name="width">The width of the drawing</param>
+    /// <param name="height">The height of the drawing</param>
+    /// <param name="path">The outline of the shape</param>
+    /// <returns>The CSS image</returns>
+    private static string Mask(double width, double height, string path) => FormattableString.Invariant(
+        $"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {width} {height}'%3E%3Cpath d='{path}'/%3E%3C/svg%3E\")");
 
     /// <summary>
     /// The motions that have a CSS variable

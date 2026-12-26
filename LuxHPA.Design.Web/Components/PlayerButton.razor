@@ -1,0 +1,37 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* The player the pages command: its name, which opens the list of the players; the icon alone in a narrow window *@
+<div class="player-button">
+    <LuxButton Id="@_id" Appearance="LuxButtonAppearance.Plain" IconStart="LuxIcons.Players" aria-label="@Name" aria-haspopup="menu" aria-expanded="false"><span class="player-name" data-marquee><span class="marquee-text">@Name</span></span></LuxButton>
+    <LuxMenu Anchor="@_id" Class="player-menu">@ChildContent</LuxMenu>
+</div>
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The id of the button, which anchors the list
+    /// </summary>
+    private readonly string _id = LuxId.New();
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The name of the player
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The players to choose from, each a <see cref="LuxMenuItem"/>
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    #endregion
+}

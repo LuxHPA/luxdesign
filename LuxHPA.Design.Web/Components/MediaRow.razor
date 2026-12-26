@@ -1,0 +1,52 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A row of the list beside a detail: its cover and its name, which open the detail; the one open is on a surface *@
+<a class="media-row lux-veil" href="@Href" aria-current="@(Selected ? "true" : null)">
+    <Cover Class="row-cover" Images="Images" Icon="Icon" Person="Person" />
+    <span class="row-text" data-marquee><span class="marquee-text">@Text</span></span>
+</a>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The address of the detail
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The name
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The addresses of the images, as <see cref="Cover.Images"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Images { get; set; } = [];
+
+    /// <summary>
+    /// What the row is of, shown while it has no image
+    /// </summary>
+    [Parameter, EditorRequired]
+    public LuxHPA.Design.Icons.LuxIcon Icon { get; set; } = default!;
+
+    /// <summary>
+    /// The image is of a person or a group
+    /// </summary>
+    [Parameter]
+    public bool Person { get; set; }
+
+    /// <summary>
+    /// Its detail is open
+    /// </summary>
+    [Parameter]
+    public bool Selected { get; set; }
+
+    #endregion
+}

@@ -1,0 +1,172 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@implements IDisposable
+@inject IStringLocalizer<Strings> L
+
+@* A field that searches: in the header of a page, with its icon, or above a list, which it filters. The text goes to its owner when the typing pauses, or at once with Enter and when it is cleared *@
+<div class="search-field @(Filter ? "filter" : null)" inert="@Disabled">
+    <LuxField>
+        @if (!Filter)
+        {
+            <LuxIcon Icon="LuxIcons.Search" />
+        }
+        <input @ref="_input" type="search" value="@_text" placeholder="@Placeholder" aria-label="@Placeholder" autocomplete="off" spellcheck="false" enterkeyhint="search" @oninput="Typed" @onkeydown="KeyAsync" />
+        @if (_text.Length > 0)
+        {
+            <IconButton Class="search-clear" Icon="LuxIcons.Clear" Label="@L["clear"]" OnClick="ClearAsync" />
+        }
+    </LuxField>
+</div>
+
+@code {
+    #region Constants
+
+    /// <summary>
+    /// The pause of the typing after which the text is searched
+    /// </summary>
+    private static readonly TimeSpan PAUSE = TimeSpan.FromMilliseconds(400);
+
+    #endregion
+
+    #region Fields
+
+    /// <summary>
+    /// The text in the field
+    /// </summary>
+    private string _text = string.Empty;
+
+    /// <summary>
+    /// The text the owner has
+    /// </summary>
+    private string _known = string.Empty;
+
+    /// <summary>
+    /// Counts the pause since the last key
+    /// </summary>
+    private Timer? _pause;
+
+    /// <summary>
+    /// The input, to give it the focus
+    /// </summary>
+    private ElementReference _input;
+
+    #endregion
+
+    #region Public methods
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        this._pause?.Dispose();
+    }
+
+    /// <summary>
+    /// Gives the field the focus
+    /// </summary>
+    /// <returns>A task that completes when the field has the focus</returns>
+    public ValueTask FocusAsync() => this._input.FocusAsync();
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        this._pause = new Timer(_ => this.InvokeAsync(this.SearchAsync));
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        // A text of the owner takes the place of the one typed; the one the field gave leaves what was typed since
+        if (this.Value == this._known)
+            return;
+        this._known = this.Value;
+        this._text = this.Value;
+    }
+
+    #endregion
+
+    #region Private methods
+
+    /// <summary>
+    /// Takes a key, and waits for the typing to pause
+    /// </summary>
+    /// <param name="change">The text of the field</param>
+    private void Typed(ChangeEventArgs change)
+    {
+        this._text = (string)change.Value!;
+        this._pause!.Change(PAUSE, Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>
+    /// Searches at once with Enter
+    /// </summary>
+    /// <param name="key">The key</param>
+    /// <returns>A task that completes when the owner has the text</returns>
+    private Task KeyAsync(KeyboardEventArgs key) => key.Key == "Enter" ? this.SearchAsync() : Task.CompletedTask;
+
+    /// <summary>
+    /// Empties the field and keeps the focus in it
+    /// </summary>
+    /// <returns>A task that completes when the owner knows it</returns>
+    private async Task ClearAsync()
+    {
+        this._text = string.Empty;
+        await this.FocusAsync();
+        await this.SearchAsync();
+    }
+
+    /// <summary>
+    /// Gives the text to the owner, unless it has it already
+    /// </summary>
+    /// <returns>A task that completes when the owner has the text</returns>
+    private async Task SearchAsync()
+    {
+        this._pause!.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        if (this._text == this._known)
+            return;
+        this._known = this._text;
+        await this.ValueChanged.InvokeAsync(this._text);
+    }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The text searched
+    /// </summary>
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Raised with the text to search
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    /// <summary>
+    /// What the field does, shown while it is empty and read as its name
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Placeholder { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The field filters the list under it, rather than searching the library
+    /// </summary>
+    [Parameter]
+    public bool Filter { get; set; }
+
+    /// <summary>
+    /// The field cannot be used, as while the server is not found
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    #endregion
+}

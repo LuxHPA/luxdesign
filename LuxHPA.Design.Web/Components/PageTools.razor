@@ -1,0 +1,19 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* The row above a list: its filter at the start, its order and its commands at the end *@
+<div class="page-tools">@ChildContent</div>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The filter, then the commands
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    #endregion
+}

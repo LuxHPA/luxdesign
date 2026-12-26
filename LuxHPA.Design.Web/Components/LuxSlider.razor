@@ -1,0 +1,120 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@using System.Globalization
+
+@*
+    A slider: a hairline, the part travelled in light and a squircle thumb, or a drawing of its own over the same range.
+    A native range input lies over the drawing, so the pointer, the keys and the assistive technologies are those of the
+    browser; the drawing follows the pointer in the browser, by its share of the range in --share
+*@
+<div class="lux-slider @(ChildContent is null ? "plain" : null) @Class" data-slider data-value="@Text(Value)" data-key-step="@(KeyStep is double step ? Text(step) : null)">
+    @if (ChildContent is null)
+    {
+        <span class="slider-track"></span>
+        <span class="slider-light"></span>
+    }
+    else
+    {
+        @ChildContent
+    }
+    <input type="range" min="@Text(Minimum)" max="@Text(Maximum)" step="@Text(Step)" aria-label="@Label" aria-valuetext="@ValueText" disabled="@Disabled" @oninput="@(change => ValueChanged.InvokeAsync(Read(change)))" @onchange="@(change => Released.InvokeAsync(Read(change)))" />
+</div>
+
+@code {
+    #region Private methods
+
+    /// <summary>
+    /// A number as an attribute of the page takes it
+    /// </summary>
+    /// <param name="value">The number</param>
+    /// <returns>The text of the number</returns>
+    private static string Text(double value) => value.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The value the slider is on
+    /// </summary>
+    /// <param name="change">The event of the input</param>
+    /// <returns>The value</returns>
+    private static double Read(ChangeEventArgs change) => double.Parse((string)change.Value!, CultureInfo.InvariantCulture);
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The name read for the slider
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The value
+    /// </summary>
+    [Parameter, EditorRequired]
+    public double Value { get; set; }
+
+    /// <summary>
+    /// The value at the left
+    /// </summary>
+    [Parameter]
+    public double Minimum { get; set; }
+
+    /// <summary>
+    /// The value at the right
+    /// </summary>
+    [Parameter, EditorRequired]
+    public double Maximum { get; set; }
+
+    /// <summary>
+    /// The distance between two values
+    /// </summary>
+    [Parameter]
+    public double Step { get; set; } = 1;
+
+    /// <summary>
+    /// How far a key moves the slider, when <see cref="Step"/> is too short for one
+    /// </summary>
+    [Parameter]
+    public double? KeyStep { get; set; }
+
+    /// <summary>
+    /// The value as it is read, when the number alone does not say it, as a time
+    /// </summary>
+    [Parameter]
+    public string? ValueText { get; set; }
+
+    /// <summary>
+    /// The slider cannot be used
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// What the slider draws in place of its line and its thumb
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Classes added to the slider
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>
+    /// Raised with each value the slider passes through
+    /// </summary>
+    [Parameter]
+    public EventCallback<double> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Raised with the value the slider is left on, by the pointer or by a key
+    /// </summary>
+    [Parameter]
+    public EventCallback<double> Released { get; set; }
+
+    #endregion
+}

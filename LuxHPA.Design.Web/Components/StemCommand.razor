@@ -3,11 +3,13 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
-@* A command of the stem: its icon on the ribbon and its label under it. With items it opens them in a menu beside it *@
-<button type="button" id="@_id" class="stem-command" aria-haspopup="@(Items is null ? null : "menu")" aria-expanded="@(Items is null ? null : "false")" aria-label="@AriaLabel" @onclick="OnClick">
-    @Icon
-    <span class="command-label" data-marquee aria-hidden="@(AriaLabel is null ? null : "true")"><span class="marquee-text">@Label</span></span>
-</button>
+@* A command of the stem: its icon on the ribbon and its label under it. With items it opens them in a menu beside it, with an address it opens it in a new tab. The frame with a foot shows the icon alone *@
+@if (Href is not null)
+{
+    <a id="@_id" class="stem-command" href="@Href" target="_blank" rel="noopener" aria-label="@(AriaLabel ?? Label)" inert="@Disabled">@Drawing</a>
+    return;
+}
+<button type="button" id="@_id" class="stem-command" aria-haspopup="@(Items is null ? null : "menu")" aria-expanded="@(Items is null ? null : "false")" aria-label="@(AriaLabel ?? Label)" @onclick="OnClick">@Drawing</button>
 @if (Items is not null)
 {
     <LuxMenu Anchor="@_id" Beside>@Items</LuxMenu>
@@ -24,6 +26,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     #endregion
 
     #region Properties
+
+    /// <summary>
+    /// The icon and the label
+    /// </summary>
+    private RenderFragment Drawing => @<text>
+        @Icon
+        <span class="command-label" data-marquee aria-hidden="true"><span class="marquee-text">@Label</span></span>
+    </text>;
 
     /// <summary>
     /// The icon, one or more <see cref="LuxIcon"/>
@@ -48,6 +58,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public RenderFragment? Items { get; set; }
+
+    /// <summary>
+    /// The address the command opens in a new tab, as the interface of another product
+    /// </summary>
+    [Parameter]
+    public string? Href { get; set; }
+
+    /// <summary>
+    /// The address cannot be opened, as while its server is not found
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
 
     /// <summary>
     /// What a command without a menu does

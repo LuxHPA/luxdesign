@@ -6,16 +6,21 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
 
 - `LuxHPA.Design` holds the tokens and the geometry as C#, and the original font and icon files.
   LuxDroid and `LuxHPA.Design.Web` read it directly. The geometry covers the chip, the tapered
-  title, the shoulder of the stem, the window classes, the wings of the player, and the waveform:
+  title, the shoulder of the stem and its bend into the foot, the window classes, the grid of covers, the
+  wings of the player, and the waveform:
   the measures of its bars, their height from the envelope and their placement behind the cursor,
   with the thread where a bar is missing.
 - `LuxHPA.Design.Web` holds what the Blazor pages of LuxDSP, the Lux OS panel and the Lux OS installer
   share: the components, the document that hosts the pages (`HostPage`), the style sheet, the
-  scripts, the web fonts and the icons of the browser tab. A host registers it with `AddLuxPages`
+  scripts, the web fonts and the icons of the browser tab. `LFrame` with a `Foot` is the frame of the
+  music pages: the navigation in groups beside the stem, the `TrackBar` in the foot, and between them
+  pages of shelves, grids and lists (`Shelf`, `MediaList`, `MasterDetail`, `PanelHost`) whose parts
+  scroll in a `ScrollArea`; they take data and callbacks. A host registers it with `AddLuxPages`
   and cascades a `PageBrand` to its pages. A component of a single product lives in the repository of
   that product.
 - `LuxHPA.Design.Web.Player` holds the components that show a player of LuxDSP, with the types and the
-  texts of `luxapi`: the dialog of the signal path. A host registers it with `AddPlayerComponents`,
+  texts of `luxapi`: the dialog of the signal path and the letter index of a list. A host registers it
+  with `AddPlayerComponents`,
   after `AddLuxPages`.
 - `LuxHPA.Web.Hosting` holds what the servers of the pages share: the gate that takes only the
   requests of the home network (`HomeGate`, `LocalNetworks`), the language kept in a cookie, the
@@ -26,7 +31,7 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
   committed.
 - `LuxHPA.Design.Tests` checks the contrast of the colours against WCAG 2.1 AA, the bars of the
   waveform cut at the cursor (`WaveformBarsTests`), their placement with the thread
-  (`WaveformTrackTests`), the requests the gate takes (`HomeGateTests`) and the data files
+  (`WaveformTrackTests`), the columns of the grid of covers (`CoverGridTests`), the requests the gate takes (`HomeGateTests`) and the data files
   (`DataFileTests`).
 
 ## Fonts and icons

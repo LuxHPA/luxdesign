@@ -1,0 +1,28 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A page with a panel at its right, as the queue: the panel takes half of the page and the content the rest, narrowed; in a window too narrow for both the open panel takes the page *@
+<div class="panel-host @(Panel is null ? null : "open")">
+    <div class="panel-content">@ChildContent</div>
+    @Panel
+</div>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The content of the page
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// The panel, a <see cref="SidePanel"/>, while it is open
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Panel { get; set; }
+
+    #endregion
+}

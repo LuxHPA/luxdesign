@@ -1,0 +1,34 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A list with the detail of the one chosen beside it, each scrolling on its own, a rule between them that fades downwards; in a window too narrow for both, the detail once one is chosen, the list otherwise *@
+<div class="master-detail @(Chosen ? "chosen" : null)">
+    <div class="pane-list">@List</div>
+    <div class="pane-detail">@Detail</div>
+</div>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The list, as a <see cref="PageTools"/> over a <see cref="ScrollArea"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RenderFragment? List { get; set; }
+
+    /// <summary>
+    /// The detail, as a <see cref="ScrollArea"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RenderFragment? Detail { get; set; }
+
+    /// <summary>
+    /// One of the list is chosen
+    /// </summary>
+    [Parameter]
+    public bool Chosen { get; set; }
+
+    #endregion
+}

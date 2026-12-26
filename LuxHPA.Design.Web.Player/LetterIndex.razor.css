@@ -1,0 +1,16 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* The letters share the height of the list, up to their pitch; the column answers a little wider than it is drawn. */
+.letter-index { position: absolute; top: 0; right: 0; bottom: var(--lux-space-20); display: flex; flex-direction: column; width: 16px; touch-action: none; user-select: none; cursor: pointer; }
+.letter-index::before { content: ''; position: absolute; inset: 0 -8px; }
+.letter-index > button { position: relative; flex: 0 1 var(--lux-letter-pitch); min-height: 0; padding: 0; border: 0; background: none; color: var(--lux-text-2); font: var(--lux-type-index); cursor: inherit; }
+.letter-index > .absent { opacity: .38; }
+.letter-index > .current { opacity: 1; color: var(--lux-accent); font-weight: var(--lux-type-index-active-weight); }
+@media (hover: hover) { .letter-index > button:hover { opacity: 1; color: var(--lux-text-1); } .letter-index > .current:hover { color: var(--lux-accent); } }
+.letter-index > button:focus-visible { border-radius: var(--lux-radius-5); outline-offset: 0; }
+.letter-bubble { position: absolute; right: calc(100% + var(--lux-space-16)); display: none; transform: translateY(-50%); pointer-events: none; }
+.letter-index[data-held] > .letter-bubble { display: block; }
+.letter-shown { font: 300 28px/28px var(--lux-font-sans); }

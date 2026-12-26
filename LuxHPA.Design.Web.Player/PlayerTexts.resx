@@ -33,4 +33,7 @@
   <data name="signalPath.command" xml:space="preserve">
     <value>SoX command</value>
   </data>
+  <data name="letters.title" xml:space="preserve">
+    <value>Alphabetical index</value>
+  </data>
 </root>

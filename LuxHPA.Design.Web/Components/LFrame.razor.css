@@ -21,18 +21,16 @@
   width: var(--lux-stem);
   padding-block: calc(var(--lux-stem-shoulder) - (var(--lux-nav-pitch) - var(--lux-nav-chip)) / 2) calc(var(--lux-stem) / 2);
   overflow-y: auto;
-  scrollbar-width: none;
   border-end-start-radius: var(--lux-stem);
   background: linear-gradient(var(--lux-ribbon-1), var(--lux-ribbon-2), var(--lux-ribbon-3));
   color: var(--lux-on-ribbon);
   -webkit-mask: var(--lux-stem-shoulder-mask) 0 0 / 100% var(--lux-stem-shoulder) no-repeat, linear-gradient(#000, #000) 0 var(--lux-stem-shoulder) / 100% 100% no-repeat;
   mask: var(--lux-stem-shoulder-mask) 0 0 / 100% var(--lux-stem-shoulder) no-repeat, linear-gradient(#000, #000) 0 var(--lux-stem-shoulder) / 100% 100% no-repeat;
 }
-.stem::-webkit-scrollbar { display: none; }
 .stem > :first-child { margin-block-start: auto; }
 .stem-nav, .stem-commands { display: flex; flex: none; flex-direction: column; }
 /* The rule between the destinations and the commands. */
-.stem-nav + .stem-commands::before {
+:is(.stem-nav, .side-nav) + .stem-commands::before {
   content: '';
   align-self: center;
   width: 50%;
@@ -56,16 +54,16 @@
   color: var(--lux-on-ribbon);
   text-decoration: none;
 }
-.stem-nav ::deep .nav-item > :is(.nav-chip, .nav-icon) { grid-area: 1 / 1; }
-.stem-nav ::deep .nav-chip { width: var(--lux-nav-chip); visibility: hidden; }
+:is(.stem-nav, .side-nav) ::deep .nav-item > :is(.nav-chip, .nav-icon) { grid-area: 1 / 1; }
+:is(.stem-nav, .side-nav) ::deep .nav-chip { width: var(--lux-nav-chip); visibility: hidden; }
 .stem-nav ::deep .nav-icon { position: relative; align-self: center; width: var(--lux-nav-icon); height: var(--lux-nav-icon); }
 .stem-nav ::deep .nav-label { display: var(--lux-nav-label); max-width: 100%; font: var(--lux-type-label); }
-.stem-nav ::deep .nav-item.active .nav-chip { visibility: visible; }
+:is(.stem-nav, .side-nav) ::deep .nav-item.active .nav-chip { visibility: visible; }
 .stem-nav ::deep .nav-item.active .nav-icon { color: var(--lux-accent); }
 .stem-nav ::deep .nav-item::before { content: ''; position: absolute; inset: 0; background: var(--lux-on-ribbon); opacity: 0; transition: opacity var(--lux-motion-press); }
-.stem-nav ::deep .nav-item:active::before { opacity: .09; }
-@media (hover: hover) { .stem-nav ::deep .nav-item:hover::before { opacity: .05; } }
-.stem-nav ::deep .nav-item:focus-visible { outline-offset: calc(-1 * var(--lux-stroke-light)); }
+.stem-nav ::deep .nav-item:active::before, .side-nav ::deep .nav-item:active::before { opacity: .09; }
+@media (hover: hover) { .stem-nav ::deep .nav-item:hover::before, .side-nav ::deep .nav-item:hover::before { opacity: .05; } }
+:is(.stem-nav, .side-nav) ::deep .nav-item:focus-visible { outline-offset: calc(-1 * var(--lux-stroke-light)); }
 
 /*
     The content from content.left to content.right. A page that is only an empty state under its header, besides its
@@ -80,4 +78,83 @@
 /* A desktop narrower than the labels of the destinations: the icons alone, the names for assistive technologies. */
 @media (600px <= width <= 959px) {
   .stem-nav ::deep .nav-label { display: none; }
+}
+
+/* ---- The frame with a foot ---- */
+
+/* What a page fixes at a negative level stays in the frame, over the background of the document. */
+.wide { isolation: isolate; }
+
+/*
+    The stem that bends into the thread of the foot, in three pieces over one gradient: the shoulder, the straight part
+    and the bend, whose first pixel the straight part covers.
+*/
+.ribbon {
+  position: fixed;
+  z-index: 3;
+  top: var(--lux-stem-top);
+  bottom: calc(var(--lux-foot) / 2 - var(--lux-stem-bend-below));
+  left: var(--lux-stem-inset);
+  width: var(--lux-stem-bend-reach);
+  background: linear-gradient(var(--lux-ribbon-1), var(--lux-ribbon-2), var(--lux-ribbon-3));
+  pointer-events: none;
+  --straight: linear-gradient(#000, #000) 0 var(--lux-stem-shoulder) / var(--lux-stem) calc(100% - var(--lux-stem-shoulder) - var(--lux-stem-bend) + 1px) no-repeat;
+  -webkit-mask: var(--lux-stem-shoulder-mask) 0 0 / var(--lux-stem) var(--lux-stem-shoulder) no-repeat, var(--straight), var(--lux-stem-bend-mask) 0 100% / 100% var(--lux-stem-bend) no-repeat;
+  mask: var(--lux-stem-shoulder-mask) 0 0 / var(--lux-stem) var(--lux-stem-shoulder) no-repeat, var(--straight), var(--lux-stem-bend-mask) 0 100% / 100% var(--lux-stem-bend) no-repeat;
+}
+
+/* The navigation: its first row level with the title of the page, under the name of the product, its commands at the bottom of the stem. */
+.side {
+  position: fixed;
+  z-index: 4;
+  top: calc(var(--lux-space-36) + (var(--lux-app-bar) - var(--lux-nav-pitch)) / 2);
+  bottom: var(--lux-nav-commands-bottom);
+  left: var(--lux-stem-inset);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lux-space-8);
+  width: var(--lux-nav-width);
+}
+.side-nav { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; overflow: hidden auto; }
+.side > .stem-commands { width: var(--lux-stem); margin-block-start: auto; }
+.side-nav + .stem-commands::before { margin-block: 0 6px; }
+.side ::deep .stem-command[inert] { opacity: .38; }
+.side ::deep .stem-wide { display: block; }
+.side ::deep :is(.stem-narrow, .command-label) { display: none; }
+
+/* A destination: its icon on the ribbon, on the chip when current, its label beside it on the page. */
+.side-nav ::deep .nav-item {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template: 100% / var(--lux-stem) minmax(0, 1fr);
+  align-items: center;
+  height: var(--lux-nav-pitch);
+  color: var(--lux-text-1);
+  text-decoration: none;
+}
+.side-nav ::deep .nav-item > :is(.nav-chip, .nav-icon) { justify-self: center; }
+.side-nav ::deep .nav-icon { position: relative; width: var(--lux-nav-icon); height: var(--lux-nav-icon); color: var(--lux-on-ribbon); }
+.side-nav ::deep .nav-label { display: var(--lux-nav-label); margin-inline-start: 14px; font: var(--lux-type-item); font-weight: 450; }
+/* On the smaller chip the icon leaves the same room around it. */
+.side-nav ::deep .nav-item.active .nav-icon { width: 15px; height: 15px; color: var(--lux-accent); }
+.side-nav ::deep .nav-item.active .nav-label { font-weight: var(--lux-type-item-active-weight); }
+.side-nav ::deep .nav-item::before { content: ''; position: absolute; inset: 0 0 0 calc(var(--lux-stem) + 6px); border-radius: var(--lux-radius-12); background: var(--lux-text-1); opacity: 0; transition: opacity var(--lux-motion-press); }
+.side-nav ::deep .nav-item[inert] { opacity: .38; }
+
+/* The page between the top of the window and the foot: its header on what is behind it, its parts below. */
+.wide > .frame-content { display: flex; flex-direction: column; height: calc(100dvh - var(--lux-foot)); min-height: 0; padding-block-end: 0; overflow: hidden; }
+.wide > .frame-content ::deep .page-header { flex: none; column-gap: var(--lux-space-36); margin-block-end: 0; background: none; }
+.wide > .frame-content ::deep .page-header::after { display: none; }
+.wide > .frame-content ::deep .page-brand { flex: none; }
+/* A page without a title, as the player, keeps its header level with the first destination. */
+.wide > .frame-content:not(:has(> .page-brand)) { padding-block-start: var(--lux-space-36); }
+
+.frame-foot { position: fixed; z-index: 3; inset: auto 0 0; height: var(--lux-foot); }
+
+/* Narrower: the stem alone, its icons lit on the ribbon. */
+@media (width < 960px) {
+  .side { width: var(--lux-stem); }
+  .side-nav ::deep .nav-item { grid-template: 100% / minmax(0, 1fr); }
+  .side-nav ::deep .nav-item::before { inset: 0; border-radius: 0; background: var(--lux-on-ribbon); }
 }

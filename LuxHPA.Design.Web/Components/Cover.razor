@@ -1,0 +1,48 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A cover: its image, or four in a square as those of a playlist, on a surface with an icon that shows until an image is there; the image of a person is a squircle. It takes the size of what holds it *@
+<span class="lux-cover @(Person ? "person" : null) @Class">
+    <LuxIcon Icon="Icon" Class="cover-icon" />
+    @if (Images.Count > 0)
+    {
+        <span class="cover-images @(Images.Count > 1 ? "mosaic" : null)">
+            @foreach (string image in Images)
+            {
+                <img src="@image" alt="" loading="lazy" draggable="false" />
+            }
+        </span>
+    }
+</span>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The addresses of the images: one, four for a mosaic, or none
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Images { get; set; } = [];
+
+    /// <summary>
+    /// What the cover is of, shown while it has no image
+    /// </summary>
+    [Parameter]
+    public LuxHPA.Design.Icons.LuxIcon Icon { get; set; } = LuxIcons.Album;
+
+    /// <summary>
+    /// The image is of a person or a group
+    /// </summary>
+    [Parameter]
+    public bool Person { get; set; }
+
+    /// <summary>
+    /// Classes added to the cover
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    #endregion
+}

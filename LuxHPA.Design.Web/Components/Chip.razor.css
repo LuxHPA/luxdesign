@@ -15,6 +15,11 @@
 .idle { color: var(--lux-text-1); }
 .idle ::deep .chip-body { fill: var(--lux-surface-bg); stroke: var(--lux-text-1); }
 .idle ::deep .chip-pin { fill: var(--lux-text-1); }
+.off, .waiting { color: var(--lux-text-1); }
+.off { --chip-line: var(--lux-line); }
+.waiting { --chip-line: var(--lux-warning); }
+.off ::deep .chip-body, .waiting ::deep .chip-body { fill: var(--lux-surface-bg); stroke: var(--chip-line); }
+.off ::deep .chip-pin, .waiting ::deep .chip-pin { fill: var(--chip-line); }
 .dead ::deep .chip-body { fill: none; stroke: var(--lux-error); stroke-dasharray: 3 3; }
 .dead ::deep .chip-pin { fill: var(--lux-error); }
 .nav { color: var(--lux-accent); }
