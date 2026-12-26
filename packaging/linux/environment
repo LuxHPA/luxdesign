@@ -1,0 +1,2 @@
+# The environment of the @PRODUCT_NAME@ service, read by @PRODUCT@.service. The package
+# keeps this file across upgrades.

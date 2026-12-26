@@ -1,0 +1,3 @@
+# The environment of the @PRODUCT_NAME@ service, read by /usr/local/etc/rc.d/@PRODUCT@. The
+# package installs it from @PRODUCT@.env.sample and keeps it across upgrades once
+# changed.

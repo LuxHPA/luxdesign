@@ -1,0 +1,23 @@
+[Unit]
+Description=@PRODUCT_NAME@ server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@PRODUCT@
+Group=@PRODUCT@
+WorkingDirectory=/opt/@PRODUCT@
+EnvironmentFile=/etc/@PRODUCT@/@PRODUCT@.env
+ExecStart=/opt/@PRODUCT@/@PRODUCT@
+Restart=on-failure
+RestartSec=5s
+StateDirectory=@PRODUCT@
+StateDirectoryMode=0750
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/@PRODUCT@
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

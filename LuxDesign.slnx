@@ -3,6 +3,7 @@
   <Project Path="LuxHPA.Design.Player/LuxHPA.Design.Player.csproj" />
   <Project Path="LuxHPA.Design.Web/LuxHPA.Design.Web.csproj" />
   <Project Path="LuxHPA.Design.Web.Player/LuxHPA.Design.Web.Player.csproj" />
+  <Project Path="LuxHPA.Tray/LuxHPA.Tray.csproj" />
   <Project Path="LuxHPA.Web.Hosting/LuxHPA.Web.Hosting.csproj" />
   <Project Path="LuxHPA.Design.Generator/LuxHPA.Design.Generator.csproj" />
   <Project Path="LuxHPA.Design.Tests/LuxHPA.Design.Tests.csproj" />

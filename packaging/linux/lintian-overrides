@@ -1,0 +1,7 @@
+# The program, self-contained, lives in /opt/@PRODUCT@ with the files of its interface.
+@PRODUCT@: dir-or-file-in-opt *
+# The .NET runtime inside @PRODUCT@ carries its libraries statically.
+@PRODUCT@: embedded-library *
+@LINTIAN_OVERRIDES@
+# The changes of each version are in the notes of its release on GitHub.
+@PRODUCT@: no-changelog *

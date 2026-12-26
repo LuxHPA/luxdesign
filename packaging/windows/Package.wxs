@@ -1,0 +1,52 @@
+<!--
+  A product in its folder of C:\Program Files: the tray app, the server in server\, the documents in doc\, a shortcut
+  in the Start menu and the inbound firewall rules of its port. No service and no automatic start: the user opens
+  it from the Start menu. The data of the user, in the folder of the same name in %LOCALAPPDATA%, stays at every
+  upgrade and at removal.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:fw="http://wixtoolset.org/schemas/v4/wxs/firewall">
+  <Package Name="$(var.Name)" Manufacturer="Lux High Precision Audio" Version="$(var.Version)"
+           UpgradeCode="$(var.UpgradeCode)" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of $(var.Name) is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="$(var.Name).ico" SourceFile="$(var.Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="$(var.Name).ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://luxhpa.github.io" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="$(var.Name)">
+        <Directory Id="SERVERFOLDER" Name="server" />
+        <Directory Id="DOCFOLDER" Name="doc" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main">
+      <!-- The tray app, with the firewall rule of the port its server listens on and, for a server that answers the
+           players that look for it, the one of the UDP port of the same number -->
+      <Component Directory="INSTALLFOLDER">
+        <File Id="TrayExe" Source="$(var.Payload)\tray\$(var.Command)-tray.exe" KeyPath="yes" />
+        <fw:FirewallException Id="Fw$(var.Id)$(var.Port)" Name="$(var.Name) TCP $(var.Port)" Port="$(var.Port)"
+                              Protocol="tcp" Scope="any" Profile="all" />
+        <?if $(var.Udp) = "yes" ?>
+        <fw:FirewallException Id="Fw$(var.Id)Discovery$(var.Port)" Name="$(var.Name) UDP $(var.Port)" Port="$(var.Port)"
+                              Protocol="udp" Scope="any" Profile="all" />
+        <?endif?>
+      </Component>
+      <Files Include="$(var.Payload)\tray\**" Directory="INSTALLFOLDER">
+        <Exclude Files="$(var.Payload)\tray\$(var.Command)-tray.exe" />
+      </Files>
+      <Files Include="$(var.Payload)\server\**" Directory="SERVERFOLDER" />
+      <Files Include="$(var.Payload)\doc\**" Directory="DOCFOLDER" />
+
+      <!-- The shortcut of a per-machine install, with the registry value Windows Installer asks as its key -->
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+        <Shortcut Id="$(var.Id)Shortcut" Name="$(var.Name)" Target="[INSTALLFOLDER]$(var.Command)-tray.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\LuxHPA\$(var.Name)" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>

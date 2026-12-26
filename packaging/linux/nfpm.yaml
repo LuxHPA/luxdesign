@@ -1,0 +1,77 @@
+# SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# nFPM configuration of the deb and rpm packages of a product; packaging/linux/packages.sh fills it.
+# The service listens on every interface, and starts at installation.
+name: @PRODUCT@
+arch: @PACKAGE_ARCH@
+platform: linux
+version: @VERSION@
+release: 1
+section: sound
+priority: optional
+maintainer: Lux High Precision Audio <info@simonefilippini.it>
+vendor: Lux High Precision Audio
+homepage: https://luxhpa.github.io
+license: GPL-3.0-or-later
+description: |-
+  @PRODUCT_SUMMARY@
+  @PRODUCT_DESCRIPTION@
+# The libraries the program loads, with their names from Debian 12 and Ubuntu 22.04 to Debian 13 and Ubuntu 24.04: the
+# C and C++ runtimes of the .NET host, those the product adds, OpenSSL and ICU that .NET opens, the CA certificates.
+overrides:
+  deb:
+    depends:
+      - libc6 (>= @PRODUCT_GLIBC@)
+      - libgcc-s1
+      - libstdc++6
+      @DEB_DEPENDS@
+      - libssl3t64 | libssl3
+      - libicu76 | libicu74 | libicu72 | libicu70
+      - ca-certificates
+  rpm:
+    depends:
+      - glibc >= @PRODUCT_GLIBC@
+      - libgcc
+      - libstdc++
+      @RPM_DEPENDS@
+      - openssl-libs
+      - libicu
+      - ca-certificates
+contents:
+  - dst: /opt/@PRODUCT@
+    type: dir
+  @EXECUTABLES@
+  - src: @PACKAGE_ROOT@/@PRODUCT@.staticwebassets.endpoints.json
+    dst: /opt/@PRODUCT@/@PRODUCT@.staticwebassets.endpoints.json
+    file_info:
+      mode: 0644
+  - src: @PACKAGE_ROOT@/wwwroot
+    dst: /opt/@PRODUCT@/wwwroot
+    type: tree
+  - src: @PACKAGE_WORK@/service
+    dst: /usr/lib/systemd/system/@PRODUCT@.service
+    file_info:
+      mode: 0644
+  - src: @PACKAGE_WORK@/environment
+    dst: /etc/@PRODUCT@/@PRODUCT@.env
+    type: config|noreplace
+    file_info:
+      mode: 0640
+      group: @PRODUCT@
+  @DOCUMENTS@
+  - src: @PACKAGE_WORK@/copyright
+    dst: /usr/share/doc/@PRODUCT@/copyright
+    file_info:
+      mode: 0644
+    packager: deb
+  - src: @PACKAGE_WORK@/lintian-overrides
+    dst: /usr/share/lintian/overrides/@PRODUCT@
+    file_info:
+      mode: 0644
+    packager: deb
+scripts:
+  preinstall: @PACKAGE_WORK@/preinstall.sh
+  postinstall: @PACKAGE_WORK@/postinstall.sh
+  preremove: @PACKAGE_WORK@/preremove.sh
+  postremove: @PACKAGE_WORK@/postremove.sh

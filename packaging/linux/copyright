@@ -1,0 +1,27 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: @PRODUCT@
+Source: https://github.com/LuxHPA/@PRODUCT@
+
+Files: *
+Copyright: 2026 Simone Filippini <info@simonefilippini.it>
+License: GPL-3.0-or-later
+ On Debian systems, the full text of the GNU General Public License version 3
+ is in /usr/share/common-licenses/GPL-3.
+
+Files: opt/@PRODUCT@/@PRODUCT@
+Copyright: .NET Foundation and Contributors
+ 2026 Lucide Icons and Contributors
+ 2013-present Cole Bemis
+License: MIT and ISC
+ The .NET runtime inside the executable; its license and third-party notices
+ are in /usr/share/doc/@PRODUCT@/licenses/dotnet. The Lucide icons of
+ https://github.com/lucide-icons/lucide inside the executable, under the ISC
+ License, the ones derived from Feather under the MIT License; the license is
+ in /usr/share/doc/@PRODUCT@/licenses/lucide.
+@COPYRIGHT@
+
+Files: opt/@PRODUCT@/wwwroot/_content/LuxHPA.Design.Web/fonts/*
+Copyright: 2026 The Geist Project Authors
+License: OFL-1.1
+ Geist and Geist Mono of https://github.com/vercel/geist-font; the license is in
+ /usr/share/doc/@PRODUCT@/licenses/geist.

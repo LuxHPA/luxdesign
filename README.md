@@ -2,7 +2,8 @@
 
 The design system of [Lux High Precision Audio](https://luxhpa.github.io): the tokens (colours, type, shapes, spacing,
 sizes, frame, elevation, motion), the geometry, the fonts and the icons, and the components
-of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lux OS.
+of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lux OS. With them, what the products
+share to reach a computer: the tray app and the scripts of the packages.
 
 - `LuxHPA.Design` holds the tokens and the geometry as C#, and the original font and icon files.
   LuxDroid and `LuxHPA.Design.Web` read it directly. The geometry covers the chip, the tapered
@@ -33,6 +34,9 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
 - `LuxHPA.Web.Hosting` holds what the servers of the pages share: the gate that takes only the
   requests of the home network (`HomeGate`, `LocalNetworks`), the language kept in a cookie, the
   environment variables, the data files and the stop with the standard input.
+- `LuxHPA.Tray` is the tray app of Windows and macOS: it starts the server of a product as a child process, shows its
+  status, opens its interface and stops it. The project of a product imports `TrayApp.props`, holds its icons and calls
+  `TrayProgram.Run` with a `TrayProduct`.
 - `LuxHPA.Design.Generator` writes the Android resources from it: the colours Android draws with in
   `values` and `values-night`, the motion of a page in `values` and `interpolator`, and a vector
   drawable for each icon in use in `drawable`. The LuxDroid build runs it; nothing it writes is
@@ -55,9 +59,51 @@ of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lu
   (`lucide-icons-1.93.0.zip`), in `LuxHPA.Design/Icons/lucide`. `LuxIcons` names each by the
   function it shows.
 
+## Packaging
+
+`packaging` holds the scripts that build the release files of a product with a server and an interface, each with its
+usage at its top. They take the name of the repository of the product, then the folder with the clones of the product,
+of its libraries and of this repository side by side:
+
+| Script | Result |
+|---|---|
+| `archives.sh` | `<product>-<platform>.zip` |
+| `linux/packages.sh` | the deb and rpm packages, from the Linux archives |
+| `macos/build-dmg.sh` | the disk images, from the macOS archives |
+| `windows/build-msi.ps1` | the installers, from the Windows archives |
+| `freebsd/build-pkg.sh` | the FreeBSD package, from its archive |
+| `checksums.sh` | `SHA256SUMS` |
+| `container.sh` | the program and its documents, inside the build stage of the Docker image |
+
+The product gives, in its repository, `docs/<product>.8` and `.pdf`, `LICENSE`, `deploy/macos/<name>.icns`, the variables
+of its service in `deploy/service.env`, where `@DATA_DIR@` and `@PROGRAM_DIR@` are the folders of the platform, and the
+descriptor `deploy/product.env`, with every name below, empty where the product has nothing to say:
+
+| Name | Value |
+|---|---|
+| `PRODUCT` | the server, which names the packages, the service, its user and its folders |
+| `PRODUCT_NAME` | the name shown |
+| `PRODUCT_PORT` | the port of the interface |
+| `PRODUCT_SUMMARY`, `PRODUCT_DESCRIPTION` | the texts of the Linux and FreeBSD packages |
+| `PRODUCT_NETWORK_USE` | why macOS is asked for the local network |
+| `PRODUCT_SERVER`, `PRODUCT_TRAY` | the projects, from the folder of the repository |
+| `PRODUCT_LIBRARIES` | the repositories they reference |
+| `PRODUCT_EXECUTABLES` | the executables next to the server |
+| `PRODUCT_GLIBC` | the oldest C library the program runs on |
+| `PRODUCT_DEB_DEPENDS`, `PRODUCT_RPM_DEPENDS` | the packages it needs beyond those of .NET, one per line |
+| `PRODUCT_FREEBSD_DEPENDS` | the same for FreeBSD, separated by spaces |
+| `PRODUCT_WINDOWS_ID` | the start of the identifiers in the installer |
+| `PRODUCT_WINDOWS_UPGRADE_CODE` | the code that ties the versions of the installer, the same for ever |
+| `PRODUCT_WINDOWS_ICON` | the icon |
+| `PRODUCT_WINDOWS_UDP` | `yes` for a server that also answers on the UDP port of the same number |
+
+A product that puts more next to its server has `deploy/extras.sh`, with the functions `prepare_extras <work>` and
+`add_extras <work> <rid> <publish>`, and what the packages say of it in `deploy/linux/copyright`,
+`deploy/linux/lintian-overrides` and `deploy/linux/rpmlintrc`. LuxDSP is the example.
+
 ## Build
 
-`LuxHPA.Design` depends only on the .NET runtime. `LuxHPA.Design.Player`, `LuxHPA.Design.Web.Player` and
+`LuxHPA.Design` depends only on the .NET runtime, `LuxHPA.Tray` on Avalonia. `LuxHPA.Design.Player`, `LuxHPA.Design.Web.Player` and
 `LuxHPA.Web.Hosting` reference `luxapi` by relative path, and `luxdroid`, `luxdsp` and `luxos` reference this repository
 the same way, so the repositories are cloned side by side. The build needs the .NET 10 SDK.
 

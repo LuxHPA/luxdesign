@@ -1,0 +1,10 @@
+# rpmlint filters for the @PRODUCT@ rpm: rpmlint -r @PRODUCT@.rpmlintrc @PRODUCT@-<arch>.rpm
+# The program, self-contained, lives in /opt/@PRODUCT@ with the files of its interface.
+addFilter("dir-or-file-in-opt")
+# The program opens its libraries, as OpenSSL and ICU, at run time, so the packages are named: no soname is linked.
+addFilter("explicit-lib-dependency")
+# Only root and the @PRODUCT@ group read the environment file of the service.
+addFilter("non-readable /etc/@PRODUCT@/@PRODUCT@.env")
+# The changes of each version are in the notes of its release on GitHub.
+addFilter("no-changelogname-tag")
+@RPMLINT_FILTERS@

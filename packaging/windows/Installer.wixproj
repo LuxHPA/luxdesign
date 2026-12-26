@@ -1,0 +1,13 @@
+<!--
+  The installer of a product. packaging/windows/build-msi.ps1 builds it for x64 and ARM64 with the descriptor of the
+  product, the version of the release and the folder of the files to install, which holds tray\, server\ and doc\.
+-->
+<Project Sdk="WixToolset.Sdk/6.0.2">
+  <PropertyGroup>
+    <OutputName>$(ProductCommand)</OutputName>
+    <DefineConstants>Version=$(ProductVersion);Payload=$(Payload);Command=$(ProductCommand);Name=$(ProductName);Id=$(ProductId);Port=$(ProductPort);Udp=$(ProductUdp);UpgradeCode=$(ProductUpgradeCode);Icon=$(ProductIcon)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Firewall.wixext" Version="6.0.2" />
+  </ItemGroup>
+</Project>

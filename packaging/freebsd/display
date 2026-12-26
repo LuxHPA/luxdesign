@@ -1,0 +1,10 @@
+@PRODUCT_NAME@ listens on all the interfaces of this computer, on port @PRODUCT_PORT@;
+/usr/local/etc/@PRODUCT@.env holds its configuration.
+
+Enable the service at boot and start it:
+
+  sysrc @PRODUCT@_enable=YES
+  service @PRODUCT@ start
+
+Then open http://<computer>:@PRODUCT_PORT@ in a browser. After an upgrade,
+service @PRODUCT@ restart runs the new version.

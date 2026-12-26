@@ -1,0 +1,20 @@
+# The manifest of the FreeBSD package of a product; packaging/freebsd/build-pkg.sh fills it. The dependencies are the
+# libraries the program loads beyond the base system and the libraries next to the server: Kerberos and libinotify
+# that the .NET host links, ICU that .NET opens, and those the product adds.
+name: @PRODUCT@
+version: "@VERSION@"
+origin: audio/@PRODUCT@
+comment: "@PRODUCT_SUMMARY@"
+desc: <<EOD
+@PRODUCT_DESCRIPTION@
+EOD
+maintainer: "info@simonefilippini.it"
+www: "https://luxhpa.github.io"
+prefix: /usr/local
+abi: "FreeBSD:15:amd64"
+licenselogic: single
+licenses: [ "GPLv3+" ]
+categories: [ "audio" ]
+deps: {
+@DEPENDS@
+}

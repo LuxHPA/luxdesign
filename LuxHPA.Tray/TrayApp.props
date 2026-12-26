@@ -1,0 +1,31 @@
+<!--
+  The project of a tray app imports this file after TrayCommand, the server of the product, as luxdsp. The app is
+  <TrayCommand>-tray, not the name of the product: on a case-insensitive file system that name is the one of the
+  server. Its icons are Assets/<TrayCommand>.ico and Assets/tray-macos.png.
+-->
+<Project>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>$(TrayCommand)-tray</AssemblyName>
+    <!-- The menu follows the language of the system, English or Italian -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ApplicationIcon>Assets/$(TrayCommand).ico</ApplicationIcon>
+  </PropertyGroup>
+  <!-- A publish for a platform is self-contained and trimmed, without symbol files -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishTrimmed>true</PublishTrimmed>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/tray-macos.png" />
+    <AvaloniaResource Include="Assets/$(TrayCommand).ico" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)LuxHPA.Tray.csproj" />
+  </ItemGroup>
+  <!-- SkiaSharp and HarfBuzzSharp carry the symbol files of their native libraries, which stay out of the publish -->
+  <Target Name="RemoveNativeSymbolFiles" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>

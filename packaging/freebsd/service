@@ -1,0 +1,47 @@
+#!/bin/sh
+
+# SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+#
+# PROVIDE: @PRODUCT@
+# REQUIRE: LOGIN NETWORKING
+# KEYWORD: shutdown
+#
+# @PRODUCT_NAME@ server. Settings in /etc/rc.conf:
+#   @PRODUCT@_enable     YES starts @PRODUCT_NAME@ at boot, NO by default
+#   @PRODUCT@_user       the user @PRODUCT_NAME@ runs as, @PRODUCT@ by default
+#   @PRODUCT@_dir        the folder of the @PRODUCT@ executable, /usr/local/@PRODUCT@ by default
+#   @PRODUCT@_data       the folder of the data, /var/db/@PRODUCT@ by default
+#   @PRODUCT@_env_file   the environment of @PRODUCT_NAME@, /usr/local/etc/@PRODUCT@.env by default
+#
+# daemon(8) detaches @PRODUCT_NAME@ and writes its pid; stop sends SIGTERM, on which @PRODUCT_NAME@ stops in order.
+
+. /etc/rc.subr
+
+name=@PRODUCT@
+rcvar=@PRODUCT@_enable
+
+load_rc_config $name
+
+: ${@PRODUCT@_enable:=NO}
+: ${@PRODUCT@_user:=@PRODUCT@}
+: ${@PRODUCT@_dir:=/usr/local/@PRODUCT@}
+: ${@PRODUCT@_data:=/var/db/@PRODUCT@}
+: ${@PRODUCT@_env_file:=/usr/local/etc/@PRODUCT@.env}
+
+pidfile=/var/run/@PRODUCT@/@PRODUCT@.pid
+procname="${@PRODUCT@_dir}/@PRODUCT@"
+command=/usr/sbin/daemon
+command_args="-f -p ${pidfile} ${procname}"
+@PRODUCT@_chdir="${@PRODUCT@_data}"
+start_precmd=@PRODUCT@_prestart
+
+# The folders of the pid and of the data belong to the user @PRODUCT_NAME@ runs as and to its group.
+@PRODUCT@_prestart()
+{
+	install -d -o "${@PRODUCT@_user}" -g "$(id -g "${@PRODUCT@_user}")" -m 0755 /var/run/@PRODUCT@
+	install -d -o "${@PRODUCT@_user}" -g "$(id -g "${@PRODUCT@_user}")" -m 0750 "${@PRODUCT@_data}"
+}
+
+run_rc_command "$1"
