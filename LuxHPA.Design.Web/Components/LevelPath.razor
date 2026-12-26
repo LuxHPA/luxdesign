@@ -5,16 +5,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @inject IStringLocalizer<Strings> L
 
-@* The path to a page inside others, as a folder of a service: each level above it a link, then its own name *@
-<nav class="level-path" aria-label="@L["path.title"]">
-    <ol>
-        @foreach (PathLevel level in Above)
-        {
-            <li><a class="quiet-link" href="@level.Href" data-marquee><span class="marquee-text">@level.Name</span></a><LuxIcon Icon="LuxIcons.OpensPage" /></li>
-        }
-        <li aria-current="page"><span data-marquee><span class="marquee-text">@Current</span></span></li>
-    </ol>
-</nav>
+@* The path to a page inside others, as a folder of a service, in the row above its list: each level above it a link, then its own name *@
+<PageTools>
+    <nav class="level-path" aria-label="@L["path.title"]">
+        <ol>
+            @foreach (PathLevel level in Above)
+            {
+                <li><a class="quiet-link" href="@level.Href" data-marquee><span class="marquee-text">@level.Name</span></a><LuxIcon Icon="LuxIcons.OpensPage" /></li>
+            }
+            <li aria-current="page"><span data-marquee><span class="marquee-text">@Current</span></span></li>
+        </ol>
+    </nav>
+</PageTools>
 
 @code {
     #region Properties

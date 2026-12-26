@@ -170,12 +170,15 @@ document.addEventListener('toggle', (event) => {
   }
 }, true);
 
-/** The right button on an item with a menu opens the menu of its ⋮ at the pointer; on a link in a row the browser opens its own. */
+/**
+ * The right button on an item with a menu opens the menu of its ⋮ at the pointer, also where the row is itself a link, which is
+ * a cell of it; on a link inside a cell the browser opens its own.
+ */
 document.addEventListener('contextmenu', (event) => {
   const target = event.target instanceof Element ? event.target : null;
   const item = target?.closest('[popover]') ? null : target?.closest('[data-context]');
   const trigger = item?.querySelector('[aria-haspopup="menu"]');
-  if (!trigger || (item.getAttribute('role') === 'row' && target.closest('a[href]'))) {
+  if (!trigger || (item.getAttribute('role') === 'row' && target.closest('a[href]:not([role="gridcell"])'))) {
     return;
   }
   event.preventDefault();
