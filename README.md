@@ -33,10 +33,12 @@ share to reach a computer: the tray app and the scripts of the packages.
   LuxDSP to use (`LuxDspField`). A host registers it with `AddPlayerComponents`, after `AddLuxPages`.
 - `LuxHPA.Web.Hosting` holds what the servers of the pages share: the gate that takes only the
   requests of the home network (`HomeGate`, `LocalNetworks`), the language kept in a cookie, the
-  environment variables, the data files and the stop with the standard input.
+  environment variables, the data files, the log file and the stop with the standard input. The project of
+  a server imports `ServerApp.props`, which publishes it as a single file.
 - `LuxHPA.Tray` is the tray app of Windows and macOS: it starts the server of a product as a child process, shows its
   status, opens its interface and stops it. The project of a product imports `TrayApp.props`, holds its icons and calls
-  `TrayProgram.Run` with a `TrayProduct`.
+  `TrayProgram.Run` with a `TrayProduct`. The publish holds the license of each package it carries; `Licenses` keeps,
+  by version, those of the packages that ship without one.
 - `LuxHPA.Design.Generator` writes the Android resources from it: the colours Android draws with in
   `values` and `values-night`, the motion of a page in `values` and `interpolator`, and a vector
   drawable for each icon in use in `drawable`. The LuxDroid build runs it; nothing it writes is
@@ -73,6 +75,7 @@ of its libraries and of this repository side by side:
 | `windows/build-msi.ps1` | the installers, from the Windows archives |
 | `freebsd/build-pkg.sh` | the FreeBSD package, from its archive |
 | `checksums.sh` | `SHA256SUMS` |
+| `manual.sh` | the PDF of a manual page, for the clone and the page given |
 | `container.sh` | the program and its documents, inside the build stage of the Docker image |
 
 The product gives, in its repository, `docs/<product>.8` and `.pdf`, `LICENSE`, `deploy/macos/<name>.icns`, the variables
@@ -100,6 +103,10 @@ descriptor `deploy/product.env`, with every name below, empty where the product 
 A product that puts more next to its server has `deploy/extras.sh`, with the functions `prepare_extras <work>` and
 `add_extras <work> <rid> <publish>`, and what the packages say of it in `deploy/linux/copyright`,
 `deploy/linux/lintian-overrides` and `deploy/linux/rpmlintrc`. LuxDSP is the example.
+
+A product that is a part of a repository and has a Docker image alone, as the panel of Lux OS, gives in its folder the
+descriptor with `PRODUCT`, `PRODUCT_SERVER`, `PRODUCT_LIBRARIES` and `PRODUCT_EXECUTABLES`. Without a `docs` folder, the
+image holds the licenses of .NET, of the fonts and of the icons.
 
 ## Build
 

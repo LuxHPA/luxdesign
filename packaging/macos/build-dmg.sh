@@ -5,8 +5,8 @@
 
 # Builds the macOS disk images of a product, <product>-macos-<arch>.dmg, in <release>: its app and a link to
 # Applications. The app holds the tray app in Contents/MacOS, the server of <product>-macos-<arch>.zip from <release>
-# in Contents/MacOS/server, and its doc/ in Contents/Resources/doc. Neither the app nor the image is signed: the
-# executables keep the ad hoc signature of their build.
+# in Contents/MacOS/server, and its doc/, with the licenses of the packages of the tray app, in Contents/Resources/doc.
+# Neither the app nor the image is signed: the executables keep the ad hoc signature of their build.
 #
 # Runs on macOS, where hdiutil and plutil are.
 #
@@ -56,6 +56,8 @@ for rid in "$@"; do
   cp -R "$tray/." "$app/Contents/MacOS/"
   bsdtar -xf "$archive" -C "$app/Contents/MacOS/server"
   mv "$app/Contents/MacOS/server/doc" "$app/Contents/Resources/doc"
+  mv "$app/Contents/MacOS/licenses/"* "$app/Contents/Resources/doc/licenses/"
+  rmdir "$app/Contents/MacOS/licenses"
   cp "$repo/deploy/macos/$PRODUCT_NAME.icns" "$app/Contents/Resources/"
   fill "$packaging/macos/Info.plist" > "$app/Contents/Info.plist"
   plutil -lint "$app/Contents/Info.plist" >/dev/null

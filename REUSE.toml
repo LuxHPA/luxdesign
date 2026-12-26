@@ -9,6 +9,7 @@ path = [
     "**/*.md",
     "**/*.resx",
     "LuxHPA.Tray/TrayApp.props",
+    "LuxHPA.Web.Hosting/ServerApp.props",
     "packaging/freebsd/display",
     "packaging/freebsd/environment",
     "packaging/freebsd/manifest.ucl",
@@ -118,6 +119,18 @@ SPDX-FileCopyrightText = [
     "2013-present Cole Bemis",
 ]
 SPDX-License-Identifier = "ISC AND MIT"
+
+[[annotations]]
+path = "LuxHPA.Tray/Licenses/Avalonia/**"
+precedence = "override"
+SPDX-FileCopyrightText = "AvaloniaUI OÜ and the authors NOTICE.md names"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "LuxHPA.Tray/Licenses/MicroCom.Runtime/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2021 Nikita Tsukanov"
+SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = ".editorconfig"

@@ -5,7 +5,7 @@
 <#
   Builds the Windows installers of a product, <product>-windows-x86_64.msi and <product>-windows-arm64.msi, in
   <Release>. Each installs the tray app published here, the server of <product>-windows-<arch>.zip from <Release> in
-  server\, and the doc\ of that zip. The installers are not signed.
+  server\, and the doc\ of that zip, with the licenses of the packages of the tray app. The installers are not signed.
 
   Runs in PowerShell 7.
 
@@ -57,6 +57,8 @@ foreach ($platform in $Platforms) {
     dotnet publish (Join-Path $repo $descriptor.PRODUCT_TRAY) -c Release -r $rid "-p:Version=$Version" `
         --artifacts-path (Join-Path $Work 'artifacts') -o (Join-Path $payload 'tray')
     if ($LASTEXITCODE -ne 0) { throw "tray publish failed for $rid" }
+    Move-Item (Join-Path $payload 'tray' 'licenses' '*') (Join-Path $payload 'doc' 'licenses')
+    Remove-Item (Join-Path $payload 'tray' 'licenses')
 
     # The WiX build keeps its intermediate and output files in the work folder.
     $out = Join-Path $folder 'out'

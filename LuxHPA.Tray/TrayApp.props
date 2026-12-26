@@ -28,4 +28,43 @@
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
     </ItemGroup>
   </Target>
+  <!--
+    The packages whose files the publish holds once it is trimmed. Those of .NET come with the server, whose documents
+    have their license and notices.
+  -->
+  <Target Name="FindPublishedPackages" AfterTargets="ILLink">
+    <ItemGroup>
+      <PublishedFile Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.NuGetPackageId)' != '' and !$([System.String]::Copy('%(ResolvedFileToPublish.NuGetPackageId)').StartsWith('Microsoft.NETCore.App.'))" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(PublishedFile->'%(NuGetPackageId)')">
+      <Output TaskParameter="Filtered" ItemName="PublishedPackage" />
+    </RemoveDuplicates>
+  </Target>
+  <!--
+    licenses/<package>/ of the publish holds the license and the notices of each package: those in the package, or, for
+    one that carries none, those of its repository at the same version, kept in Licenses. A package without either
+    stops the publish.
+  -->
+  <Target Name="AddPackageLicenses" AfterTargets="FindPublishedPackages" Outputs="%(PublishedPackage.Identity)">
+    <PropertyGroup>
+      <PackageName>%(PublishedPackage.Identity)</PackageName>
+      <PackageVersion>%(PublishedPackage.NuGetPackageVersion)</PackageVersion>
+      <PackageFolder>$(NuGetPackageRoot)$(PackageName.ToLowerInvariant())/$(PackageVersion)/</PackageFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <PackageLicense Remove="@(PackageLicense)" />
+      <PackageLicense Include="$(PackageFolder)LICENSE*;$(PackageFolder)THIRD-PARTY-NOTICES*" />
+    </ItemGroup>
+    <PropertyGroup Condition="'@(PackageLicense)' == ''">
+      <!-- The packages of Avalonia come from one repository -->
+      <PackageName Condition="$(PackageName.StartsWith('Avalonia.'))">Avalonia</PackageName>
+    </PropertyGroup>
+    <ItemGroup Condition="'@(PackageLicense)' == ''">
+      <PackageLicense Include="$(MSBuildThisFileDirectory)Licenses/$(PackageName)/$(PackageVersion)/*" />
+    </ItemGroup>
+    <Error Condition="'@(PackageLicense)' == ''" Text="missing: the license of $(PackageName) $(PackageVersion), in the package or in LuxHPA.Tray/Licenses" />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(PackageLicense)" RelativePath="licenses/$(PackageName)/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>
