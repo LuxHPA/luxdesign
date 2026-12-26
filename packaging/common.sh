@@ -110,10 +110,30 @@ service_environment() {
   fill "$repo/deploy/service.env"
 }
 
+# Finds the .NET SDK, and in it the license and the notices of the runtime. They are LICENSE.txt and ThirdPartyNotices.txt
+# in the Microsoft SDK, LICENSE.TXT and THIRD-PARTY-NOTICES.TXT in the SDK built from source, as the FreeBSD ports build
+# it.
+find_dotnet() {
+  dotnet_root=$(dirname "$(readlink -f "$(command -v dotnet)")")
+  dotnet_license=$(find "$dotnet_root" -maxdepth 1 -iname LICENSE.txt | head -n 1)
+  dotnet_notices=$(find "$dotnet_root" -maxdepth 1 \( -iname ThirdPartyNotices.txt -o -iname THIRD-PARTY-NOTICES.TXT \) | head -n 1)
+  [ -n "$dotnet_license" ] && [ -n "$dotnet_notices" ] || fail "missing: the license and notices of .NET in $dotnet_root"
+}
+
+# Puts the licenses of what every published program carries in a folder: the .NET runtime inside the executable, with the
+# files found by find_dotnet, the Geist fonts and the Lucide icons of the interface.
+# add_licenses <sources> <folder>
+add_licenses() {
+  local sources=$1 licenses=$2
+  mkdir -p "$licenses/dotnet" "$licenses/geist" "$licenses/lucide"
+  cp "$dotnet_license" "$licenses/dotnet/LICENSE.txt"
+  cp "$dotnet_notices" "$licenses/dotnet/ThirdPartyNotices.txt"
+  cp "$sources/luxdesign/LuxHPA.Design/Fonts/OFL.txt" "$licenses/geist/"
+  cp "$sources/luxdesign/LuxHPA.Design/Icons/lucide/LICENSE" "$licenses/lucide/"
+}
+
 # Checks what the publish of the server reads: the repositories, the documents of a product with a docs folder, whose PDF
-# is kept in the repository, the license and the notices of .NET. They are LICENSE.txt and ThirdPartyNotices.txt in the
-# Microsoft SDK, LICENSE.TXT and THIRD-PARTY-NOTICES.TXT in the SDK built from source, as the FreeBSD ports build it.
-# Then prepares what the product adds to the server.
+# is kept in the repository, the license and the notices of .NET. Then prepares what the product adds to the server.
 # prepare_publish <sources> <work>
 prepare_publish() {
   local library document
@@ -126,10 +146,7 @@ prepare_publish() {
       [ -f "$repo/$document" ] || fail "missing: $repo/$document"
     done
   fi
-  dotnet_root=$(dirname "$(readlink -f "$(command -v dotnet)")")
-  dotnet_license=$(find "$dotnet_root" -maxdepth 1 -iname LICENSE.txt | head -n 1)
-  dotnet_notices=$(find "$dotnet_root" -maxdepth 1 \( -iname ThirdPartyNotices.txt -o -iname THIRD-PARTY-NOTICES.TXT \) | head -n 1)
-  [ -n "$dotnet_license" ] && [ -n "$dotnet_notices" ] || fail "missing: the license and notices of .NET in $dotnet_root"
+  find_dotnet
   if [ -f "$repo/deploy/extras.sh" ]; then
     # shellcheck source=/dev/null
     . "$repo/deploy/extras.sh"
@@ -162,13 +179,7 @@ publish_server() {
   dotnet publish "$repo/$PRODUCT_SERVER" -c Release -r "$rid" --self-contained \
     -p:Version="$VERSION" -p:DebugType=embedded ${host[@]+"${host[@]}"} --artifacts-path "$work/artifacts" -o "$publish"
 
-  # The .NET runtime inside the executable comes with its license and notices, the fonts and the icons of the
-  # interface with theirs.
-  mkdir -p "$licenses/dotnet" "$licenses/geist" "$licenses/lucide"
-  cp "$dotnet_license" "$licenses/dotnet/LICENSE.txt"
-  cp "$dotnet_notices" "$licenses/dotnet/ThirdPartyNotices.txt"
-  cp "$sources/luxdesign/LuxHPA.Design/Fonts/OFL.txt" "$licenses/geist/"
-  cp "$sources/luxdesign/LuxHPA.Design/Icons/lucide/LICENSE" "$licenses/lucide/"
+  add_licenses "$sources" "$licenses"
   if [ -d "$repo/docs" ]; then
     mkdir -p "$licenses/$PRODUCT"
     cp "$repo/docs/$PRODUCT.8" "$repo/docs/$PRODUCT.pdf" "$publish/doc/"
