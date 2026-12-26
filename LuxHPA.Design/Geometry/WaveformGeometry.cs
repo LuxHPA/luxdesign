@@ -27,5 +27,10 @@ public static class WaveformGeometry
     /// </summary>
     public const double ShortestHalf = 1.5;
 
+    /// <summary>
+    /// The tallest half of a bar in the foot of the desktop
+    /// </summary>
+    public const double TallestHalfDesktop = 12;
+
     #endregion
 }

@@ -41,6 +41,11 @@ public static class LuxType
     public static readonly LuxTypeStyle BodyStrong = new LuxTypeStyle("type.body-strong", LuxFontFamily.Sans, 15, 22, 550, ActiveWeight: 650);
 
     /// <summary>
+    /// The title under a cover, a destination beside the stem
+    /// </summary>
+    public static readonly LuxTypeStyle Item = new LuxTypeStyle("type.item", LuxFontFamily.Sans, 14, 19, 550, ActiveWeight: 650);
+
+    /// <summary>
     /// Row subtitles and summaries, in <c>text.2</c>
     /// </summary>
     public static readonly LuxTypeStyle Secondary = new LuxTypeStyle("type.secondary", LuxFontFamily.Sans, 13, 18, 400);
@@ -74,7 +79,7 @@ public static class LuxType
     /// Every type token, in the order of the design system
     /// </summary>
     public static readonly IReadOnlyList<LuxTypeStyle> All =
-        [Display, DisplayMd, DisplaySm, Title, Body, BodyStrong, Secondary, Caption, Label, Mono, MonoLg, Index];
+        [Display, DisplayMd, DisplaySm, Title, Body, BodyStrong, Item, Secondary, Caption, Label, Mono, MonoLg, Index];
 
     #endregion
 }

@@ -66,5 +66,10 @@ public static class LuxChips
     /// </summary>
     public const double Row = 26;
 
+    /// <summary>
+    /// The play that appears on a cover
+    /// </summary>
+    public const double Cover = 36;
+
     #endregion
 }

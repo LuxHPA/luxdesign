@@ -17,7 +17,7 @@ namespace LuxHPA.Design.Tokens;
 /// <param name="NavPitch">The distance between two destinations on the stem</param>
 /// <param name="NavIcon">The icon of a destination</param>
 /// <param name="NavChip">The side of the chip of the active destination</param>
-/// <param name="NavLabels">The destinations carry a <see cref="LuxType.Label"/> under their icon</param>
+/// <param name="NavLabels">The destinations carry their label, under their icon or beside it</param>
 /// <param name="HeaderMin">The smallest height of the row of the page title</param>
 public sealed record LuxFrame(
     double StemWidth,
@@ -53,6 +53,16 @@ public sealed record LuxFrame(
     /// LuxDSP on the desktop
     /// </summary>
     public static readonly LuxFrame Desktop = new LuxFrame(66, 18, 116, 30, 112, 46, 78, 22, 38, true, 72);
+
+    /// <summary>
+    /// The desktop with a foot: the destinations are rows, their labels beside the stem, as many as a music library has
+    /// </summary>
+    public static readonly LuxFrame Wide = Desktop with { ContentLeft = 290, NavPitch = 30, NavIcon = 18, NavChip = 24 };
+
+    /// <summary>
+    /// <see cref="Wide"/> in a window narrower than <see cref="WindowClasses.NavLabelsMinWidth"/>: the icons alone
+    /// </summary>
+    public static readonly LuxFrame WideNarrow = Wide with { ContentLeft = 108, NavLabels = false };
 
     #endregion
 
