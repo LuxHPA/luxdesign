@@ -10,3 +10,5 @@
 .shelf-card { --lux-row-media: var(--lux-card-media); --lux-row-media-image: var(--lux-card-media-image); padding: 0; }
 .shelf-card > .row-title { font-weight: 550; }
 .media-row[aria-current] { background: var(--lux-surface-2); }
+.media-item { display: flex; align-items: center; }
+.media-item > .media-row { flex: 1 1 auto; min-width: 0; }

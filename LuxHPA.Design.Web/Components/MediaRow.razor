@@ -3,14 +3,26 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
-@* A cover with a name beside it, which open a page: a row of the list beside a detail, where the one open is on a surface, or a card of a shelf, with a larger cover *@
-<a class="media-row cover-row @(Card ? "shelf-card" : "lux-veil")" href="@Href" aria-current="@(Selected ? "true" : null)">
-    <Cover Class="row-cover" Images="Images" Icon="Icon" Person="Person" />
-    <span class="row-title" data-marquee><span class="marquee-text">@Text</span></span>
-</a>
+@* A cover with a name beside it, which open a page: a row of the list beside a detail, where the one open is on a surface, or a card of a shelf, with a larger cover. One with actions has its ⋮ after the name, and the right button opens the same menu *@
+@if (Menu is null)
+{
+    @Row
+}
+else
+{
+    <div class="media-item" data-context>@Row<MoreMenu Of="@Text">@Menu</MoreMenu></div>
+}
 
 @code {
     #region Properties
+
+    /// <summary>
+    /// The cover and the name, a link as long as they are
+    /// </summary>
+    private RenderFragment Row => @<a class="media-row cover-row @(Card ? "shelf-card" : "lux-veil")" href="@Href" aria-current="@(Selected ? "true" : null)">
+        <Cover Class="row-cover" Images="Images" Icon="Icon" Person="Person" />
+        <span class="row-title" data-marquee><span class="marquee-text">@Text</span></span>
+    </a>;
 
     /// <summary>
     /// The address of the page
@@ -53,6 +65,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public bool Selected { get; set; }
+
+    /// <summary>
+    /// The items of the ⋮, <see cref="LuxMenuItem"/>; a row without actions has none
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Menu { get; set; }
 
     #endregion
 }
