@@ -1,3 +1,7 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
 
 @* A row of the queue: the cover, the title and the artist, the handle that moves it, which appears under the pointer, the time and the ⋮; the one that plays has the light under it, those already played are faded *@
 <div class="queue-row cover-row @(Playing ? "playing lux-light" : null) @(Past ? "past" : null)">
