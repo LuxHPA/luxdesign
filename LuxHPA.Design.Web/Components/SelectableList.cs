@@ -56,7 +56,7 @@ public abstract class SelectableList<TItem> : DraggedList<TItem>
     /// <returns>A task that completes when the rows in view are read</returns>
     public async Task ResetAsync()
     {
-        this.Selection?.Clear();
+        this.Selection?.Reset();
         await this.ScrollToAsync(0);
         this._headings.Clear();
         await this.RefreshAsync();

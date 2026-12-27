@@ -126,6 +126,24 @@ public sealed class ListSelectionTests
     }
 
     /// <summary>
+    /// On other rows nothing of the ones before is left: no row is current, and an extension starts from the first
+    /// </summary>
+    [Fact]
+    public void OtherRowsStartWithoutACurrentOne()
+    {
+        ListSelection selection = new ListSelection();
+
+        selection.Pick(4);
+        selection.Reset();
+
+        Assert.Equal(0, selection.Count);
+        Assert.Equal(-1, selection.Current);
+
+        selection.Extend(2);
+        Assert.Equal([0, 1, 2], selection.Rows);
+    }
+
+    /// <summary>
     /// The headings among the rows of an extension or of the whole list are left out, wherever they stand
     /// </summary>
     [Fact]

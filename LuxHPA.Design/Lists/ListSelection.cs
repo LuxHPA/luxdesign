@@ -136,6 +136,16 @@ public sealed class ListSelection
     /// </summary>
     public void Clear() => this._ranges = [];
 
+    /// <summary>
+    /// Starts over on other rows: none is selected or current, and an extension starts from the first
+    /// </summary>
+    public void Reset()
+    {
+        this.Clear();
+        this._anchor = 0;
+        this.Current = -1;
+    }
+
     #endregion
 
     #region Properties
