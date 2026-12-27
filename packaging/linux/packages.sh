@@ -21,14 +21,15 @@ if [ $# -ne 5 ]; then
   exit 2
 fi
 
-need nfpm unzip gzip
+need nfpm gzip
 sources=$(cd "$2" && pwd)
 mkdir -p "$3"
 work=$(cd "$3" && pwd)
 release=$(cd "$4" && pwd)
 load_product "$sources" "$1"
 set_version "$5"
-templates="$packaging/linux"
+load_templates linux "$work/templates"
+describe ALSA
 export DATA_DIR="/var/lib/$PRODUCT" PROGRAM_DIR="/opt/$PRODUCT"
 load_fragment COPYRIGHT "$repo/deploy/linux/copyright"
 load_fragment LINTIAN_OVERRIDES "$repo/deploy/linux/lintian-overrides"
@@ -55,35 +56,51 @@ document() {
   entry "$1" "$2" 0644 "type: doc" "packager: rpm"
 }
 
-# One archive per architecture: its platform name, the nFPM architecture, and the deb and rpm names of the
+# One archive per architecture: its runtime identifier, the nFPM architecture, and the deb and rpm names of the
 # architecture.
-for arch in "linux-x86_64 amd64 amd64 x86_64" "linux-arm64 arm64 arm64 aarch64"; do
-  read -r platform nfpm_arch deb_arch rpm_arch <<<"$arch"
-  archive="$release/$PRODUCT-$platform.zip"
+for arch in "linux-x64 amd64 amd64 x86_64" "linux-arm64 arm64 arm64 aarch64"; do
+  read -r rid nfpm_arch deb_arch rpm_arch <<<"$arch"
+  platform=$(platform_of "$rid")
+  archive="$release/$(archive_of "$rid")"
   [ -f "$archive" ] || fail "missing $archive"
 
   export PACKAGE_WORK="$work/$platform" PACKAGE_ARCH=$nfpm_arch
   export PACKAGE_ROOT="$PACKAGE_WORK/$PRODUCT"
   rm -rf "$PACKAGE_WORK"
   mkdir -p "$PACKAGE_ROOT"
-  unzip -q "$archive" -d "$PACKAGE_ROOT"
+  case "$archive" in
+    *.zip) need unzip; unzip -q "$archive" -d "$PACKAGE_ROOT" ;;
+    *)     need tar; tar -xzf "$archive" -C "$PACKAGE_WORK" ;;
+  esac
   # The manual pages of a package are compressed, with no name or time in the header.
-  gzip -9n < "$PACKAGE_ROOT/doc/$PRODUCT.8" > "$PACKAGE_WORK/$PRODUCT.8.gz"
+  manual=$PRODUCT.$PRODUCT_MANUAL
+  gzip -9n < "$PACKAGE_ROOT/doc/$manual" > "$PACKAGE_WORK/$manual.gz"
 
   EXECUTABLES=$(for file in $PRODUCT $PRODUCT_EXECUTABLES; do
     entry "$PACKAGE_ROOT/$file" "/opt/$PRODUCT/$file" 0755
   done)
+  COMMAND=
+  if [ -n "$PRODUCT_COMMAND" ]; then
+    COMMAND=$(printf '%s\n' "- src: /opt/$PRODUCT/$PRODUCT" "  dst: /usr/bin/$PRODUCT" "  type: symlink")
+  fi
   DOCUMENTS=$(
-    document "$PACKAGE_WORK/$PRODUCT.8.gz" "/usr/share/man/man8/$PRODUCT.8.gz"
+    document "$PACKAGE_WORK/$manual.gz" "/usr/share/man/man$PRODUCT_MANUAL/$manual.gz"
     document "$PACKAGE_ROOT/doc/$PRODUCT.pdf" "/usr/share/doc/$PRODUCT/$PRODUCT.pdf"
     cd "$PACKAGE_ROOT/doc"
     find licenses -type f | LC_ALL=C sort | while read -r file; do
       document "$PACKAGE_ROOT/doc/$file" "/usr/share/doc/$PRODUCT/$file"
     done
   )
-  export EXECUTABLES DOCUMENTS
+  FIELDS=$(fill "$templates/fields.yaml")
+  CONTENTS=$(fill "$templates/contents.yaml")
+  export EXECUTABLES COMMAND DOCUMENTS FIELDS CONTENTS
 
-  service_environment "$templates/environment" > "$PACKAGE_WORK/environment"
+  if [ -f "$repo/deploy/service.env" ]; then
+    service_environment "$templates/environment" > "$PACKAGE_WORK/environment"
+  fi
+  if [ -f "$templates/changelog.yml" ]; then
+    DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) fill "$templates/changelog.yml" > "$PACKAGE_WORK/changelog.yml"
+  fi
   for template in service copyright lintian-overrides preinstall.sh postinstall.sh preremove.sh postremove.sh nfpm.yaml; do
     fill "$templates/$template" > "$PACKAGE_WORK/$template"
   done

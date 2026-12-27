@@ -1,0 +1,14 @@
+# The files of the interface and the environment of the service.
+- src: @PACKAGE_ROOT@/@PRODUCT@.staticwebassets.endpoints.json
+  dst: /opt/@PRODUCT@/@PRODUCT@.staticwebassets.endpoints.json
+  file_info:
+    mode: 0644
+- src: @PACKAGE_ROOT@/wwwroot
+  dst: /opt/@PRODUCT@/wwwroot
+  type: tree
+- src: @PACKAGE_WORK@/environment
+  dst: /etc/@PRODUCT@/@PRODUCT@.env
+  type: config|noreplace
+  file_info:
+    mode: 0640
+    group: @PRODUCT@

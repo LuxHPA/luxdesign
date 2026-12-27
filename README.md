@@ -78,13 +78,13 @@ node luxdesign/brand/build.mjs .
 
 ## Packaging
 
-`packaging` holds the scripts that build the release files of a product with a server and an interface, each with its
-usage at its top. They take the name of the repository of the product, then the folder with the clones of the product,
+`packaging` holds the scripts that build the release files of a product, a server with an interface or, as LuxPlayer, a
+program without one, each with its usage at its top. They take the name of the repository of the product, then the folder with the clones of the product,
 of its libraries and of this repository side by side:
 
 | Script | Result |
 |---|---|
-| `archives.sh` | `<product>-<platform>.zip` |
+| `archives.sh` | `<product>-<platform>.zip`, or `.tar.gz` |
 | `linux/packages.sh` | the deb and rpm packages, from the Linux archives |
 | `macos/build-dmg.sh` | the disk images, from the macOS archives |
 | `windows/build-msi.ps1` | the installers, from the Windows archives |
@@ -95,17 +95,23 @@ of its libraries and of this repository side by side:
 
 The product gives, in its repository, `docs/<product>.8` and `.pdf`, `LICENSE`, the variables of its service in
 `deploy/service.env`, where `@DATA_DIR@` and `@PROGRAM_DIR@` are the folders of the platform, and the descriptor
-`deploy/product.env`, with every name below, empty where the product has nothing to say:
+`deploy/product.env`, with every name below, empty where the product has nothing to say; a product without an app or
+without an interface leaves out the names of theirs:
 
 | Name | Value |
 |---|---|
 | `PRODUCT` | the server, which names the packages, the service, its user and its folders |
 | `PRODUCT_NAME` | the name shown |
 | `PRODUCT_PORT` | the port of the interface |
-| `PRODUCT_SUMMARY`, `PRODUCT_DESCRIPTION` | the texts of the Linux and FreeBSD packages |
+| `PRODUCT_SUMMARY`, `PRODUCT_DESCRIPTION` | the texts of the Linux and FreeBSD packages; in the description `@SOUND_SYSTEM@` is ALSA or OSS |
+| `PRODUCT_INTERFACE` | `yes` for a server with an interface, which carries its files, the fonts and the icons, and needs OpenSSL and ICU |
+| `PRODUCT_COMMAND` | `yes` for a program that the Linux and FreeBSD packages also give as a command |
+| `PRODUCT_MANUAL` | the section of the manual page |
 | `PRODUCT_NETWORK_USE` | why macOS is asked for the local network |
 | `PRODUCT_SERVER`, `PRODUCT_APP` | the projects of the server and of its app for Windows and macOS, from the folder of the repository |
 | `PRODUCT_LIBRARIES` | the repositories they reference |
+| `PRODUCT_X64` | the name of the Intel processors in the names of the archives, `x86_64` or `x64` |
+| `PRODUCT_FOLDER` | `yes` for archives that hold a folder with the name of the product, as `.tar.gz` except on Windows |
 | `PRODUCT_EXECUTABLES` | the executables next to the server |
 | `PRODUCT_GLIBC` | the oldest C library the program runs on |
 | `PRODUCT_DEB_DEPENDS`, `PRODUCT_RPM_DEPENDS` | the packages it needs beyond those of .NET, one per line |
@@ -118,10 +124,16 @@ A product that puts more next to its server has `deploy/extras.sh`, with those o
 `prepare_extras <work>` runs once, `add_options <rid>` adds to `options`, the options of the publish of a platform, and
 `add_extras <work> <rid> <publish>` completes its folder. What the packages say of it is in `deploy/linux/copyright`,
 `deploy/linux/lintian-overrides` and `deploy/linux/rpmlintrc`. LuxDSP adds a program, LuxController the native library of
-its player on Windows and macOS.
+its player on Windows and macOS, LuxPlayer its native library, its service files and, as a product without an interface
+does, the licenses of .NET.
+
+A product whose service differs from the one of a server with an interface has its own templates in
+`deploy/linux/templates` and `deploy/freebsd/templates`: each takes the place of the one with the same name in
+`packaging/linux` and `packaging/freebsd`. A `changelog.yml` among those of Linux is filled too, for `fields.yaml` to name.
+LuxPlayer has its templates.
 
 A product that is a part of a repository and has a Docker image alone, as the panel of Lux OS, gives in its folder the
-descriptor with `PRODUCT`, `PRODUCT_SERVER`, `PRODUCT_LIBRARIES` and `PRODUCT_EXECUTABLES`. Without a `docs` folder, the
+descriptor with `PRODUCT`, `PRODUCT_INTERFACE`, `PRODUCT_SERVER`, `PRODUCT_LIBRARIES` and `PRODUCT_EXECUTABLES`. Without a `docs` folder, the
 image holds the licenses of .NET, of the fonts and of the icons.
 
 ## Build

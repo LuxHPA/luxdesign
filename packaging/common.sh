@@ -42,24 +42,46 @@ set_version() {
   export VERSION=$1
 }
 
-# The name of a platform in the release files.
+# The name of a platform in the release files; $PRODUCT_X64 is the one of the Intel processors.
 # platform_of <rid>
 platform_of() {
   case "$1" in
-    linux-x64)      echo linux-x86_64 ;;
+    linux-x64)      echo "linux-$PRODUCT_X64" ;;
     linux-arm64)    echo linux-arm64 ;;
-    osx-x64)        echo macos-x86_64 ;;
+    osx-x64)        echo "macos-$PRODUCT_X64" ;;
     osx-arm64)      echo macos-arm64 ;;
-    win-x64)        echo windows-x86_64 ;;
+    win-x64)        echo "windows-$PRODUCT_X64" ;;
     win-arm64)      echo windows-arm64 ;;
-    freebsd.15-x64) echo freebsd-x86_64 ;;
+    freebsd.15-x64) echo "freebsd-$PRODUCT_X64" ;;
     *) fail "unknown runtime identifier: $1" ;;
   esac
 }
 
+# The name of the archive of a platform: a zip, or a tar.gz for a product whose archives hold a folder, except on
+# Windows.
+# archive_of <rid>
+archive_of() {
+  local extension=zip
+  [ -z "$PRODUCT_FOLDER" ] || [[ "$1" = win-* ]] || extension=tar.gz
+  echo "$PRODUCT-$(platform_of "$1").$extension"
+}
+
+# Puts the templates of a platform in the folder $templates, those of deploy/<platform>/templates of the product in
+# place of the ones of this repository with the same name.
+# load_templates <platform> <folder>
+load_templates() {
+  templates=$2
+  rm -rf "$templates"
+  mkdir -p "$templates"
+  cp "$packaging/$1"/* "$templates/"
+  if [ -d "$repo/deploy/$1/templates" ]; then
+    cp "$repo/deploy/$1/templates"/* "$templates/"
+  fi
+}
+
 # Prints a template with every @NAME@ replaced by the variable NAME of the environment. A line with a name alone keeps
 # its indentation on each line of the value, and goes when the value is empty.
-# fill <template>
+# fill <template>, - for the standard input
 fill() {
   awk '
     function value(name) {
@@ -110,6 +132,12 @@ load_fragment() {
   fi
 }
 
+# Leaves the description of the product to the templates, with the name of the sound system of the platform.
+# describe <sound system>
+describe() {
+  PRODUCT_DESCRIPTION=$(printf '%s\n' "$PRODUCT_DESCRIPTION" | SOUND_SYSTEM=$1 fill -)
+}
+
 # Prints the environment of the service: the heading of the platform, then the variables of the product.
 # service_environment <heading>
 service_environment() {
@@ -128,8 +156,8 @@ find_dotnet() {
   [ -n "$dotnet_license" ] && [ -n "$dotnet_notices" ] || fail "missing: the license and notices of .NET in $dotnet_root"
 }
 
-# Puts the licenses of what every published program carries in a folder: the .NET runtime inside the executable, with the
-# files found by find_dotnet, the Geist fonts and the Lucide icons of the interface.
+# Puts the licenses of what every server with an interface carries in a folder: the .NET runtime inside the executable,
+# with the files found by find_dotnet, the Geist fonts and the Lucide icons of the interface.
 # add_licenses <sources> <folder>
 add_licenses() {
   local sources=$1 licenses=$2
@@ -150,7 +178,7 @@ prepare_publish() {
     [ -d "$1/$library" ] || fail "missing repository in $1: $library"
   done
   if [ -d "$repo/docs" ]; then
-    for document in "docs/$PRODUCT.8" "docs/$PRODUCT.pdf" LICENSE; do
+    for document in "docs/$PRODUCT.$PRODUCT_MANUAL" "docs/$PRODUCT.pdf" LICENSE; do
       [ -f "$repo/$document" ] || fail "missing: $repo/$document"
     done
   fi
@@ -163,7 +191,8 @@ prepare_publish() {
 }
 
 # Publishes the server self-contained with the version, and puts what goes with it in the same folder: the executables
-# the product adds, on FreeBSD the libunwind libraries, and doc/ with the documents of the product and the licenses.
+# the product adds, on FreeBSD the libunwind libraries, and doc/ with the documents of the product and the licenses. A
+# product without an interface adds the licenses of .NET itself.
 # publish_server <sources> <work> <rid> <folder>
 publish_server() {
   local sources=$1 work=$2 rid=$3 publish=$4 licenses=$4/doc/licenses
@@ -188,10 +217,10 @@ publish_server() {
   dotnet publish "$repo/$PRODUCT_SERVER" -c Release -r "$rid" --self-contained \
     -p:Version="$VERSION" -p:DebugType=embedded ${options[@]+"${options[@]}"} --artifacts-path "$work/artifacts" -o "$publish"
 
-  add_licenses "$sources" "$licenses"
+  [ -z "$PRODUCT_INTERFACE" ] || add_licenses "$sources" "$licenses"
   if [ -d "$repo/docs" ]; then
     mkdir -p "$licenses/$PRODUCT"
-    cp "$repo/docs/$PRODUCT.8" "$repo/docs/$PRODUCT.pdf" "$publish/doc/"
+    cp "$repo/docs/$PRODUCT.$PRODUCT_MANUAL" "$repo/docs/$PRODUCT.pdf" "$publish/doc/"
     cp "$repo/LICENSE" "$licenses/$PRODUCT/"
   fi
   if [ "$rid" = freebsd.15-x64 ]; then
@@ -202,9 +231,11 @@ publish_server() {
   call_extra add_extras "$work" "$rid" "$publish"
 
   # Files 0644 and folders 0755, whatever the packages of the interface carried; the executables 0755.
-  find "$publish" -type d -exec chmod 0755 {} +
-  find "$publish" -type f -exec chmod 0644 {} +
-  for executable in $PRODUCT $PRODUCT_EXECUTABLES; do
-    chmod 0755 "$publish/$executable$suffix"
-  done
+  if [ -n "$PRODUCT_INTERFACE" ]; then
+    find "$publish" -type d -exec chmod 0755 {} +
+    find "$publish" -type f -exec chmod 0644 {} +
+    for executable in $PRODUCT $PRODUCT_EXECUTABLES; do
+      chmod 0755 "$publish/$executable$suffix"
+    done
+  fi
 }

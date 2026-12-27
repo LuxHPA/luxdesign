@@ -5,7 +5,8 @@
 
 # Builds the archives of a product in <release>, <product>-<platform>.zip for each runtime identifier: the server
 # published self-contained with the version, what the product adds to it, on FreeBSD the libunwind libraries, and doc/
-# with the man page, its PDF and the licenses.
+# with the man page, its PDF and the licenses. The archives of a product that asks for a folder hold it all in
+# <product>/, and are <product>-<platform>.tar.gz except on Windows.
 #
 # A platform publishes where its SDK runs: freebsd.15-x64 on FreeBSD with the SDK of the ports, the others with
 # the Microsoft SDK on any host. A product whose deploy/extras.sh builds native code says where it builds.
@@ -37,8 +38,13 @@ shift 5
 
 prepare_publish "$sources" "$work"
 for rid in "$@"; do
-  archive="$release/$PRODUCT-$(platform_of "$rid").zip"
-  publish_server "$sources" "$work" "$rid" "$work/publish/$rid"
+  archive="$release/$(archive_of "$rid")"
+  root="$work/publish/$rid"
+  publish_server "$sources" "$work" "$rid" "$root${PRODUCT_FOLDER:+/$PRODUCT}"
+  case "$archive" in
+    *.zip) format=(--format zip) ;;
+    *)     format=(--uid 0 --gid 0 --uname root --gname root -z) ;;
+  esac
   rm -f "$archive"
-  (cd "$work/publish/$rid" && bsdtar --format zip -cf "$archive" -- *)
+  (cd "$root" && bsdtar "${format[@]}" -cf "$archive" -- *)
 done
