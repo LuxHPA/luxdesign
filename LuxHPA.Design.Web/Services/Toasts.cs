@@ -92,6 +92,7 @@ public sealed class Toasts : IDisposable
             return;
 
         this.Current = null;
+        toast.Action?.Closed?.Invoke();
         this.Changed?.Invoke();
     }
 
@@ -151,7 +152,9 @@ public sealed class Toasts : IDisposable
         this._wait?.Cancel();
         this._wait?.Dispose();
         this._wait = new CancellationTokenSource();
+        Toast? replaced = this.Current;
         this.Current = toast;
+        replaced?.Action?.Closed?.Invoke();
         this.Changed?.Invoke();
         _ = this.CloseLaterAsync(toast, this._wait.Token);
         return Task.CompletedTask;
@@ -230,4 +233,5 @@ public sealed record Toast(ToastKind Kind, string Title, string? Body, ToastActi
 /// </summary>
 /// <param name="Label">The text of the button</param>
 /// <param name="RunAsync">What the button does; the toast closes as soon as it starts</param>
-public sealed record ToastAction(string Label, Func<Task> RunAsync);
+/// <param name="Closed">Told when the toast closes, after the start of <paramref name="RunAsync"/> when the button closes it</param>
+public sealed record ToastAction(string Label, Func<Task> RunAsync, Action? Closed = null);
