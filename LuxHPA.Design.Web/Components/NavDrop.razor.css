@@ -1,0 +1,19 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* The list is as high as its rows, up to the height of the window. */
+.nav-drop { width: 280px; overflow: hidden; }
+.nav-drop:popover-open { display: flex; }
+.drops {
+  --above: 0px;
+  --below: 0px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden auto;
+  -webkit-mask: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
+  mask: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
+}
+.drops[data-above] { --above: var(--lux-nav-fade); }
+.drops[data-below] { --below: var(--lux-nav-fade); }

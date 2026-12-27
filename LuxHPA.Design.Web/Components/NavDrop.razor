@@ -1,0 +1,67 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A destination that opens beside itself, while items dragged rest on it, the list of what takes them, which scrolls near its ends; it closes when they leave it or are let go *@
+<NavItem Href="@Href" Label="@Label" Icon="Icon" Disabled="@Disabled" id="@_id" data-opens="@true" />
+<div class="lux-popup nav-drop" popover="manual" role="group" data-anchor="@_id" data-align="beside" aria-label="@ListLabel" @ondropsopened="Opened">
+    <div class="drops quiet-scroll" data-fades>@ChildContent</div>
+</div>
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The id of the destination, which anchors its list
+    /// </summary>
+    private readonly string _id = LuxId.New();
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The address of the destination, relative to the base of the interface
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The name of the destination
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The icon of the destination, from <see cref="LuxHPA.Design.Icons.LuxIcons"/>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public LuxHPA.Design.Icons.LuxIcon Icon { get; set; } = default!;
+
+    /// <summary>
+    /// The name read for the list
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string ListLabel { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The destination cannot be opened, as while the server is not found
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Raised each time the list opens
+    /// </summary>
+    [Parameter]
+    public EventCallback Opened { get; set; }
+
+    /// <summary>
+    /// The list, each entry a <see cref="DropRow"/>
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    #endregion
+}

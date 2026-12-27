@@ -81,7 +81,7 @@ public static class LuxColors
     public static readonly LuxColor OnAccent = new LuxColor("on-accent", 0xFFFFFFFF, 0xFF04211F);
 
     /// <summary>
-    /// Errors, destructive actions, the dead chip
+    /// Errors, destructive actions, the dead tile
     /// </summary>
     public static readonly LuxColor Error = new LuxColor("error", 0xFFB3402F, 0xFFE0796B);
 

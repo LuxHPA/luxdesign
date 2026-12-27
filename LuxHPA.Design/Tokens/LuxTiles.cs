@@ -4,10 +4,10 @@
 namespace LuxHPA.Design.Tokens;
 
 /// <summary>
-/// The sides of the body of the chips, by variant, in dp or CSS px; the side of the chip of the foot is in
-/// <see cref="LuxFrame.FootChip"/>
+/// The sides of the body of the tiles, by variant, in dp or CSS px; the side of the tile of the foot is in
+/// <see cref="LuxFrame.FootTile"/>
 /// </summary>
-public static class LuxChips
+public static class LuxTiles
 {
     #region Constants
 
@@ -47,7 +47,7 @@ public static class LuxChips
     public const double Mark = 15;
 
     /// <summary>
-    /// The chip of an empty or failed state
+    /// The tile of an empty or failed state
     /// </summary>
     public const double State = 40;
 
@@ -62,7 +62,7 @@ public static class LuxChips
     public const double Band = 16;
 
     /// <summary>
-    /// The chip at the start of a row of a list
+    /// The tile at the start of a row of a list
     /// </summary>
     public const double Row = 26;
 

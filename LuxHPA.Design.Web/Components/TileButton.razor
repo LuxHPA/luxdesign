@@ -3,9 +3,9 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
-@* A chip that plays: alone, on a cover or among the commands of a track, or with its text beside it, as the first action of a detail *@
-<button type="button" class="chip-button @Class" aria-label="@Label" disabled="@Disabled" @onclick="OnClick">
-    <Chip Side="Side" State="State"><LuxIcon Icon="Icon" /></Chip>
+@* A tile that plays: alone, on a cover or among the commands of a track, or with its text beside it, as the first action of a detail *@
+<button type="button" class="tile-button @Class" aria-label="@Label" disabled="@Disabled" @onclick="OnClick">
+    <Tile Side="Side" State="State"><LuxIcon Icon="Icon" /></Tile>
     @ChildContent
 </button>
 
@@ -13,13 +13,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     #region Properties
 
     /// <summary>
-    /// The side of the chip, from <see cref="LuxChips"/> or the frame
+    /// The side of the tile, from <see cref="LuxTiles"/> or the frame
     /// </summary>
     [Parameter, EditorRequired]
     public double Side { get; set; }
 
     /// <summary>
-    /// The icon on the chip, from <see cref="LuxHPA.Design.Icons.LuxIcons"/>
+    /// The icon on the tile, from <see cref="LuxHPA.Design.Icons.LuxIcons"/>
     /// </summary>
     [Parameter, EditorRequired]
     public LuxHPA.Design.Icons.LuxIcon Icon { get; set; } = default!;
@@ -31,19 +31,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
     public string? Label { get; set; }
 
     /// <summary>
-    /// How the chip is drawn
+    /// How the tile is drawn
     /// </summary>
     [Parameter]
-    public ChipState State { get; set; }
+    public TileState State { get; set; }
 
     /// <summary>
-    /// The button cannot be used; the state of the chip shows it
+    /// The button cannot be used; the state of the tile shows it
     /// </summary>
     [Parameter]
     public bool Disabled { get; set; }
 
     /// <summary>
-    /// The text beside the chip
+    /// The text beside the tile
     /// </summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

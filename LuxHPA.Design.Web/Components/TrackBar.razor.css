@@ -25,7 +25,7 @@
 .bar-commands > ::deep .bar-play { margin-inline: 10px; }
 .bar-tools { display: flex; flex: 0 1 auto; align-items: center; min-width: 0; margin-inline: var(--lux-space-20) -9px; }
 .reconnecting .bar-tools { opacity: .38; }
-/* The dead chip stays where the play is, the thread ending before it. */
+/* The dead tile stays where the play is, the thread ending before it. */
 .unreachable .bar-tools { visibility: hidden; margin-inline-start: calc(var(--lux-space-20) + 2 * var(--lux-touch)); }
 .unreachable > .bar-track { margin-inline-end: var(--lux-space-20); }
 

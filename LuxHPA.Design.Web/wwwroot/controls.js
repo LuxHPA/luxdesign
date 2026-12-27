@@ -167,6 +167,9 @@ document.addEventListener('toggle', (event) => {
     anchor?.removeAttribute('aria-activedescendant');
     marked(popup)?.removeAttribute('data-marked');
     pointed.delete(popup);
+    resized.unobserve(popup);
+  } else if (popup.dataset.align === 'beside') {
+    resized.observe(popup);
   }
 }, true);
 
@@ -368,7 +371,7 @@ const openers = new WeakMap();
 /** The dialogs opened, oldest first: the last one still open is on top. */
 const shown = [];
 
-/** Watches the open dialogs, whose size changes as their content arrives. */
+/** Watches the open dialogs and the popups beside their anchor, whose size changes as their content arrives. */
 const resized = new ResizeObserver(() => replaceOpen());
 
 /**

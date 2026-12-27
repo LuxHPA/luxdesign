@@ -41,18 +41,18 @@ body[data-embedded] .route { flex-basis: 100%; order: 1; }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 .row ::deep .toggle { grid-area: toggle; justify-self: center; }
 .row ::deep .toggle svg { transition: transform var(--lux-motion-press); }
-.open > .row ::deep .toggle svg, .open > ::deep .chip-block > .row .toggle svg { transform: rotate(180deg); }
+.open > .row ::deep .toggle svg, .open > ::deep .tile-block > .row .toggle svg { transform: rotate(180deg); }
 
 /*
     The SoX chain: a block with its engine in the heading and the steps it runs inside, on a thin rail of their own; the
     block is lit while the chain runs.
 */
 .band { position: relative; }
-.band ::deep .chip-block { padding: var(--lux-space-8) var(--lux-space-4) var(--lux-space-8) var(--lux-space-8); }
+.band ::deep .tile-block { padding: var(--lux-space-8) var(--lux-space-4) var(--lux-space-8) var(--lux-space-8); }
 .band .row { padding-inline-end: 0; }
-.band > ::deep .chip-block > .row { grid-template-columns: minmax(0, 1fr) auto var(--lux-touch); grid-template-areas: 'main chips toggle'; padding-inline-start: var(--lux-space-16); }
+.band > ::deep .tile-block > .row { grid-template-columns: minmax(0, 1fr) auto var(--lux-touch); grid-template-areas: 'main chips toggle'; padding-inline-start: var(--lux-space-16); }
 .engine-title { font: var(--lux-type-label); letter-spacing: var(--lux-type-label-tracking); text-transform: uppercase; color: var(--lux-text-2); }
-.band ::deep .chip-block.on .engine-title { color: var(--lux-accent); }
+.band ::deep .tile-block.on .engine-title { color: var(--lux-accent); }
 .band .step::before { width: var(--lux-stroke-hair); inset-inline-start: calc(var(--lux-space-16) - var(--lux-stroke-hair) / 2); background: var(--lux-text-3); }
 .band .flow > .step:first-child::before { inset-block-start: 0; }
 
@@ -65,7 +65,7 @@ body[data-embedded] .route { flex-basis: 100%; order: 1; }
 /* Phones: the live values go under the step, and the toggle gets the width of a touch target. */
 @media (width < 600px) {
   .row { grid-template-columns: 32px minmax(0, 1fr) var(--lux-touch); grid-template-areas: 'node main toggle' '. chips chips'; row-gap: var(--lux-space-4); }
-  .band > ::deep .chip-block > .row { grid-template-columns: minmax(0, 1fr) var(--lux-touch); grid-template-areas: 'main toggle' 'chips chips'; }
+  .band > ::deep .tile-block > .row { grid-template-columns: minmax(0, 1fr) var(--lux-touch); grid-template-areas: 'main toggle' 'chips chips'; }
   .chips { justify-content: flex-start; }
   .chips:empty { display: none; }
   .row ::deep .toggle { width: var(--lux-touch); height: var(--lux-touch); }

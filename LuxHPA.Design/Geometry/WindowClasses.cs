@@ -25,11 +25,6 @@ public static class WindowClasses
     /// </summary>
     public const double TabletLandscapeMinWidth = 840;
 
-    /// <summary>
-    /// A page narrower than this shows the destinations of the desktop as icons alone, and one pane at a time
-    /// </summary>
-    public const double NavLabelsMinWidth = 960;
-
     #endregion
 
     #region Public methods

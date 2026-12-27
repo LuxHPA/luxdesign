@@ -1,0 +1,76 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@using LuxHPA.Design.Geometry
+@using System.Globalization
+@*
+    A tile: the squircle where something happens, drawn from the geometry of the design library for its side, in its
+    state, with its content, an icon sized to it, at its centre; a dead tile is empty. A frame that changes its size, as
+    the stem does, sets its width; the tile keeps its proportions
+*@
+<span class="lux-tile @State.ToString().ToLowerInvariant() @Class" style="@_style">
+    @_drawing
+    @if (State != TileState.Dead)
+    {
+        @ChildContent
+    }
+</span>
+
+@code {
+    #region Fields
+
+    /// <summary>
+    /// The drawing for the side
+    /// </summary>
+    private MarkupString _drawing;
+
+    /// <summary>
+    /// The side of the tile and the one of its icon
+    /// </summary>
+    private string _style = string.Empty;
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        TileGeometry shape = TileGeometry.For(this.Side);
+        this._drawing = new MarkupString(string.Create(CultureInfo.InvariantCulture,
+            $"<svg class=\"tile-shape\" viewBox=\"0 0 {shape.Side} {shape.Side}\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"{shape.Side}\" height=\"{shape.Side}\" rx=\"{shape.CornerRadius}\"/></svg>"));
+        this._style = string.Create(CultureInfo.InvariantCulture, $"--tile-side:{shape.Side}px;--tile-icon:{shape.IconSide}px");
+    }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// The side, from <see cref="LuxTiles"/> or the frame
+    /// </summary>
+    [Parameter, EditorRequired]
+    public double Side { get; set; }
+
+    /// <summary>
+    /// How the tile is drawn
+    /// </summary>
+    [Parameter]
+    public TileState State { get; set; } = TileState.On;
+
+    /// <summary>
+    /// The content at the centre, an icon, shown unless the tile is dead
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Classes added to the tile
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    #endregion
+}

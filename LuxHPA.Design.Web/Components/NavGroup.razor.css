@@ -1,9 +1,0 @@
-/*
- * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-
-/* The destinations of every group share the height of the navigation, in which an open list takes what the others leave. */
-.nav-group { display: contents; }
-.group-title { flex: none; height: var(--lux-nav-group); padding: var(--lux-space-16) 0 6px calc(var(--lux-stem) + 14px); font: var(--lux-type-label); letter-spacing: var(--lux-type-label-tracking); text-transform: uppercase; color: var(--lux-text-2); }
-@media (width < 960px) { .group-title { visibility: hidden; } }

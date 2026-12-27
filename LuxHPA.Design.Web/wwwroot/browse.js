@@ -5,6 +5,8 @@
 // shelves, the fades of a list, the letter index, the rows selected and dragged, the position of the
 // track, and the measures that lists and the track line take from the page.
 
+import { openPopup } from './controls.js';
+
 /** Calls back with each element of a selector that appears, or whose attributes named change. */
 function follow(selector, attributes, found) {
   new MutationObserver((records) => {
@@ -470,8 +472,11 @@ document.addEventListener('keydown', async (event) => {
 /** The pixels the pointer moves before a press becomes a drag. */
 const DRAG_START = 5;
 
-/** The milliseconds the pointer stays on a closed list of the navigation before it opens. */
-const DRAG_OPENS = 600;
+/** The milliseconds the pointer rests on a destination before its list opens, and out of both before the list closes. */
+const DRAG_RESTS = 600;
+
+/** The list open beside a destination. */
+const OPEN_DROPS = '.nav-drop:popover-open';
 
 /** The distance from the end of a list within which it scrolls, and the most it scrolls at each frame. */
 const DRAG_EDGE = 40;
@@ -483,6 +488,19 @@ function scrollAtEdge(scroller, top, bottom, y) {
   scroller.scrollTop += DRAG_SPEED * Math.max(-1, Math.min(1, near / DRAG_EDGE));
 }
 
+/** Opens the list beside a destination, under what follows the pointer, and tells the component that fills it. */
+function openDrops(entry, follower) {
+  openPopup(entry.id);
+  follower.hidePopover();
+  follower.showPopover();
+  document.querySelector(OPEN_DROPS).dispatchEvent(new Event('dropsopened', { bubbles: true }));
+}
+
+/** Closes the list beside a destination, if one is open. */
+function closeDrops() {
+  document.querySelector(OPEN_DROPS)?.hidePopover();
+}
+
 /** Carries an item, and those selected with it, until the pointer lets them go. */
 async function drag({ list, index, component }, inside, pointer) {
   const out = list.dataset.carries !== undefined && !inside;
@@ -490,8 +508,8 @@ async function drag({ list, index, component }, inside, pointer) {
   const moves = list.dataset.moves !== undefined;
   let target = null;
   let gap = null;
-  let closed = null;
-  let opening = 0;
+  let resting = null;
+  let rests = 0;
   let frame = 0;
 
   root.dataset.dragging = out ? 'out' : 'inside';
@@ -503,7 +521,7 @@ async function drag({ list, index, component }, inside, pointer) {
     const { x, y } = pointer;
     const under = document.elementFromPoint(x, y);
     const over = out ? under?.closest('[data-drop]') ?? null : null;
-    const shut = out ? under?.closest('[data-opens]:has([aria-expanded="false"])') ?? null : null;
+    const rest = out ? under?.closest('[data-opens], .nav-drop') ?? null : null;
 
     follower.style.transform = `translate(${Math.min(x + 22, innerWidth - follower.offsetWidth - 8)}px, ${Math.min(y + 12, innerHeight - follower.offsetHeight - 8)}px)`;
     if (over !== target) {
@@ -511,10 +529,14 @@ async function drag({ list, index, component }, inside, pointer) {
       over?.setAttribute('data-over', '');
       target = over;
     }
-    if (shut !== closed) {
-      clearTimeout(opening);
-      closed = shut;
-      opening = shut && setTimeout(() => shut.querySelector('[aria-expanded]').click(), DRAG_OPENS);
+    if (rest !== resting) {
+      clearTimeout(rests);
+      resting = rest;
+      if (rest?.matches('[data-opens]:not([aria-expanded="true"])')) {
+        rests = setTimeout(openDrops, DRAG_RESTS, rest, follower);
+      } else if (!rest) {
+        rests = setTimeout(closeDrops, DRAG_RESTS);
+      }
     }
     const nested = out ? under?.closest('[data-fades]') : null;
     if (nested) {
@@ -540,7 +562,8 @@ async function drag({ list, index, component }, inside, pointer) {
     });
   }
   cancelAnimationFrame(frame);
-  clearTimeout(opening);
+  clearTimeout(rests);
+  closeDrops();
   target?.removeAttribute('data-over');
   delete root.dataset.dragging;
   if (!pointer.cancelled && target) {

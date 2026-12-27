@@ -30,11 +30,6 @@ public sealed class LuxTokens : ComponentBase
     /// </summary>
     private const string MonoFamily = "Geist Mono";
 
-    /// <summary>
-    /// The frame with a foot, and the message shown over it, which is drawn outside it
-    /// </summary>
-    private const string WideFrame = ".lux-frame.wide,:root:has(.lux-frame.wide) .lux-snackbar-region";
-
     #endregion
 
     #region Static fields
@@ -89,6 +84,7 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "radius-5", Px(LuxShape.RadiusThumb));
         Variable(css, "radius-12", Px(LuxShape.RadiusControl));
         Variable(css, "radius-14", Px(LuxShape.RadiusCard));
+        Variable(css, "radius-20", Px(LuxShape.RadiusBlock));
         Variable(css, "radius-22", Px(LuxShape.RadiusSheet));
         Variable(css, "stroke-icon", Number(LuxShape.StrokeIcon));
         Variable(css, "stroke-hair", Px(LuxShape.StrokeHair));
@@ -101,7 +97,7 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "row-1", Px(LuxSizes.RowData));
         Variable(css, "row-2", Px(LuxSizes.RowFilterDesktop));
         Variable(css, "row-menu", Px(LuxSizes.RowMenuDesktop));
-        Variable(css, "chip-option", Px(LuxChips.OptionDesktop));
+        Variable(css, "tile-option", Px(LuxTiles.OptionDesktop));
         Variable(css, "chip", Px(LuxSizes.TagHeight));
         Variable(css, "button", Px(LuxSizes.ButtonHeight));
         Variable(css, "button-ghost", Px(LuxSizes.ButtonGhostHeight));
@@ -109,12 +105,7 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "icon", Px(LuxSizes.Icon));
         Variable(css, "icon-small", Px(LuxSizes.IconSmall));
         Variable(css, "icon-field", Px(LuxSizes.IconField));
-        Variable(css, "nav-width", Px(LuxSizes.NavWidth));
-        Variable(css, "nav-group", Px(LuxSizes.RowNavGroup));
-        Variable(css, "nav-nested", Px(LuxSizes.RowNavNested));
-        Variable(css, "nav-nested-indent", Px(LuxSizes.NavNestedIndent));
         Variable(css, "nav-fade", Px(LuxSizes.NavFade));
-        Variable(css, "nav-commands-bottom", Px(LuxSizes.NavCommandsBottom));
         Variable(css, "row-media", Px(LuxSizes.RowMediaDesktop));
         Variable(css, "row-media-image", Px(LuxSizes.RowMediaImageDesktop));
         Variable(css, "card-media", Px(LuxSizes.CardMediaDesktop));
@@ -144,6 +135,11 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "grip", Px(LuxSizes.RowGrip));
         Variable(css, "browse-title", Number(LuxSizes.BrowseTitleRatio * 100) + "%");
         Frame(css, LuxFrame.Desktop, StemShoulder.Desktop, LuxType.Display);
+        Variable(css, "foot", Px(LuxFrame.Desktop.FootHeight));
+        Variable(css, "stem-foot", Px(LuxSizes.StemFoot));
+        Variable(css, "stem-bend", Px(StemBend.Height));
+        Variable(css, "stem-bend-below", Px(StemBend.Below));
+        Variable(css, "stem-bend-reach", Px(StemBend.Reach));
         Variable(css, "taper-last", Number(TaperWeights.Last));
 
         foreach (LuxTransition motion in Motions())
@@ -159,7 +155,7 @@ public sealed class LuxTokens : ComponentBase
         Variable(touch, "row-1", Px(LuxSizes.RowMenu));
         Variable(touch, "row-2", Px(LuxSizes.RowMedia));
         Variable(touch, "row-menu", Px(LuxSizes.RowMenu));
-        Variable(touch, "chip-option", Px(LuxChips.Option));
+        Variable(touch, "tile-option", Px(LuxTiles.Option));
         css.Append($"@media (width<{Px(WindowClasses.TabletMinWidth)}),(pointer:coarse) and (not (any-pointer:fine)){{:root{{").Append(touch).Append("}}");
 
         // A touch screen with no mouse or trackpad takes the frame of the tablet at every width above the phone
@@ -185,18 +181,6 @@ public sealed class LuxTokens : ComponentBase
         css.Append("}}");
         css.Append($"@media (height<{Px(WindowClasses.PhoneLandscapeMaxHeight)}){{body[data-embedded]{{");
         Frame(css, LuxFrame.PhoneLandscape, StemShoulder.PhoneLandscape, LuxType.DisplayMd);
-        css.Append("}}");
-
-        // The frame with a foot, of the desktop whatever the window, its labels hidden when it is narrow
-        css.Append(WideFrame).Append('{');
-        Frame(css, LuxFrame.Wide, StemShoulder.Desktop, LuxType.Display);
-        Variable(css, "foot", Px(LuxFrame.Wide.FootHeight));
-        Variable(css, "stem-bend", Px(StemBend.Height));
-        Variable(css, "stem-bend-below", Px(StemBend.Below));
-        Variable(css, "stem-bend-reach", Px(StemBend.Reach));
-        Variable(css, "stem-bend-mask", Bend());
-        css.Append($"}}@media (width<{Px(WindowClasses.NavLabelsMinWidth)}){{{WideFrame}{{");
-        Frame(css, LuxFrame.WideNarrow, StemShoulder.Desktop, LuxType.Display);
         css.Append("}}");
 
         css.Append("@media (prefers-reduced-motion:reduce){:root{");
@@ -250,6 +234,7 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "stem-top", Px(shoulder.Top));
         Variable(css, "stem-shoulder", Px(shoulder.Height));
         Variable(css, "stem-shoulder-mask", Mask(width, shoulder.Height, curve));
+        Variable(css, "stem-bend-mask", Bend(width));
         Variable(css, "stem", Px(frame.StemWidth));
         Variable(css, "stem-inset", Px(frame.StemInset));
         Variable(css, "content-left", Px(frame.ContentLeft));
@@ -257,7 +242,7 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "app-bar", Px(frame.HeaderMin));
         Variable(css, "nav-pitch", Px(frame.NavPitch));
         Variable(css, "nav-icon", Px(frame.NavIcon));
-        Variable(css, "nav-chip", Px(frame.NavChip));
+        Variable(css, "nav-tile", Px(frame.NavTile));
         Variable(css, "nav-label", frame.NavLabels ? "block" : "none");
         Variable(css, "taper-first", Number(TaperWeights.Steps.ToList().IndexOf(title)));
     }
@@ -265,10 +250,10 @@ public sealed class LuxTokens : ComponentBase
     /// <summary>
     /// The bend at the bottom of the stem of the frame with a foot as a mask, from where its inner edge leaves the vertical
     /// </summary>
+    /// <param name="width">The width of the stem</param>
     /// <returns>The CSS image</returns>
-    private static string Bend()
+    private static string Bend(double width)
     {
-        double width = LuxFrame.Wide.StemWidth;
         double axis = StemBend.InnerStart;
         string curve = FormattableString.Invariant(
             $"M0 0V{axis - StemBend.OuterStart}C0 {axis - StemBend.OuterPullDown} {StemBend.OuterPullRight} {axis + StemBend.Below} {StemBend.Reach} {axis + StemBend.Below}V{axis - StemBend.Above}C{StemBend.InnerPullRight} {axis - StemBend.Above} {width} {axis - StemBend.InnerPullUp} {width} 0Z");

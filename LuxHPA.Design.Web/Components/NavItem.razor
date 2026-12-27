@@ -4,17 +4,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
 @*
-    A destination on the stem: its icon on the ribbon, its label under it, or beside it in the frame with a foot, where the frame shows labels, scrolling when it does not fit, its name for
-    assistive technologies always; the current destination has its icon in the accent on a chip dug into the ribbon
+    A destination on the stem: its icon on the ribbon, its label under it where the frame shows labels, scrolling when it does not
+    fit, its name for assistive technologies always; the current destination has its icon in the accent on a tile dug into the ribbon
 *@
-<NavLink class="nav-item" href="@Href" Match="@Match" ActiveClass="active" aria-label="@Label" inert="@Disabled" data-drop="@Drop">
-    @if (Icon is not null)
-    {
-        <Chip Side="LuxFrame.Desktop.NavChip" State="ChipState.Nav" Class="nav-chip" />
-        <LuxIcon Icon="Icon" Class="nav-icon" />
-    }
+<SectionLink class="nav-item" href="@Href" Match="@Match" Sections="Sections" ActiveClass="active" aria-label="@Label" inert="@Disabled" @attributes="AdditionalAttributes">
+    <Tile Side="LuxFrame.Desktop.NavTile" State="TileState.Nav" Class="nav-tile" />
+    <LuxIcon Icon="Icon" Class="nav-icon" />
     <span class="nav-label" data-marquee aria-hidden="true"><span class="marquee-text">@Label</span></span>
-</NavLink>
+</SectionLink>
 
 @code {
     #region Properties
@@ -38,24 +35,28 @@ SPDX-License-Identifier: GPL-3.0-or-later
     public string Label { get; set; } = string.Empty;
 
     /// <summary>
-    /// The icon of the destination, from <see cref="LuxHPA.Design.Icons.LuxIcons"/>; an entry of the list of a
-    /// <see cref="NavBranch"/> has none
+    /// The icon of the destination, from <see cref="LuxHPA.Design.Icons.LuxIcons"/>
     /// </summary>
-    [Parameter]
-    public LuxHPA.Design.Icons.LuxIcon? Icon { get; set; }
+    [Parameter, EditorRequired]
+    public LuxHPA.Design.Icons.LuxIcon Icon { get; set; } = default!;
 
     /// <summary>
-    /// What the items dragged on the destination are dropped on, as <see cref="ListDrop.Target"/> names it; a destination
-    /// that takes nothing has none
+    /// The first parts of other addresses that keep the destination current, as those of the pages it gathers
     /// </summary>
     [Parameter]
-    public string? Drop { get; set; }
+    public IReadOnlyCollection<string> Sections { get; set; } = [];
 
     /// <summary>
     /// The destination cannot be opened, as while the server is not found
     /// </summary>
     [Parameter]
     public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Other attributes of the destination, such as <c>id</c>
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     #endregion
 }

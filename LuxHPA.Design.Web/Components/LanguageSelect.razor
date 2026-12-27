@@ -1,0 +1,10 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@inject IUiLanguage Language
+@inject IStringLocalizer<Strings> L
+
+@* The choice of the language in a form, in force at once *@
+<LuxSelect TOption="UiLanguage" TValue="string" Label="@L["language.title"]" Items="UiLanguages.All" OptionText="@(language => language.Name)" OptionValue="@(language => language.Code)" Value="@Language.Current" ValueChanged="Language.ChangeAsync" />

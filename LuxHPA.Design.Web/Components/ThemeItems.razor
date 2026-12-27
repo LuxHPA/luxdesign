@@ -1,0 +1,30 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@implements IDisposable
+@inject IStringLocalizer<Strings> L
+@inject ThemeChoice ThemeChoice
+
+@* The themes to choose from as items of a menu, the current one checked *@
+@foreach (ThemeMode mode in ThemeChoice.All)
+{
+    <LuxMenuItem @key="mode" Checked="@(mode == ThemeChoice.Mode)" OnClick="@(() => ThemeChoice.ChooseAsync(mode))">@L.Theme(mode)</LuxMenuItem>
+}
+
+@code {
+    #region Public methods
+
+    /// <inheritdoc />
+    public void Dispose() => this.ThemeChoice.Changed -= this.StateHasChanged;
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => this.ThemeChoice.Changed += this.StateHasChanged;
+
+    #endregion
+}

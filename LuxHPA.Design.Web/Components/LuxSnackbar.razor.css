@@ -29,9 +29,9 @@
 }
 body[data-embedded] .lux-snackbar-region { inset: auto var(--lux-page-margin) calc(var(--lux-space-12) + env(safe-area-inset-bottom)) var(--lux-content-left); justify-content: flex-start; --snackbar-from: var(--lux-motion-snackbar-offset); }
 /* In the frame with a foot it is level with the title, beside the search, which stays in use; where they leave it no room, it is above the foot. */
-:root:has(.lux-frame.wide) .lux-snackbar-region { inset: var(--lux-space-36) calc(var(--lux-page-margin) + var(--lux-search-field) + var(--lux-space-36)) auto var(--lux-content-left); }
+:root:has(.lux-frame.with-foot) .lux-snackbar-region { inset: var(--lux-space-36) calc(var(--lux-page-margin) + var(--lux-search-field) + var(--lux-space-36)) auto var(--lux-content-left); }
 @media (width < 1120px) {
-  :root:has(.lux-frame.wide) .lux-snackbar-region { inset: auto var(--lux-page-margin) calc(var(--lux-foot) + var(--lux-space-12)) var(--lux-content-left); justify-content: flex-start; --snackbar-from: var(--lux-motion-snackbar-offset); }
+  :root:has(.lux-frame.with-foot) .lux-snackbar-region { inset: auto var(--lux-page-margin) calc(var(--lux-foot) + var(--lux-space-12)) var(--lux-content-left); justify-content: flex-start; --snackbar-from: var(--lux-motion-snackbar-offset); }
 }
 .lux-snackbar {
   display: flex;

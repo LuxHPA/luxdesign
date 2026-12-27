@@ -1,0 +1,27 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@implements IDisposable
+@inject IStringLocalizer<Strings> L
+@inject ThemeChoice ThemeChoice
+
+@* The choice of the theme in a form, in force at once *@
+<LuxSelect TOption="ThemeMode" TValue="ThemeMode" Label="@L["theme.title"]" Items="ThemeChoice.All" OptionText="L.Theme" Value="ThemeChoice.Mode" ValueChanged="ThemeChoice.ChooseAsync" />
+
+@code {
+    #region Public methods
+
+    /// <inheritdoc />
+    public void Dispose() => this.ThemeChoice.Changed -= this.StateHasChanged;
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => this.ThemeChoice.Changed += this.StateHasChanged;
+
+    #endregion
+}

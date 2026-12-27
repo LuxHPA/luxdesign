@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @inject IStringLocalizer<PlayerTexts> L
 @using LuxHPA.Design.Tokens
 
-@* The letter index at the right of a list the music server indexes: # and A to Z, a letter without items dimmed, the one of the first item in view lit. A press or a drag jumps to the items of the letter level with the pointer, shown large in a chip beside it; a letter without items jumps where the next one with items starts *@
+@* The letter index at the right of a list the music server indexes: # and A to Z, a letter without items dimmed, the one of the first item in view lit. A press or a drag jumps to the items of the letter level with the pointer, shown large in a tile beside it; a letter without items jumps where the next one with items starts *@
 <div class="letter-index" role="toolbar" aria-orientation="vertical" aria-label="@L["letters.title"]" data-letters>
     @for (int index = 0; index < LetterJumps.LETTERS.Length; index++)
     {
@@ -14,7 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         char letter = LetterJumps.LETTERS[index];
         <button type="button" class="@(_present.Contains(letter) ? null : "absent") @(index == _current ? "current" : null)" tabindex="@(index == _current ? 0 : -1)" aria-current="@(index == _current ? "true" : null)" @onclick="@(() => Jump.InvokeAsync(offset))">@letter</button>
     }
-    <span class="letter-bubble" data-letter-bubble aria-hidden="true"><Chip Side="LuxChips.LetterBubble"><span class="letter-shown" data-letter-shown></span></Chip></span>
+    <span class="letter-bubble" data-letter-bubble aria-hidden="true"><Tile Side="LuxTiles.LetterBubble"><span class="letter-shown" data-letter-shown></span></Tile></span>
 </div>
 
 @code {

@@ -66,7 +66,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
                     {
                         processed = true;
                         <li @key="item.Key" class="band @(_expanded.Contains(item.Key) ? "open" : null)">
-                            <ChipBlock State="@(item.Chips.Any(chip => chip.Pulse) ? ChipState.On : ChipState.Idle)">
+                            <TileBlock State="@(item.Chips.Any(chip => chip.Pulse) ? TileState.On : TileState.Idle)">
                                 @Row(item, null)
                                 <ol class="flow">
                                     @foreach (SignalPathRow step in item.Steps)
@@ -74,7 +74,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
                                         <li @key="step.Key" class="step @(_expanded.Contains(step.Key) ? "open" : null)">@Row(step, LuxTone.Neutral)</li>
                                     }
                                 </ol>
-                            </ChipBlock>
+                            </TileBlock>
                         </li>
                     }
                     else

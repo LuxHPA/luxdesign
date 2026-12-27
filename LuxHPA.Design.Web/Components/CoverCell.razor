@@ -13,7 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         {
             <button type="button" class="cell-pick" role="checkbox" aria-checked="@(Selected ? "true" : "false")" aria-label="@($"{L["select"]}: {Title}")" @onclick="OnSelect"><LuxIcon Icon="LuxIcons.Confirm" /></button>
         }
-        <ChipButton Class="cell-play" Side="LuxChips.Cover" Icon="LuxIcons.Play" Label="@($"{L["track.play"]}: {Title}")" OnClick="OnPlay" />
+        <TileButton Class="cell-play" Side="LuxTiles.Cover" Icon="LuxIcons.Play" Label="@($"{L["track.play"]}: {Title}")" OnClick="OnPlay" />
     </div>
     <div class="cell-title">
         <a href="@Href" class="cell-text" tabindex="-1" aria-hidden="true" data-marquee><span class="marquee-text">@Title</span></a>

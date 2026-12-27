@@ -4,9 +4,9 @@
 namespace LuxHPA.Design.Web.Components;
 
 /// <summary>
-/// How a <see cref="Chip"/> is drawn
+/// How a <see cref="Tile"/> is drawn
 /// </summary>
-public enum ChipState
+public enum TileState
 {
     /// <summary>
     /// Lit: filled with the accent, with its glow
@@ -34,7 +34,7 @@ public enum ChipState
     Waiting,
 
     /// <summary>
-    /// The current destination, dug into the ribbon of the stem: the background of the page, its pins in on-ribbon
+    /// The current destination, dug into the ribbon of the stem: the background of the page
     /// </summary>
     Nav,
 }

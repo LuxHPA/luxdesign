@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 SPDX-License-Identifier: GPL-3.0-or-later
 *@
 
-@* A command of the stem: its icon on the ribbon and its label under it. With items it opens them in a menu beside it, with an address it opens it in a new tab. The frame with a foot shows the icon alone *@
+@* A command of the stem: its icon on the ribbon and its label under it. With items it opens them in a menu beside it, with an address it opens it in a new tab. *@
 @if (Href is not null)
 {
     <a id="@_id" class="stem-command" href="@Href" target="_blank" rel="noopener" aria-label="@(AriaLabel ?? Label)" inert="@Disabled">@Drawing</a>

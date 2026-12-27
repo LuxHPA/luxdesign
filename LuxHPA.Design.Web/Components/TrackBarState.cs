@@ -14,7 +14,7 @@ public enum TrackBarState
     Ready,
 
     /// <summary>
-    /// No track: the thread reaches a chip that is off
+    /// No track: the thread reaches a tile that is off
     /// </summary>
     Empty,
 
@@ -24,7 +24,7 @@ public enum TrackBarState
     Reconnecting,
 
     /// <summary>
-    /// The server cannot be reached: the thread reaches a dead chip, without commands
+    /// The server cannot be reached: the thread reaches a dead tile, without commands
     /// </summary>
     Unreachable,
 }

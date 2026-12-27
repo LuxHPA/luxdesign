@@ -18,11 +18,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="@Hex(LuxColors.SurfaceBg.Light)" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="@Hex(LuxColors.SurfaceBg.Dark)" />
-    <link rel="icon" href="@Assets["_content/LuxHPA.Design.Web/favicon.ico"]" sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/png" href="@Assets["_content/LuxHPA.Design.Web/favicon-32.png"]" sizes="32x32" />
-    <link rel="icon" type="image/png" href="@Assets["_content/LuxHPA.Design.Web/favicon-16.png"]" sizes="16x16" />
-    <link rel="icon" type="image/png" href="@Assets["_content/LuxHPA.Design.Web/icon-192.png"]" sizes="192x192" />
-    <link rel="apple-touch-icon" href="@Assets["_content/LuxHPA.Design.Web/apple-touch-icon.png"]" />
+    <link rel="icon" href="@Assets[$"{Icons}/favicon.ico"]" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="@Assets[$"{Icons}/favicon-32.png"]" sizes="32x32" />
+    <link rel="icon" type="image/png" href="@Assets[$"{Icons}/favicon-16.png"]" sizes="16x16" />
+    <link rel="icon" type="image/png" href="@Assets[$"{Icons}/icon-192.png"]" sizes="192x192" />
+    <link rel="apple-touch-icon" href="@Assets[$"{Icons}/apple-touch-icon.png"]" />
     <ResourcePreloader />
     <LuxTokens />
     <link rel="stylesheet" href="@Assets["_content/LuxHPA.Design.Web/ui.css"]" />
@@ -84,6 +84,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter, EditorRequired]
     public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The product whose icons the browser shows, a folder of <c>wwwroot/icons</c>, as <c>luxdsp</c>
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Icon { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The folder of the icons of the product
+    /// </summary>
+    private string Icons => $"_content/LuxHPA.Design.Web/icons/{this.Icon}";
 
     /// <summary>
     /// The style sheets of the product, after the one of this library

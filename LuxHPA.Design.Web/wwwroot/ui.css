@@ -301,6 +301,9 @@ body[data-embedded] .lux-dialog::before { content: ''; position: absolute; top: 
 /* Tabs, tags and states of the design library. */
 /* The tabs scroll sideways; their padding keeps the focus ring of a tab within the scroll. */
 .lux-tabs { display: flex; gap: 22px; margin: -6px; padding: 6px; overflow-x: auto; }
+/* Tabs at the top of the content of a page, apart from what they show. */
+.lux-tabs.content-tabs { flex: none; flex-wrap: wrap; row-gap: 0; margin-block-end: calc(var(--lux-space-24) - 6px); }
+.lux-frame.with-foot .lux-tabs.content-tabs { margin-block: calc(var(--lux-space-8) - 6px) calc(var(--lux-space-16) - 6px); }
 .lux-tab { position: relative; flex: none; min-height: var(--lux-touch); padding: 0; border: 0; background: none; color: var(--lux-text-2); font: var(--lux-type-body); cursor: pointer; white-space: nowrap; }
 .lux-tab[aria-selected="true"] { color: var(--lux-text-1); font-weight: 550; }
 .lux-tab[aria-selected="true"]::after { content: ''; position: absolute; inset: auto 0 0; height: var(--lux-stroke-light); background: var(--lux-accent); }
@@ -324,7 +327,7 @@ body[data-embedded] .lux-dialog::before { content: ''; position: absolute; top: 
 /* In the frame with a foot it fades where it goes on; its focus ring stays whole. */
 @property --before { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --after { syntax: '<number>'; inherits: false; initial-value: 1; }
-:root:has(.lux-frame.wide) [data-marquee][data-overflowing]:not(:focus-visible) {
+:root:has(.lux-frame.with-foot) [data-marquee][data-overflowing]:not(:focus-visible) {
   --fade: min(var(--lux-text-fade), 30%);
   -webkit-mask: linear-gradient(90deg, transparent, #000 calc(var(--before) * var(--fade)), #000 calc(100% - var(--after) * var(--fade)), transparent);
   mask: linear-gradient(90deg, transparent, #000 calc(var(--before) * var(--fade)), #000 calc(100% - var(--after) * var(--fade)), transparent);

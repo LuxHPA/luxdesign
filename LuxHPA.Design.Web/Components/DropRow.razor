@@ -1,0 +1,25 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@* A row of the list a NavDrop opens, which the items dragged are dropped on *@
+<div class="lux-option drop-row" data-drop="@Target"><span class="option-text" data-marquee><span class="marquee-text">@Label</span></span></div>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// What the items are dropped on, as <see cref="ListDrop.Target"/> names it
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Target { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Its name
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    #endregion
+}

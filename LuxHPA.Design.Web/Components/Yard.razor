@@ -10,7 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @*
     A choice among two or three short options, each a radio of a native group on a row sensitive in full: the arrows move
-    the choice within the group. Each option is a ribbon that thins into the chip at the end; the chosen one carries the
+    the choice within the group. Each option is a ribbon that thins into the tile at the end; the chosen one carries the
     accent. With a label above it and a message under it, in the error colour when the value is refused
 *@
 <div class="lux-yard-field @(Invalid ? "invalid" : null) @Class">
@@ -38,7 +38,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
             }
         </div>
         <svg class="yard-ribbons" viewBox="@_viewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false">@_ribbons</svg>
-        <Chip Side="LuxChips.OptionDesktop" State="@(_chosen >= 0 && !Disabled ? ChipState.On : ChipState.Idle)" Class="yard-chip" />
+        <Tile Side="LuxTiles.OptionDesktop" State="@(_chosen >= 0 && !Disabled ? TileState.On : TileState.Idle)" Class="yard-tile" />
     </div>
     @if (!string.IsNullOrEmpty(Message))
     {
@@ -51,12 +51,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
     /// <summary>
     /// The width of the drawing of the ribbons, in rows, which the layout stretches to the room between the options and
-    /// the chip
+    /// the tile
     /// </summary>
     private const double RibbonsWidth = 3;
 
     /// <summary>
-    /// How far each ribbon arrives from the centre of the chip, as a fraction of how far its option is from it
+    /// How far each ribbon arrives from the centre of the tile, as a fraction of how far its option is from it
     /// </summary>
     private const double Spread = 0.12;
 

@@ -1,0 +1,19 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* The drawing sets the height of the tile; its content, in the colour of its state, sits in the middle. */
+.lux-tile { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--tile-side); }
+.lux-tile ::deep .tile-shape { display: block; width: 100%; height: auto; overflow: visible; fill: var(--lux-surface-bg); stroke-width: var(--lux-stroke-control); }
+.lux-tile ::deep .tile-shape rect { vector-effect: non-scaling-stroke; }
+.lux-tile > ::deep :not(.tile-shape) { position: absolute; }
+.lux-tile > ::deep .lux-icon { width: var(--tile-icon); height: var(--tile-icon); }
+.on { color: var(--lux-on-accent); }
+.on ::deep .tile-shape { fill: var(--lux-accent); filter: var(--lux-glow); }
+.idle, .off, .waiting { color: var(--lux-text-1); }
+.idle ::deep .tile-shape { stroke: var(--lux-text-1); }
+.off ::deep .tile-shape { stroke: var(--lux-line); }
+.waiting ::deep .tile-shape { stroke: var(--lux-warning); }
+.dead ::deep .tile-shape { fill: none; stroke: var(--lux-error); stroke-dasharray: 3 3; }
+.nav { color: var(--lux-accent); }

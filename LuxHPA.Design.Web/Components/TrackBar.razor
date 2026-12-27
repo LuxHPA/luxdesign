@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @*
     The bar of the track in the foot of every page. The thread that leaves the stem runs through the cover and along the
-    line of the track, under its title, its artist and its time; then the commands, the play on the chip, and at the end
+    line of the track, under its title, its artist and its time; then the commands, the play on the tile, and at the end
     the volume, the player and the queue
 *@
 <div class="track-bar @State.ToString().ToLowerInvariant()" data-drop="@(Still ? null : Drop)">
@@ -39,13 +39,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <div class="bar-commands">
         @if (State == TrackBarState.Unreachable)
         {
-            <Chip Class="bar-play" Side="LuxFrame.Wide.FootChip" State="ChipState.Dead" />
+            <Tile Class="bar-play" Side="LuxFrame.Desktop.FootTile" State="TileState.Dead" />
         }
         else
         {
             <IconButton Class="bar-mode" Icon="LuxIcons.Shuffle" Label="@L["track.shuffle"]" aria-pressed="@(Shuffled ? "true" : "false")" Disabled="@Still" OnClick="Shuffle" />
             <IconButton Class="bar-step" Icon="LuxIcons.Previous" Label="@L["track.previous"]" Disabled="@Stopped(TrackCommands.Previous)" OnClick="Previous" />
-            <ChipButton Class="bar-play" Side="LuxFrame.Wide.FootChip" State="@Lit" Icon="@(Playing ? LuxIcons.Pause : LuxIcons.Play)" Label="@L[Playing ? "track.pause" : "track.play"]" Disabled="@Stopped(TrackCommands.PlayPause)" OnClick="PlayPause" />
+            <TileButton Class="bar-play" Side="LuxFrame.Desktop.FootTile" State="@Lit" Icon="@(Playing ? LuxIcons.Pause : LuxIcons.Play)" Label="@L[Playing ? "track.pause" : "track.play"]" Disabled="@Stopped(TrackCommands.PlayPause)" OnClick="PlayPause" />
             <IconButton Class="bar-step" Icon="LuxIcons.Next" Label="@L["track.next"]" Disabled="@Stopped(TrackCommands.Next)" OnClick="Next" />
             <IconButton Class="bar-mode" Icon="@(Repeated == TrackRepeat.One ? LuxIcons.RepeatOne : LuxIcons.Repeat)" Label="@L["track.repeat" + Repeated]" Selected="@(Repeated != TrackRepeat.Off)" Disabled="@Still" OnClick="Repeat" />
         }
@@ -78,13 +78,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     private bool Still => this.State != TrackBarState.Ready;
 
     /// <summary>
-    /// How the chip of the play is drawn
+    /// How the tile of the play is drawn
     /// </summary>
-    private ChipState Lit => this.State switch
+    private TileState Lit => this.State switch
     {
-        TrackBarState.Ready => ChipState.On,
-        TrackBarState.Reconnecting => ChipState.Waiting,
-        _ => ChipState.Off,
+        TrackBarState.Ready => TileState.On,
+        TrackBarState.Reconnecting => TileState.Waiting,
+        _ => TileState.Off,
     };
 
     /// <summary>

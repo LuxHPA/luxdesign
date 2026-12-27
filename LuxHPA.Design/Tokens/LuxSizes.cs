@@ -181,34 +181,14 @@ public static class LuxSizes
     public const double DetailCoverTablet = 220;
 
     /// <summary>
-    /// The width of the navigation with its labels beside the stem
-    /// </summary>
-    public const double NavWidth = 246;
-
-    /// <summary>
-    /// The title of a group of destinations
-    /// </summary>
-    public const double RowNavGroup = 36;
-
-    /// <summary>
-    /// A row of the list a destination opens
-    /// </summary>
-    public const double RowNavNested = 26;
-
-    /// <summary>
-    /// How far the names of that list start from the stem
-    /// </summary>
-    public const double NavNestedIndent = 26;
-
-    /// <summary>
-    /// The fade over an end of that list, while it goes on past it
+    /// The fade over an end of a list beside the stem, while it goes on past it
     /// </summary>
     public const double NavFade = 28;
 
     /// <summary>
-    /// The distance between the commands of the wide navigation and the bottom of the window, above the bend of the stem
+    /// The distance between the commands of a stem that bends into the foot and the bottom of the window
     /// </summary>
-    public const double NavCommandsBottom = 110;
+    public const double StemFoot = 110;
 
     /// <summary>
     /// A media row on the desktop

@@ -42,9 +42,9 @@ public static class LuxShape
     public const double RadiusPersonRatio = 0.27;
 
     /// <summary>
-    /// The radius of a chip, as a fraction of its side
+    /// The radius of a tile, as a fraction of its side
     /// </summary>
-    public const double RadiusChipRatio = 0.27;
+    public const double RadiusTileRatio = 0.27;
 
     /// <summary>
     /// Buttons, snackbar, message bar, focus ring
@@ -55,6 +55,11 @@ public static class LuxShape
     /// Cards and dropdown menus
     /// </summary>
     public const double RadiusCard = 14;
+
+    /// <summary>
+    /// The radius of the block of the SoX engine in the signal path
+    /// </summary>
+    public const double RadiusBlock = 20;
 
     /// <summary>
     /// Sheets (top corners only) and dialogs
@@ -72,7 +77,7 @@ public static class LuxShape
     public const double StrokeHair = 1;
 
     /// <summary>
-    /// The outline of a control: checkbox, radio, idle chip, chip block, the cursor of the wings
+    /// The outline of a control: checkbox, radio, idle tile, tile block, the cursor of the wings
     /// </summary>
     public const double StrokeControl = 1.5;
 
@@ -91,43 +96,7 @@ public static class LuxShape
     #region Classes
 
     /// <summary>
-    /// The SoX engine in the signal path, a box with pins along its top and bottom
-    /// </summary>
-    public static class ChipBlock
-    {
-        /// <summary>
-        /// The radius of the box
-        /// </summary>
-        public const double Radius = 20;
-
-        /// <summary>
-        /// The width of a pin
-        /// </summary>
-        public const double PinWidth = 3;
-
-        /// <summary>
-        /// The length of a pin, away from the box
-        /// </summary>
-        public const double PinLength = 6;
-
-        /// <summary>
-        /// The distance between the box and its pins
-        /// </summary>
-        public const double PinOffset = 3;
-
-        /// <summary>
-        /// The distance of the first and the last pin from the corners of the box
-        /// </summary>
-        public const double PinInset = 30;
-
-        /// <summary>
-        /// The least distance between two pins; the pins spread evenly along the side
-        /// </summary>
-        public const double PinPitch = 34;
-    }
-
-    /// <summary>
-    /// The yard: each option a ribbon that thins into the chip
+    /// The yard: each option a ribbon that thins into the tile
     /// </summary>
     public static class Yard
     {
@@ -137,7 +106,7 @@ public static class LuxShape
         public const double RibbonStart = 3;
 
         /// <summary>
-        /// The thickness of a ribbon at the chip
+        /// The thickness of a ribbon at the tile
         /// </summary>
         public const double RibbonEnd = 1.2;
     }

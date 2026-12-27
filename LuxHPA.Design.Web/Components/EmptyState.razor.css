@@ -4,7 +4,7 @@
  */
 
 /*
-    A thread of line that reaches the chip, the title under it, then the cause and the action, all on the left; in the
+    A thread of line that reaches the tile, the title under it, then the cause and the action, all on the left; in the
     middle of the height its page leaves it.
 */
 .lux-empty-state { display: flex; flex: 1 0 auto; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--lux-space-12); padding-block: var(--lux-space-24); }

@@ -5,15 +5,15 @@ namespace LuxHPA.Design.Geometry;
 
 /// <summary>
 /// The wings of a player: two mirrored veils carried by ribbons that run from the left edge and thin, through a funnel,
-/// into the chip at <see cref="Mouth"/>; the light leaves the chip towards the right. Each half of the outline is drawn
+/// into the tile at <see cref="Mouth"/>; the light leaves the tile towards the right. Each half of the outline is drawn
 /// above the axis, at <see cref="Height"/> / 2, and mirrored under it. The constants are the outline of one half, in
 /// distances from the top edge, from the axis or from the mouth; the instances are the sizes of the wings
 /// </summary>
 /// <param name="Width">The width of the wings, from the left edge of the ribbons to the end of <see cref="Tail"/></param>
 /// <param name="Height">The height of the wings, from the top of the upper ribbon to the bottom of the lower one</param>
-/// <param name="Chip">The side of the body of the chip</param>
-/// <param name="Tail">The room after the chip, up to <see cref="Width"/></param>
-public sealed record WingsGeometry(double Width, double Height, double Chip, double Tail)
+/// <param name="Tile">The side of the tile</param>
+/// <param name="Tail">The room after the tile, up to <see cref="Width"/></param>
+public sealed record WingsGeometry(double Width, double Height, double Tile, double Tail)
 {
     #region Constants
 
@@ -23,7 +23,7 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     public const double Edge = 6;
 
     /// <summary>
-    /// The length of the funnel, where the ribbons bend from their straight run into the chip
+    /// The length of the funnel, where the ribbons bend from their straight run into the tile
     /// </summary>
     public const double Funnel = 86;
 
@@ -69,12 +69,12 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     public const double OuterFunnelPull = 44;
 
     /// <summary>
-    /// The pull of the outer edge of a ribbon at the chip, back from it
+    /// The pull of the outer edge of a ribbon at the tile, back from it
     /// </summary>
     public const double OuterMouthPull = 40;
 
     /// <summary>
-    /// The pull of the inner edge of a ribbon at the chip, back from it
+    /// The pull of the inner edge of a ribbon at the tile, back from it
     /// </summary>
     public const double InnerMouthPull = 44;
 
@@ -99,12 +99,12 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     public const double InnerCornerPull = 20;
 
     /// <summary>
-    /// Where the outer edge of a ribbon meets the chip, above the axis
+    /// Where the outer edge of a ribbon meets the tile, above the axis
     /// </summary>
     public const double MouthOuter = 5;
 
     /// <summary>
-    /// Where the inner edge of a ribbon meets the chip, above the axis
+    /// Where the inner edge of a ribbon meets the tile, above the axis
     /// </summary>
     public const double MouthInner = 3.4;
 
@@ -114,12 +114,12 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     public const double VeilGap = 2;
 
     /// <summary>
-    /// The opacity of the veil at the left, fading to <see cref="VeilEnd"/> at the chip
+    /// The opacity of the veil at the left, fading to <see cref="VeilEnd"/> at the tile
     /// </summary>
     public const double VeilStart = 0.10;
 
     /// <summary>
-    /// The opacity of the veil at the chip
+    /// The opacity of the veil at the tile
     /// </summary>
     public const double VeilEnd = 0.03;
 
@@ -164,7 +164,7 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     public const double FunnelFall = 1.6;
 
     /// <summary>
-    /// How far before the chip the waveform has fallen to nothing
+    /// How far before the tile the waveform has fallen to nothing
     /// </summary>
     public const double FunnelTip = 6;
 
@@ -174,7 +174,7 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     public const double CursorInset = 18;
 
     /// <summary>
-    /// The room between the chip and the light that leaves it
+    /// The room between the tile and the light that leaves it
     /// </summary>
     public const double LightGap = 2;
 
@@ -217,9 +217,9 @@ public sealed record WingsGeometry(double Width, double Height, double Chip, dou
     public double Axis => this.Height / 2;
 
     /// <summary>
-    /// Where the ribbons meet the chip, its left side
+    /// Where the ribbons meet the tile, its left side
     /// </summary>
-    public double Mouth => this.Width - this.Tail - this.Chip;
+    public double Mouth => this.Width - this.Tail - this.Tile;
 
     /// <summary>
     /// Where the funnel starts

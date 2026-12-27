@@ -10,7 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @*
     A table of a list of any length: its heading stays while the rows scroll, a column the list can follow sorts it, and in a
-    narrow page the least important columns go. Each row starts with its mark, the chip of the one that plays, its number, its cover or
+    narrow page the least important columns go. Each row starts with its mark, the tile of the one that plays, its number, its cover or
     the handle that moves it, and ends with its ⋮
 *@
 <div @ref="Element" class="lux-table @(HideHeadings ? "bare" : null)" style="@FormattableString.Invariant($"--lead:{Lead}px")" @attributes="Attributes">
@@ -149,7 +149,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <td class="@(Number is null ? null : "number")" role="gridcell">
             @if (Playing?.Invoke(row) == true)
             {
-                <Chip Class="table-mark" Side="LuxChips.Mark" />
+                <Tile Class="table-mark" Side="LuxTiles.Mark" />
             }
             else if (Image is not null)
             {

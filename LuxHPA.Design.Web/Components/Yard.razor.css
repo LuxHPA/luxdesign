@@ -5,7 +5,7 @@
 
 /*
     The options in a column, each row with its text and its node at the end; the ribbons stretch from the nodes to the
-    chip, which sits in the middle of the rows.
+    tile, which sits in the middle of the rows.
 */
 .lux-yard-field { display: grid; align-content: end; gap: var(--lux-space-4); min-width: 0; }
 .lux-yard { display: grid; grid-template-columns: max-content minmax(var(--lux-space-36), 10rem) auto; justify-content: start; align-items: center; min-width: 0; }
@@ -17,7 +17,7 @@
 .yard-ribbons { display: block; width: 100%; height: calc(var(--lux-row-menu) * var(--yard-rows)); overflow: visible; }
 .yard-ribbons ::deep .ribbon { fill: var(--lux-line); transition: fill var(--lux-motion-yard); }
 .yard-ribbons ::deep .ribbon.chosen { fill: var(--lux-accent); }
-.lux-yard ::deep .yard-chip { width: var(--lux-chip-option); margin-inline-start: calc(-1 * var(--lux-stroke-hair)); }
+.lux-yard ::deep .yard-tile { width: var(--lux-tile-option); margin-inline-start: calc(-1 * var(--lux-stroke-hair)); }
 .lux-yard:has(input:disabled) { opacity: .38; }
 .lux-yard:has(input:disabled) .yard-option { cursor: default; }
 .yard-label, .yard-message { margin: 0; font: var(--lux-type-caption); color: var(--lux-text-2); }

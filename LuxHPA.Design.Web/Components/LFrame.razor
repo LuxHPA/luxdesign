@@ -7,19 +7,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
     The L frame: the stem along the left edge with the destinations in its lower half and the commands of the page at
     its bottom, under a rule; the content from content.left. The stem neither scrolls with the page nor hides; it scrolls
     on its own only when the window is too short for it.
-    With a foot, as in a player of music, the stem bends into the thread of the foot; the destinations are rows from its
-    top, their labels beside it, and the content stays between the header and the foot, its parts scrolling on their own.
-    What a page fixes behind everything, at a negative level, shows under the navigation and the foot too
+    With a foot, as in a player of music, the stem bends into the thread of the foot, with the destinations from its top;
+    the content stays between the header and the foot, its parts scrolling on their own. What a page fixes behind
+    everything, at a negative level, shows under the stem and the foot too
 *@
-<div class="lux-frame @(Foot is null ? null : "wide")">
+<div class="lux-frame @(Foot is null ? null : "with-foot")">
     @if (Foot is not null)
     {
         <div class="ribbon"></div>
     }
-    <div class="@(Foot is null ? "stem quiet-scroll" : "side")">
+    <div class="stem quiet-scroll">
         @if (Destinations is not null)
         {
-            <nav class="@(Foot is null ? "stem-nav" : "side-nav quiet-scroll")" aria-label="@NavigationLabel">@Destinations</nav>
+            <nav class="stem-nav" aria-label="@NavigationLabel">@Destinations</nav>
         }
         @if (Commands is not null)
         {
@@ -37,8 +37,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     #region Properties
 
     /// <summary>
-    /// The destinations, <see cref="NavItem"/>, with a foot also in <see cref="NavGroup"/> and <see cref="NavBranch"/>;
-    /// without them the stem is empty, as during the first start
+    /// The destinations, <see cref="NavItem"/>; without them the stem is empty, as during the first start
     /// </summary>
     [Parameter]
     public RenderFragment? Destinations { get; set; }

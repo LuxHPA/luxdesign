@@ -1,0 +1,7 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.drop-row { position: relative; --drop-inset: 0 var(--lux-space-4); }
+.drop-row:hover { background: none; }

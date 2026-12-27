@@ -1,0 +1,37 @@
+@*
+SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
+SPDX-License-Identifier: GPL-3.0-or-later
+*@
+
+@implements IDisposable
+@inject IStringLocalizer<Strings> L
+@inject ThemeChoice ThemeChoice
+
+@* The command of the theme in the stem, with the current one as its label. In the menu of the ⋮ ThemeItems takes its place *@
+@{
+    string theme = L.Theme(ThemeChoice.Mode);
+}
+<StemCommand Label="@theme" AriaLabel="@($"{L["theme.title"]}: {theme}")">
+    <Icon>
+        @* The icon follows the theme in force, which the system decides when the choice follows it *@
+        <LuxIcon Icon="LuxIcons.ThemeLight" Class="light-icon" />
+        <LuxIcon Icon="LuxIcons.ThemeDark" Class="dark-icon" />
+    </Icon>
+    <Items><ThemeItems /></Items>
+</StemCommand>
+
+@code {
+    #region Public methods
+
+    /// <inheritdoc />
+    public void Dispose() => this.ThemeChoice.Changed -= this.StateHasChanged;
+
+    #endregion
+
+    #region Protected methods
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => this.ThemeChoice.Changed += this.StateHasChanged;
+
+    #endregion
+}
