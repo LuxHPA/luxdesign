@@ -1,0 +1,70 @@
+<!--
+  The project of an app of Windows and macOS imports this file: TrayApp.props does for a tray app, and the project of an
+  app with a window does by itself, after AssemblyName and AppIcon, the product whose icons in Assets are those of the
+  app. The disk image and the Windows installer take their icon from there too.
+-->
+<Project>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- The texts follow the language of the system, English or Italian -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <AppIcons>$(MSBuildThisFileDirectory)Assets/$(AppIcon)/</AppIcons>
+    <ApplicationIcon>$(AppIcons)app-windows.ico</ApplicationIcon>
+  </PropertyGroup>
+  <!-- A publish for a platform is self-contained and trimmed, without the symbols and the documentation of the code -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishTrimmed>true</PublishTrimmed>
+    <DebugType>none</DebugType>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="$(AppIcons)app-windows.ico" Link="Assets/app-windows.ico" />
+  </ItemGroup>
+  <!-- SkiaSharp and HarfBuzzSharp carry the symbol files of their native libraries, which stay out of the publish -->
+  <Target Name="RemoveNativeSymbolFiles" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+  <!--
+    The packages whose files the publish holds once it is trimmed. Those of .NET come with the server, whose documents
+    have their license and notices.
+  -->
+  <Target Name="FindPublishedPackages" AfterTargets="ILLink">
+    <ItemGroup>
+      <PublishedFile Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.NuGetPackageId)' != '' and '%(ResolvedFileToPublish.ReferenceSourceTarget)' != 'ProjectReference' and !$([System.String]::Copy('%(ResolvedFileToPublish.NuGetPackageId)').StartsWith('Microsoft.NETCore.App.'))" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(PublishedFile->'%(NuGetPackageId)')">
+      <Output TaskParameter="Filtered" ItemName="PublishedPackage" />
+    </RemoveDuplicates>
+  </Target>
+  <!--
+    licenses/<package>/ of the publish holds the license and the notices of each package: those in the package, or, for
+    one that carries none, those of its repository at the same version, kept in Licenses. A package without either
+    stops the publish.
+  -->
+  <Target Name="AddPackageLicenses" AfterTargets="FindPublishedPackages" Outputs="%(PublishedPackage.Identity)">
+    <PropertyGroup>
+      <PackageName>%(PublishedPackage.Identity)</PackageName>
+      <PackageVersion>%(PublishedPackage.NuGetPackageVersion)</PackageVersion>
+      <PackageFolder>$([MSBuild]::NormalizeDirectory('$(NuGetPackageRoot)', '$(PackageName.ToLowerInvariant())', '$(PackageVersion)'))</PackageFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <PackageLicense Remove="@(PackageLicense)" />
+      <PackageLicense Include="$(PackageFolder)LICENSE*;$(PackageFolder)THIRD-PARTY-NOTICES*" />
+    </ItemGroup>
+    <PropertyGroup Condition="'@(PackageLicense)' == ''">
+      <!-- The packages of Avalonia come from one repository, except those with a folder of their own -->
+      <PackageName Condition="$(PackageName.StartsWith('Avalonia.')) and !Exists('$(MSBuildThisFileDirectory)Licenses/$(PackageName)')">Avalonia</PackageName>
+    </PropertyGroup>
+    <ItemGroup Condition="'@(PackageLicense)' == ''">
+      <PackageLicense Include="$(MSBuildThisFileDirectory)Licenses/$(PackageName)/$(PackageVersion)/*" />
+    </ItemGroup>
+    <Error Condition="'@(PackageLicense)' == ''" Text="missing: the license of $(PackageName) $(PackageVersion), in the package or in LuxHPA.Desktop/Licenses" />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(PackageLicense)" RelativePath="licenses/$(PackageName)/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

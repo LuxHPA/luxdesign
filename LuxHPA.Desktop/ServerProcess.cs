@@ -3,12 +3,12 @@
 
 using System.Diagnostics;
 
-namespace LuxHPA.Tray;
+namespace LuxHPA.Desktop;
 
 /// <summary>
-/// The server as a child process whose life is bound to the tray app. The tray app holds the standard input of the
-/// server, which stops when it closes: on Quit, and when the tray app ends for any reason, because the system closes
-/// the pipe. On Windows the server is also in a job object that the system ends with the tray app
+/// The server as a child process whose life is bound to the app. The app holds the standard input of the
+/// server, which stops when it closes: on Quit, and when the app ends for any reason, because the system closes
+/// the pipe. On Windows the server is also in a job object that the system ends with the app
 /// </summary>
 public sealed class ServerProcess
 {

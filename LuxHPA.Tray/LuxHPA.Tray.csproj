@@ -7,4 +7,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\LuxHPA.Desktop\LuxHPA.Desktop.csproj" />
+  </ItemGroup>
+
 </Project>

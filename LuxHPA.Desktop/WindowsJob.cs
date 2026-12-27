@@ -6,10 +6,10 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace LuxHPA.Tray;
+namespace LuxHPA.Desktop;
 
 /// <summary>
-/// The Windows job object that holds the server and its child processes: the system ends them when the tray app ends,
+/// The Windows job object that holds the server and its child processes: the system ends them when the app ends,
 /// because its handle is the last one of the job and the job kills its processes when it closes
 /// </summary>
 [SupportedOSPlatform("windows")]
@@ -32,7 +32,7 @@ public static class WindowsJob
     #region Static fields
 
     /// <summary>
-    /// The job, created at the first process; its handle stays open for the life of the tray app
+    /// The job, created at the first process; its handle stays open for the life of the app
     /// </summary>
     private static IntPtr s_job;
 

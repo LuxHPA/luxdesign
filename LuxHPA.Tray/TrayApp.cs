@@ -7,9 +7,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
-using System.Diagnostics;
-using System.Net;
-using System.Net.Sockets;
+using LuxHPA.Desktop;
 using System.Reflection;
 
 namespace LuxHPA.Tray;
@@ -20,20 +18,6 @@ namespace LuxHPA.Tray;
 /// </summary>
 public sealed class TrayApp : Application
 {
-    #region Static fields
-
-    /// <summary>
-    /// The interval between two reads of the health of the server
-    /// </summary>
-    private static readonly TimeSpan HealthInterval = TimeSpan.FromSeconds(3);
-
-    /// <summary>
-    /// The time the server has to stop in order on Quit: its own shutdown takes at most twice ten seconds
-    /// </summary>
-    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(25);
-
-    #endregion
-
     #region Fields
 
     /// <summary>
@@ -47,9 +31,9 @@ public sealed class TrayApp : Application
     private readonly ServerSettings _settings;
 
     /// <summary>
-    /// Ends the reads of the health on Quit
+    /// The server
     /// </summary>
-    private readonly CancellationTokenSource _quit = new CancellationTokenSource();
+    private readonly DesktopServer _server;
 
     /// <summary>
     /// The status line of the menu
@@ -57,9 +41,9 @@ public sealed class TrayApp : Application
     private readonly NativeMenuItem _status = new NativeMenuItem { IsEnabled = false };
 
     /// <summary>
-    /// The server, <see langword="null"/> when it could not start
+    /// Whether the user chose Quit
     /// </summary>
-    private ServerProcess? _server;
+    private bool _quitting;
 
     #endregion
 
@@ -74,19 +58,13 @@ public sealed class TrayApp : Application
     {
         this._product = product;
         this._settings = settings;
+        this._server = new DesktopServer(product, settings);
         this.Name = product.Name;
     }
 
     #endregion
 
     #region Public methods
-
-    /// <summary>
-    /// Opens the interface of the server in the default browser
-    /// </summary>
-    /// <param name="url">The address of the interface</param>
-    public static void OpenAdmin(Uri url) =>
-        Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true })?.Dispose();
 
     /// <summary>
     /// Loads the theme: on Windows the menu of the icon is an Avalonia window, whose items have no look without one
@@ -104,7 +82,7 @@ public sealed class TrayApp : Application
             throw new InvalidOperationException("the tray app needs the classic desktop lifetime");
         this._status.Header = Texts.Starting;
         NativeMenuItem open = new NativeMenuItem(Texts.Open(this._product.Name));
-        open.Click += (_, _) => OpenAdmin(this._settings.AdminUrl);
+        open.Click += (_, _) => DesktopApp.OpenInBrowser(this._settings.AdminUrl);
         NativeMenuItem version = new NativeMenuItem(Texts.Version(
             Assembly.GetEntryAssembly()!.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion))
         {
@@ -116,16 +94,14 @@ public sealed class TrayApp : Application
         // On macOS the icon is a template: the menu bar draws it in its own colors
         TrayIcon tray = new TrayIcon
         {
-            Icon = new WindowIcon(AssetLoader.Open(new Uri(OperatingSystem.IsMacOS()
-                ? $"avares://{this._product.TrayCommand}/Assets/tray-macos.png"
-                : $"avares://{this._product.TrayCommand}/Assets/tray-windows.ico"))),
+            Icon = new WindowIcon(AssetLoader.Open(DesktopApp.Asset(OperatingSystem.IsMacOS() ? "Assets/tray-macos.png" : "Assets/app-windows.ico"))),
             ToolTipText = this._product.Name,
             Menu = [this._status, open, new NativeMenuItemSeparator(), version, new NativeMenuItemSeparator(), quit],
         };
         MacOSProperties.SetIsTemplateIcon(tray, true);
         // On Windows the left click opens the interface and the right click the menu; on macOS a click opens the menu
         if (OperatingSystem.IsWindows())
-            tray.Clicked += (_, _) => OpenAdmin(this._settings.AdminUrl);
+            tray.Clicked += (_, _) => DesktopApp.OpenInBrowser(this._settings.AdminUrl);
         TrayIcon.SetIcons(this, [tray]);
 
         // Opening the app again while it runs, which macOS turns into a reopen of this one, opens the interface
@@ -135,22 +111,11 @@ public sealed class TrayApp : Application
             activation.Activated += (_, activated) =>
             {
                 if (activated.Kind == ActivationKind.Reopen)
-                    OpenAdmin(this._settings.AdminUrl);
+                    DesktopApp.OpenInBrowser(this._settings.AdminUrl);
             };
         }
 
-        string executable = Path.Combine(AppContext.BaseDirectory, "server", OperatingSystem.IsWindows() ? $"{this._product.Command}.exe" : this._product.Command);
-        try
-        {
-            this._server = ServerProcess.Start(executable, this._settings);
-        }
-        catch (Exception error)
-        {
-            this._status.Header = Texts.StartFailed(error.Message);
-            base.OnFrameworkInitializationCompleted();
-            return;
-        }
-        _ = this.WatchAsync(this._server);
+        _ = this.WatchAsync();
         base.OnFrameworkInitializationCompleted();
     }
 
@@ -161,58 +126,11 @@ public sealed class TrayApp : Application
     /// <summary>
     /// Shows the status of the server: its health while it runs, then why it stopped
     /// </summary>
-    /// <param name="server">The running server</param>
-    private async Task WatchAsync(ServerProcess server)
+    private async Task WatchAsync()
     {
-        Task<ServerExit> exited = server.WaitForExitAsync();
-        using HttpClient http = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = HealthInterval };
-        while (!exited.IsCompleted && !this._quit.IsCancellationRequested)
-        {
-            try
-            {
-                string answer = await http.GetStringAsync(this._settings.HealthUrl, this._quit.Token);
-                this.SetStatus(this._product.Limit?.Invoke(answer) ?? Texts.Running);
-            }
-            catch (HttpRequestException)
-            {
-                // The server is not listening yet, or no longer
-            }
-            catch (TaskCanceledException)
-            {
-                // A read past the interval, or Quit
-            }
-            await Task.WhenAny(exited, Task.Delay(HealthInterval, this._quit.Token));
-        }
-        ServerExit exit = await exited;
-        if (this._quit.IsCancellationRequested)
-            return;
-        // The server reports every failure with exit code 1: a port taken by another program is told apart here, so
-        // the status names it in the language of the menu
-        IPEndPoint? listener = this._settings.Listener;
-        this.SetStatus(exit.Code != 0 && listener is not null && IsTaken(listener) ? Texts.PortInUse(listener.Port) : Texts.Stopped(exit));
-    }
-
-    /// <summary>
-    /// Whether another program listens on <paramref name="listener"/>
-    /// </summary>
-    /// <param name="listener">The listener of the server</param>
-    /// <returns>Whether the address is taken</returns>
-    private static bool IsTaken(IPEndPoint listener)
-    {
-        TcpListener probe = new TcpListener(listener);
-        try
-        {
-            probe.Start();
-            return false;
-        }
-        catch (SocketException error)
-        {
-            return error.SocketErrorCode == SocketError.AddressAlreadyInUse;
-        }
-        finally
-        {
-            probe.Stop();
-        }
+        string? stopped = await this._server.RunAsync(answer => this.SetStatus(this._product.Limit?.Invoke(answer) ?? Texts.Running));
+        if (stopped is not null)
+            this.SetStatus(stopped);
     }
 
     /// <summary>
@@ -228,12 +146,11 @@ public sealed class TrayApp : Application
     /// <param name="desktop">The lifetime of the app</param>
     private async Task QuitAsync(IClassicDesktopStyleApplicationLifetime desktop)
     {
-        if (this._quit.IsCancellationRequested)
+        if (this._quitting)
             return;
-        await this._quit.CancelAsync();
+        this._quitting = true;
         this._status.Header = Texts.Stopping;
-        if (this._server is not null)
-            await this._server.StopAsync(StopTimeout);
+        await this._server.StopAsync();
         desktop.Shutdown();
     }
 

@@ -4,15 +4,15 @@
 #Requires -Version 7
 <#
   Builds the Windows installers of a product, <product>-windows-x86_64.msi and <product>-windows-arm64.msi, in
-  <Release>. Each installs the tray app published here, the server of <product>-windows-<arch>.zip from <Release> in
-  server\, and the doc\ of that zip, with the licenses of the packages of the tray app. The installers are not signed.
+  <Release>. Each installs the app published here, the server of <product>-windows-<arch>.zip from <Release> in
+  server\, and the doc\ of that zip, with the licenses of the packages of the app. The installers are not signed.
 
   Runs in PowerShell 7.
 
   Usage: packaging\windows\build-msi.ps1 -Product <name> -Sources <folder> -Work <folder> -Release <folder> -Version N.N.N [-Platforms x64,arm64]
     Product  the repository of the product, as luxdsp
     Sources  the folder with the clones of the product and of luxdesign
-    Work     the folder of the tray publish, the installed files and the WiX build
+    Work     the folder of the publish of the app, the installed files and the WiX build
     Release  the folder of the release files, which holds the server zips
     Version  the release version, which is also the version of the installer
 #>
@@ -36,7 +36,9 @@ $descriptor = @{}
 foreach ($line in [regex]::Matches((Get-Content -Raw (Join-Path $repo 'deploy' 'product.env')), '(?m)^(\w+)=(?:"([^"]*)"|(\S*))')) {
     $descriptor[$line.Groups[1].Value] = $line.Groups[2].Value + $line.Groups[3].Value
 }
-$icon = Join-Path (dotnet msbuild (Join-Path $repo $descriptor.PRODUCT_TRAY) -getProperty:TrayIcons) 'tray-windows.ico'
+$project = Join-Path $repo $descriptor.PRODUCT_APP
+$app = (dotnet msbuild $project '-getProperty:AssemblyName,AppIcons,TrayApp' | ConvertFrom-Json).Properties
+$icon = Join-Path $app.AppIcons 'app-windows.ico'
 
 foreach ($platform in $Platforms) {
     # The runtime identifier, the platform name of the release files and the WiX platform.
@@ -47,18 +49,18 @@ foreach ($platform in $Platforms) {
     $archive = Join-Path $Release "$Product-$name.zip"
     if (-not (Test-Path $archive)) { throw "missing $archive" }
 
-    # The files to install: tray\, server\ as in the zip, and doc\ taken out of it.
+    # The files to install: app\, server\ as in the zip, and doc\ taken out of it.
     $folder = Join-Path $Work 'msi' $platform
     $payload = Join-Path $folder 'payload'
     if (Test-Path $payload) { Remove-Item -Recurse -Force $payload }
     Expand-Archive -Path $archive -DestinationPath (Join-Path $payload 'server')
     Move-Item (Join-Path $payload 'server' 'doc') (Join-Path $payload 'doc')
 
-    dotnet publish (Join-Path $repo $descriptor.PRODUCT_TRAY) -c Release -r $rid "-p:Version=$Version" `
-        --artifacts-path (Join-Path $Work 'artifacts') -o (Join-Path $payload 'tray')
-    if ($LASTEXITCODE -ne 0) { throw "tray publish failed for $rid" }
-    Move-Item (Join-Path $payload 'tray' 'licenses' '*') (Join-Path $payload 'doc' 'licenses')
-    Remove-Item (Join-Path $payload 'tray' 'licenses')
+    dotnet publish $project -c Release -r $rid "-p:Version=$Version" `
+        --artifacts-path (Join-Path $Work 'artifacts') -o (Join-Path $payload 'app')
+    if ($LASTEXITCODE -ne 0) { throw "app publish failed for $rid" }
+    Move-Item (Join-Path $payload 'app' 'licenses' '*') (Join-Path $payload 'doc' 'licenses')
+    Remove-Item (Join-Path $payload 'app' 'licenses')
 
     # The WiX build keeps its intermediate and output files in the work folder.
     $out = Join-Path $folder 'out'
@@ -67,6 +69,7 @@ foreach ($platform in $Platforms) {
         "-p:ProductName=$($descriptor.PRODUCT_NAME)" "-p:ProductId=$($descriptor.PRODUCT_WINDOWS_ID)" `
         "-p:ProductPort=$($descriptor.PRODUCT_PORT)" "-p:ProductUdp=$($descriptor.PRODUCT_WINDOWS_UDP)" `
         "-p:ProductUpgradeCode=$($descriptor.PRODUCT_WINDOWS_UPGRADE_CODE)" "-p:ProductIcon=$icon" `
+        "-p:ProductApp=$($app.AssemblyName)" "-p:ProductTray=$($app.TrayApp)" `
         "-p:BaseIntermediateOutputPath=$(Join-Path $folder 'obj')$([IO.Path]::DirectorySeparatorChar)" -o $out
     if ($LASTEXITCODE -ne 0) { throw "installer build failed for $platform" }
     Copy-Item (Join-Path $out "$Product.msi") (Join-Path $Release "$Product-$name.msi") -Force

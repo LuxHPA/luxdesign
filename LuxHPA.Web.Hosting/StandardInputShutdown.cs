@@ -15,8 +15,8 @@ public static class StandardInputShutdown
     #region Public methods
 
     /// <summary>
-    /// Stops the server when its standard input closes. The tray app holds the standard input of the server it starts:
-    /// it closes it to stop the server, and the system closes it when the tray app ends
+    /// Stops the server when its standard input closes. The app holds the standard input of the server it starts:
+    /// it closes it to stop the server, and the system closes it when the app ends
     /// </summary>
     /// <param name="host">The server, started</param>
     /// <param name="logger">The log of the stop</param>

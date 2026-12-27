@@ -8,7 +8,9 @@ path = [
     "**/*.csproj",
     "**/*.md",
     "**/*.resx",
-    "LuxHPA.Tray/Assets/*",
+    "brand/*.svg",
+    "LuxHPA.Desktop/Assets/**",
+    "LuxHPA.Desktop/DesktopApp.props",
     "LuxHPA.Tray/TrayApp.props",
     "LuxHPA.Web.Hosting/ServerApp.props",
     "packaging/freebsd/display",
@@ -22,8 +24,7 @@ path = [
     "packaging/macos/Info.plist",
     "packaging/windows/Installer.wixproj",
     "packaging/windows/Package.wxs",
-    "LuxHPA.Design.Web/wwwroot/*.png",
-    "LuxHPA.Design.Web/wwwroot/*.ico",
+    "LuxHPA.Design.Web/wwwroot/icons/**",
 ]
 SPDX-FileCopyrightText = "2026 Simone Filippini <info@simonefilippini.it>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
@@ -122,13 +123,19 @@ SPDX-FileCopyrightText = [
 SPDX-License-Identifier = "ISC AND MIT"
 
 [[annotations]]
-path = "LuxHPA.Tray/Licenses/Avalonia/**"
+path = "LuxHPA.Desktop/Licenses/Avalonia/**"
 precedence = "override"
 SPDX-FileCopyrightText = "AvaloniaUI OÜ and the authors NOTICE.md names"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = "LuxHPA.Tray/Licenses/MicroCom.Runtime/**"
+path = "LuxHPA.Desktop/Licenses/Avalonia.Controls.WebView/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 AvaloniaUI OÜ"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "LuxHPA.Desktop/Licenses/MicroCom.Runtime/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2021 Nikita Tsukanov"
 SPDX-License-Identifier = "MIT"

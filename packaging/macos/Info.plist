@@ -9,7 +9,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>@PRODUCT_NAME@</string>
 	<key>CFBundleExecutable</key>
-	<string>@PRODUCT@-tray</string>
+	<string>@APP_EXECUTABLE@</string>
 	<key>CFBundleIconFile</key>
 	<string>@PRODUCT_NAME@</string>
 	<key>CFBundlePackageType</key>
@@ -25,8 +25,7 @@
 		<string>en</string>
 		<string>it</string>
 	</array>
-	<key>LSUIElement</key>
-	<true/>
+	@APP_KIND@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>

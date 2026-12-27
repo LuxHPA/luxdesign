@@ -3,10 +3,10 @@
 
 using System.Globalization;
 
-namespace LuxHPA.Tray;
+namespace LuxHPA.Desktop;
 
 /// <summary>
-/// The texts of the menu, in Italian when the language of the system is Italian and in English otherwise
+/// The texts of an app, in Italian when the language of the system is Italian and in English otherwise
 /// </summary>
 public static class Texts
 {

@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using LuxHPA.Desktop;
 
 namespace LuxHPA.Tray;
 
@@ -23,19 +24,10 @@ public static class TrayProgram
     public static int Run(TrayProduct product, string[] args)
     {
         ServerSettings settings = ServerSettings.FromEnvironment(product);
-        Directory.CreateDirectory(settings.DataDirectory);
-        FileStream instance;
-        try
+        FileStream? instance = DesktopApp.TryHold(settings);
+        if (instance is null)
         {
-            instance = new FileStream(
-                Path.Combine(settings.DataDirectory, $"{product.TrayCommand}.lock"),
-                FileMode.OpenOrCreate,
-                FileAccess.ReadWrite,
-                FileShare.None);
-        }
-        catch (IOException)
-        {
-            TrayApp.OpenAdmin(settings.AdminUrl);
+            DesktopApp.OpenInBrowser(settings.AdminUrl);
             return 0;
         }
         using (instance)

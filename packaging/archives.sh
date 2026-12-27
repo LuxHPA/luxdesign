@@ -8,7 +8,7 @@
 # with the man page, its PDF and the licenses.
 #
 # A platform publishes where its SDK runs: freebsd.15-x64 on FreeBSD with the SDK of the ports, the others with
-# the Microsoft SDK on any host.
+# the Microsoft SDK on any host. A product whose deploy/extras.sh builds native code says where it builds.
 #
 # Usage: packaging/archives.sh <product> <sources> <work> <release> <version> [rid...]
 #   product  the repository of the product, as luxdsp

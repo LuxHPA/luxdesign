@@ -1,6 +1,7 @@
 <!--
-  A product in its folder of C:\Program Files: the tray app, the server in server\, the documents in doc\, a shortcut
-  in the Start menu and the inbound firewall rules of its port. No service and no automatic start: the user opens
+  A product in its folder of C:\Program Files: the app, the server in server\, the documents in doc\ and a shortcut in
+  the Start menu, with the inbound firewall rules of its port for a tray app, whose server answers the network; the
+  server of an app with a window answers this computer alone. No service and no automatic start: the user opens
   it from the Start menu. The data of the user, in the folder of the same name in %LOCALAPPDATA%, stays at every
   upgrade and at removal.
 -->
@@ -24,26 +25,28 @@
     <StandardDirectory Id="ProgramMenuFolder" />
 
     <Feature Id="Main">
-      <!-- The tray app, with the firewall rule of the port its server listens on and, for a server that answers the
-           players that look for it, the one of the UDP port of the same number -->
+      <!-- The app, with the firewall rule of the port the server of a tray app listens on and, for a server that
+           answers the players that look for it, the one of the UDP port of the same number -->
       <Component Directory="INSTALLFOLDER">
-        <File Id="TrayExe" Source="$(var.Payload)\tray\$(var.Command)-tray.exe" KeyPath="yes" />
+        <File Id="AppExe" Source="$(var.Payload)\app\$(var.App).exe" KeyPath="yes" />
+        <?if $(var.Tray) = "true" ?>
         <fw:FirewallException Id="Fw$(var.Id)$(var.Port)" Name="$(var.Name) TCP $(var.Port)" Port="$(var.Port)"
                               Protocol="tcp" Scope="any" Profile="all" />
+        <?endif?>
         <?if $(var.Udp) = "yes" ?>
         <fw:FirewallException Id="Fw$(var.Id)Discovery$(var.Port)" Name="$(var.Name) UDP $(var.Port)" Port="$(var.Port)"
                               Protocol="udp" Scope="any" Profile="all" />
         <?endif?>
       </Component>
-      <Files Include="$(var.Payload)\tray\**" Directory="INSTALLFOLDER">
-        <Exclude Files="$(var.Payload)\tray\$(var.Command)-tray.exe" />
+      <Files Include="$(var.Payload)\app\**" Directory="INSTALLFOLDER">
+        <Exclude Files="$(var.Payload)\app\$(var.App).exe" />
       </Files>
       <Files Include="$(var.Payload)\server\**" Directory="SERVERFOLDER" />
       <Files Include="$(var.Payload)\doc\**" Directory="DOCFOLDER" />
 
       <!-- The shortcut of a per-machine install, with the registry value Windows Installer asks as its key -->
       <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
-        <Shortcut Id="$(var.Id)Shortcut" Name="$(var.Name)" Target="[INSTALLFOLDER]$(var.Command)-tray.exe" WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut Id="$(var.Id)Shortcut" Name="$(var.Name)" Target="[INSTALLFOLDER]$(var.App).exe" WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\LuxHPA\$(var.Name)" Name="StartMenuShortcut"
                        Type="integer" Value="1" KeyPath="yes" />
       </Component>

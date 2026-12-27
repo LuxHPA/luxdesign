@@ -5,11 +5,11 @@ using System.Collections;
 using System.Net;
 using System.Net.Sockets;
 
-namespace LuxHPA.Tray;
+namespace LuxHPA.Desktop;
 
 /// <summary>
-/// The environment the tray app gives the server: the listener on all interfaces, data and log in the folder
-/// of the user, and the stop of the server when the tray app closes its standard input. The variables start with the
+/// The environment the app gives the server: the listener on all interfaces, data and log in the folder
+/// of the user, and the stop of the server when the app closes its standard input. The variables start with the
 /// command of the product, as <c>LUXDSP_</c>: one already in the environment of the user takes precedence over these
 /// values, except <c>EXIT_ON_STDIN_CLOSE</c>
 /// </summary>
@@ -34,6 +34,15 @@ public sealed class ServerSettings
 
     #endregion
 
+    #region Fields
+
+    /// <summary>
+    /// The product
+    /// </summary>
+    private readonly DesktopProduct _product;
+
+    #endregion
+
     #region Constructor
 
     /// <summary>
@@ -41,8 +50,9 @@ public sealed class ServerSettings
     /// </summary>
     /// <param name="product">The product</param>
     /// <param name="variables">The variables the server receives, by name</param>
-    private ServerSettings(TrayProduct product, IReadOnlyDictionary<string, string> variables)
+    private ServerSettings(DesktopProduct product, IReadOnlyDictionary<string, string> variables)
     {
+        this._product = product;
         this.Variables = variables;
         this.DataDirectory = variables[product.Prefix + DATA_DIR];
         this.Listener = ParseEndPoint(variables[product.Prefix + BIND]);
@@ -69,7 +79,7 @@ public sealed class ServerSettings
     /// </summary>
     /// <param name="product">The product</param>
     /// <returns>The settings</returns>
-    public static ServerSettings FromEnvironment(TrayProduct product)
+    public static ServerSettings FromEnvironment(DesktopProduct product)
     {
         string data = Environment.GetEnvironmentVariable(product.Prefix + DATA_DIR)
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), product.Name);
@@ -85,10 +95,26 @@ public sealed class ServerSettings
             if (name.StartsWith(product.Prefix, StringComparison.Ordinal))
                 variables[name] = (string?)entry.Value ?? string.Empty;
         }
-        // The server stops when the tray app closes its standard input or ends
+        // The server stops when the app closes its standard input or ends
         variables[product.Prefix + "EXIT_ON_STDIN_CLOSE"] = "true";
         return new ServerSettings(product, variables);
     }
+
+    /// <summary>
+    /// The same settings with another listener, for an app that decides where its server answers
+    /// </summary>
+    /// <param name="listener">The listener of the server</param>
+    /// <returns>The settings</returns>
+    public ServerSettings On(IPEndPoint listener) => this.With(BIND, listener.ToString());
+
+    /// <summary>
+    /// The same settings with a variable of the server that an app decides
+    /// </summary>
+    /// <param name="name">The name of the variable, after the prefix of the product</param>
+    /// <param name="value">The value</param>
+    /// <returns>The settings</returns>
+    public ServerSettings With(string name, string value) =>
+        new ServerSettings(this._product, new Dictionary<string, string>(this.Variables, StringComparer.Ordinal) { [this._product.Prefix + name] = value });
 
     #endregion
 
@@ -107,7 +133,7 @@ public sealed class ServerSettings
     #region Properties
 
     /// <summary>
-    /// The variables the server receives on top of the environment of the tray app, by name
+    /// The variables the server receives on top of the environment of the app, by name
     /// </summary>
     public IReadOnlyDictionary<string, string> Variables { get; }
 

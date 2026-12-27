@@ -92,6 +92,14 @@ fill() {
     END { exit failed }' "$1"
 }
 
+# Calls a function of deploy/extras.sh, for a product that has it.
+# call_extra <function> <argument>...
+call_extra() {
+  if declare -F "$1" >/dev/null; then
+    "$@"
+  fi
+}
+
 # Leaves a fragment of the product to the templates, empty when the product has none.
 # load_fragment <name> <file>
 load_fragment() {
@@ -150,8 +158,8 @@ prepare_publish() {
   if [ -f "$repo/deploy/extras.sh" ]; then
     # shellcheck source=/dev/null
     . "$repo/deploy/extras.sh"
-    prepare_extras "$2"
   fi
+  call_extra prepare_extras "$2"
 }
 
 # Publishes the server self-contained with the version, and puts what goes with it in the same folder: the executables
@@ -159,7 +167,7 @@ prepare_publish() {
 # publish_server <sources> <work> <rid> <folder>
 publish_server() {
   local sources=$1 work=$2 rid=$3 publish=$4 licenses=$4/doc/licenses
-  local suffix='' host=() templates executable
+  local suffix='' options=() templates executable
   [[ "$rid" != win-* ]] || suffix=.exe
   rm -rf "$publish"
   # The .NET host of the FreeBSD ports links libunwind.so.11 of devel/libunwind-devel, which the quarterly packages
@@ -172,12 +180,13 @@ publish_server() {
     mkdir -p "$work/host"
     cp "${templates[0]}" "$work/host/singlefilehost"
     patchelf --set-rpath '$ORIGIN' "$work/host/singlefilehost"
-    host=(-p:SingleFileHostSourcePath="$work/host/singlefilehost")
+    options=(-p:SingleFileHostSourcePath="$work/host/singlefilehost")
   fi
+  call_extra add_options "$rid"
   # The symbols go inside the assemblies of every project, so the executable keeps the line numbers of its
   # stack traces and no symbol file sits next to it.
   dotnet publish "$repo/$PRODUCT_SERVER" -c Release -r "$rid" --self-contained \
-    -p:Version="$VERSION" -p:DebugType=embedded ${host[@]+"${host[@]}"} --artifacts-path "$work/artifacts" -o "$publish"
+    -p:Version="$VERSION" -p:DebugType=embedded ${options[@]+"${options[@]}"} --artifacts-path "$work/artifacts" -o "$publish"
 
   add_licenses "$sources" "$licenses"
   if [ -d "$repo/docs" ]; then
@@ -190,9 +199,7 @@ publish_server() {
     mkdir -p "$licenses/libunwind"
     cp "/usr/local/share/licenses/libunwind-devel-$(pkg query %v libunwind-devel)/MIT" "$licenses/libunwind/LICENSE"
   fi
-  if [ -f "$repo/deploy/extras.sh" ]; then
-    add_extras "$work" "$rid" "$publish"
-  fi
+  call_extra add_extras "$work" "$rid" "$publish"
 
   # Files 0644 and folders 0755, whatever the packages of the interface carried; the executables 0755.
   find "$publish" -type d -exec chmod 0755 {} +

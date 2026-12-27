@@ -1,72 +1,18 @@
 <!--
   The project of a tray app imports this file after TrayCommand, the server of the product, as luxdsp. The app is
   <TrayCommand>-tray, not the name of the product: on a case-insensitive file system that name is the one of the
-  server. Its icons are those of the suite, in Assets here; a product with its own sets TrayIcons, before the import, to
-  a folder with the same three files. The disk image and the Windows installer take their icon from there too.
+  server. Its icons are those of <TrayCommand>.
 -->
 <Project>
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
     <AssemblyName>$(TrayCommand)-tray</AssemblyName>
-    <!-- The menu follows the language of the system, English or Italian -->
-    <InvariantGlobalization>false</InvariantGlobalization>
-    <TrayIcons Condition="'$(TrayIcons)' == ''">$(MSBuildThisFileDirectory)Assets/</TrayIcons>
-    <ApplicationIcon>$(TrayIcons)tray-windows.ico</ApplicationIcon>
+    <AppIcon>$(TrayCommand)</AppIcon>
+    <!-- The packages of an app without a window say it to macOS, and open the port of its server to the network -->
+    <TrayApp>true</TrayApp>
   </PropertyGroup>
-  <!-- A publish for a platform is self-contained and trimmed, without symbol files -->
-  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
-    <SelfContained>true</SelfContained>
-    <PublishTrimmed>true</PublishTrimmed>
-    <DebugType>none</DebugType>
-  </PropertyGroup>
+  <Import Project="..\LuxHPA.Desktop\DesktopApp.props" />
   <ItemGroup>
-    <AvaloniaResource Include="$(TrayIcons)tray-macos.png" Link="Assets/tray-macos.png" />
-    <AvaloniaResource Include="$(TrayIcons)tray-windows.ico" Link="Assets/tray-windows.ico" />
+    <AvaloniaResource Include="$(AppIcons)tray-macos.png" Link="Assets/tray-macos.png" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)LuxHPA.Tray.csproj" />
   </ItemGroup>
-  <!-- SkiaSharp and HarfBuzzSharp carry the symbol files of their native libraries, which stay out of the publish -->
-  <Target Name="RemoveNativeSymbolFiles" AfterTargets="ComputeResolvedFilesToPublishList">
-    <ItemGroup>
-      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
-    </ItemGroup>
-  </Target>
-  <!--
-    The packages whose files the publish holds once it is trimmed. Those of .NET come with the server, whose documents
-    have their license and notices.
-  -->
-  <Target Name="FindPublishedPackages" AfterTargets="ILLink">
-    <ItemGroup>
-      <PublishedFile Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.NuGetPackageId)' != '' and !$([System.String]::Copy('%(ResolvedFileToPublish.NuGetPackageId)').StartsWith('Microsoft.NETCore.App.'))" />
-    </ItemGroup>
-    <RemoveDuplicates Inputs="@(PublishedFile->'%(NuGetPackageId)')">
-      <Output TaskParameter="Filtered" ItemName="PublishedPackage" />
-    </RemoveDuplicates>
-  </Target>
-  <!--
-    licenses/<package>/ of the publish holds the license and the notices of each package: those in the package, or, for
-    one that carries none, those of its repository at the same version, kept in Licenses. A package without either
-    stops the publish.
-  -->
-  <Target Name="AddPackageLicenses" AfterTargets="FindPublishedPackages" Outputs="%(PublishedPackage.Identity)">
-    <PropertyGroup>
-      <PackageName>%(PublishedPackage.Identity)</PackageName>
-      <PackageVersion>%(PublishedPackage.NuGetPackageVersion)</PackageVersion>
-      <PackageFolder>$(NuGetPackageRoot)$(PackageName.ToLowerInvariant())/$(PackageVersion)/</PackageFolder>
-    </PropertyGroup>
-    <ItemGroup>
-      <PackageLicense Remove="@(PackageLicense)" />
-      <PackageLicense Include="$(PackageFolder)LICENSE*;$(PackageFolder)THIRD-PARTY-NOTICES*" />
-    </ItemGroup>
-    <PropertyGroup Condition="'@(PackageLicense)' == ''">
-      <!-- The packages of Avalonia come from one repository -->
-      <PackageName Condition="$(PackageName.StartsWith('Avalonia.'))">Avalonia</PackageName>
-    </PropertyGroup>
-    <ItemGroup Condition="'@(PackageLicense)' == ''">
-      <PackageLicense Include="$(MSBuildThisFileDirectory)Licenses/$(PackageName)/$(PackageVersion)/*" />
-    </ItemGroup>
-    <Error Condition="'@(PackageLicense)' == ''" Text="missing: the license of $(PackageName) $(PackageVersion), in the package or in LuxHPA.Tray/Licenses" />
-    <ItemGroup>
-      <ResolvedFileToPublish Include="@(PackageLicense)" RelativePath="licenses/$(PackageName)/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
-    </ItemGroup>
-  </Target>
 </Project>
