@@ -4,7 +4,7 @@
 namespace LuxHPA.Design.Icons;
 
 /// <summary>
-/// The icons in use in LuxDroid and LuxDSP, by the function they show. Lucide on a 24 grid, stroke
+/// The icons in use in the apps and the interfaces of the products, by the function they show. Lucide on a 24 grid, stroke
 /// <see cref="Tokens.LuxShape.StrokeIcon"/>, round caps and joins; only play, pause, previous, next and the selected
 /// favourite are filled
 /// </summary>

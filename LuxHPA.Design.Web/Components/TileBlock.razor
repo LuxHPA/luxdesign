@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     The tile as a block as wide as its column and as tall as its content, as the SoX engine in the signal path: a box with
     the outline of its state
 *@
-<div class="tile-block @State.ToString().ToLowerInvariant() @Class" @attributes="AdditionalAttributes">
+<div class="tile-block @State.ToString().ToLowerInvariant()">
     <span class="block-outline" aria-hidden="true"></span>
     @ChildContent
 </div>
@@ -26,18 +26,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
-
-    /// <summary>
-    /// Classes added to the block
-    /// </summary>
-    [Parameter]
-    public string? Class { get; set; }
-
-    /// <summary>
-    /// Attributes added to the block
-    /// </summary>
-    [Parameter(CaptureUnmatchedValues = true)]
-    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     #endregion
 }

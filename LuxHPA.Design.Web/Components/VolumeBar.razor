@@ -43,7 +43,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         }
         else
         {
-            <LuxSlider Class="volume-slider" Label="@L["volume.title"]" Value="Value" Minimum="Minimum" Maximum="Maximum" Step="Step" ValueText="@Text" ValueChanged="ValueChanged" Released="Released" />
+            <LuxSlider Class="volume-slider" Label="@L["volume.title"]" Value="Value" Maximum="Maximum" ValueText="@Text" ValueChanged="ValueChanged" Released="Released" />
             <span class="volume-value">@Text</span>
         }
     </text>;
@@ -55,22 +55,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     public double Value { get; set; }
 
     /// <summary>
-    /// The lowest volume
-    /// </summary>
-    [Parameter]
-    public double Minimum { get; set; }
-
-    /// <summary>
     /// The highest volume
     /// </summary>
     [Parameter]
     public double Maximum { get; set; } = 100;
-
-    /// <summary>
-    /// The distance between two volumes
-    /// </summary>
-    [Parameter]
-    public double Step { get; set; } = 1;
 
     /// <summary>
     /// The volume as it is shown

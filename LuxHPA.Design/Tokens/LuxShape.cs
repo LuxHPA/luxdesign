@@ -112,17 +112,6 @@ public static class LuxShape
     }
 
     /// <summary>
-    /// The badge of LuxDSP, text with a ring in the status colour
-    /// </summary>
-    public static class Badge
-    {
-        /// <summary>
-        /// The radius of the ring
-        /// </summary>
-        public const double Radius = 8;
-    }
-
-    /// <summary>
     /// The checkbox, an 18 dp squircle
     /// </summary>
     public static class Checkbox

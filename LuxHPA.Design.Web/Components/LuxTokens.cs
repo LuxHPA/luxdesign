@@ -86,7 +86,6 @@ public sealed class LuxTokens : ComponentBase
         Variable(css, "radius-14", Px(LuxShape.RadiusCard));
         Variable(css, "radius-20", Px(LuxShape.RadiusBlock));
         Variable(css, "radius-22", Px(LuxShape.RadiusSheet));
-        Variable(css, "stroke-icon", Number(LuxShape.StrokeIcon));
         Variable(css, "stroke-hair", Px(LuxShape.StrokeHair));
         Variable(css, "stroke-control", Px(LuxShape.StrokeControl));
         Variable(css, "stroke-light", Px(LuxShape.StrokeLight));
@@ -144,7 +143,6 @@ public sealed class LuxTokens : ComponentBase
 
         foreach (LuxTransition motion in Motions())
             Variable(css, Name(motion.Name), Transition(motion));
-        Variable(css, "motion-ignite-glow-delay", Ms(LuxMotion.Ignite.GlowDelay));
         Variable(css, "motion-snackbar-offset", Px(LuxMotion.SnackbarOffset));
         css.Append('}');
 
@@ -186,7 +184,6 @@ public sealed class LuxTokens : ComponentBase
         css.Append("@media (prefers-reduced-motion:reduce){:root{");
         foreach (LuxTransition motion in Motions())
             Variable(css, Name(motion.Name), Transition(LuxMotion.ReducedFade));
-        Variable(css, "motion-ignite-glow-delay", "0ms");
         css.Append("}}");
 
         // The backdrops of the dialogs take the theme too: before Chromium 122 they inherit nothing from the page
@@ -210,7 +207,6 @@ public sealed class LuxTokens : ComponentBase
             Variable(css, Name(color.Name), Color(dark ? color.Dark : color.Light));
         Variable(css, "shadow-menu", Shadow(LuxElevation.Menu, dark));
         Variable(css, "shadow-snackbar", Shadow(LuxElevation.Snackbar, dark));
-        Variable(css, "shadow-sheet", Shadow(LuxElevation.Sheet, dark));
         Variable(css, "shadow-dialog", Shadow(LuxElevation.Dialog, dark));
         IReadOnlyList<LuxShadow> glow = dark ? LuxElevation.Glow.Dark : LuxElevation.Glow.Light;
         Variable(css, "glow", string.Join(' ', glow.Select(layer => $"drop-shadow({Px(layer.X)} {Px(layer.Y)} {Px(layer.Blur)} {Color(layer.Color)})")));

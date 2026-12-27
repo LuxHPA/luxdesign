@@ -72,9 +72,9 @@ public static class LuxMotion
     public static readonly LuxTransition Bypass = new LuxTransition("motion.bypass", TimeSpan.FromMilliseconds(240), Decelerate);
 
     /// <summary>
-    /// The light going on, with the glow 80 ms later; a sheet or a dialog entering
+    /// The light going on; a sheet or a dialog entering
     /// </summary>
-    public static readonly LuxTransition Ignite = new LuxTransition("motion.ignite", TimeSpan.FromMilliseconds(320), Decelerate, TimeSpan.FromMilliseconds(80));
+    public static readonly LuxTransition Ignite = new LuxTransition("motion.ignite", TimeSpan.FromMilliseconds(320), Decelerate);
 
     /// <summary>
     /// The player opening: the foot opens into the wings

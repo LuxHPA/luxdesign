@@ -151,11 +151,6 @@ public static class LuxSizes
     public const double GridGapYTablet = 22;
 
     /// <summary>
-    /// The smallest cell of a grid on the phone: the grid has as many columns as fit
-    /// </summary>
-    public const double GridCellMin = 150;
-
-    /// <summary>
     /// The smallest cell of a grid on the tablet
     /// </summary>
     public const double GridCellMinTablet = 164;

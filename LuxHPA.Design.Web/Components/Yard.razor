@@ -11,9 +11,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @*
     A choice among two or three short options, each a radio of a native group on a row sensitive in full: the arrows move
     the choice within the group. Each option is a ribbon that thins into the tile at the end; the chosen one carries the
-    accent. With a label above it and a message under it, in the error colour when the value is refused
+    accent. With a label above it
 *@
-<div class="lux-yard-field @(Invalid ? "invalid" : null) @Class">
+<div class="lux-yard-field @Class">
     @if (Label is not null)
     {
         <span class="yard-label" id="@_labelId" data-marquee><span class="marquee-text">@Label</span></span>
@@ -22,9 +22,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
          role="radiogroup"
          style="@_style"
          aria-label="@AriaLabel"
-         aria-labelledby="@(Label is null ? null : _labelId)"
-         aria-describedby="@(string.IsNullOrEmpty(Message) ? null : _messageId)"
-         aria-invalid="@(Invalid ? "true" : null)">
+         aria-labelledby="@(Label is null ? null : _labelId)">
         <div class="yard-options">
             @for (int index = 0; index < Items.Count; index++)
             {
@@ -40,10 +38,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <svg class="yard-ribbons" viewBox="@_viewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false">@_ribbons</svg>
         <Tile Side="LuxTiles.OptionDesktop" State="@(_chosen >= 0 && !Disabled ? TileState.On : TileState.Idle)" Class="yard-tile" />
     </div>
-    @if (!string.IsNullOrEmpty(Message))
-    {
-        <p class="yard-message" id="@_messageId" role="@(Invalid ? "alert" : null)" data-marquee><span class="marquee-text">@Message</span></p>
-    }
 </div>
 
 @code {
@@ -73,11 +67,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// The id of the label, which names the group
     /// </summary>
     private readonly string _labelId = LuxId.New();
-
-    /// <summary>
-    /// The id of the message, which describes the group
-    /// </summary>
-    private readonly string _messageId = LuxId.New();
 
     /// <summary>
     /// The index of the option drawn as chosen, -1 for none
@@ -212,18 +201,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public string? Label { get; set; }
-
-    /// <summary>
-    /// A message under the group: a help, or the reason the value is refused
-    /// </summary>
-    [Parameter]
-    public string? Message { get; set; }
-
-    /// <summary>
-    /// The value is refused
-    /// </summary>
-    [Parameter]
-    public bool Invalid { get; set; }
 
     /// <summary>
     /// The name of the radios in their form

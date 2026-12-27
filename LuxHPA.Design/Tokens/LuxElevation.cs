@@ -23,11 +23,6 @@ public static class LuxElevation
     public static readonly LuxShadows Snackbar = new LuxShadows([new LuxShadow(0, 8, 24, 0x59000000)], [new LuxShadow(0, 8, 24, 0x59000000)]);
 
     /// <summary>
-    /// The shadow of a sheet, on <see cref="LuxColors.Surface1"/> with the <see cref="LuxColors.Rule"/> ring
-    /// </summary>
-    public static readonly LuxShadows Sheet = new LuxShadows([new LuxShadow(0, -12, 40, 0x2E101316)], [new LuxShadow(0, -12, 40, 0x80000000)]);
-
-    /// <summary>
     /// The shadow of a dialog, on <see cref="LuxColors.Surface1"/> with the <see cref="LuxColors.Rule"/> ring
     /// </summary>
     public static readonly LuxShadows Dialog = new LuxShadows([new LuxShadow(0, 24, 60, 0x73000000)], [new LuxShadow(0, 24, 60, 0x73000000)]);
