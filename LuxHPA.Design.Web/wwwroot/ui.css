@@ -17,7 +17,7 @@ body { color: var(--lux-text-1); font: var(--lux-type-body); font-feature-settin
 
 h1, h2, h3, h4, p { margin: 0; }
 h1 { font: var(--lux-type-display-sm); }
-h2, h3 { font: var(--lux-type-label); letter-spacing: var(--lux-type-label-tracking); text-transform: uppercase; color: var(--lux-text-2); }
+h2, h3, .section-title { font: var(--lux-type-label); letter-spacing: var(--lux-type-label-tracking); text-transform: uppercase; color: var(--lux-text-2); }
 h4 { font: var(--lux-type-body-strong); }
 p { color: var(--lux-text-2); }
 a { color: var(--lux-accent); }
