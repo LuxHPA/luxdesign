@@ -3,12 +3,14 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using Microsoft.Win32.SafeHandles;
 
 namespace LuxHPA.Web.Hosting;
 
 /// <summary>
 /// The files a program keeps in its data folder. A file is written whole under a temporary name, reaches the disk and
-/// then takes its name, so a power cut or a full disk leaves the one before it
+/// then takes its name, so a power cut or a full disk leaves the one before it; once written, a power cut leaves the new
+/// one
 /// </summary>
 public static partial class DataFile
 {
@@ -69,6 +71,11 @@ public static partial class DataFile
             file.Flush(true);
         }
         File.Move(temporary, path, true);
+        if (OperatingSystem.IsWindows())
+            return;
+        // The new name reaches the disk with the file that carries it
+        using SafeFileHandle named = File.OpenHandle(path, share: FileShare.ReadWrite | FileShare.Delete);
+        RandomAccess.FlushToDisk(named);
     }
 
     #endregion
