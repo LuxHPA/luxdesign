@@ -24,8 +24,13 @@
   border-end-start-radius: var(--lux-stem);
   background: linear-gradient(var(--lux-ribbon-1), var(--lux-ribbon-2), var(--lux-ribbon-3));
   color: var(--lux-on-ribbon);
-  -webkit-mask: var(--lux-stem-shoulder-mask) 0 0 / 100% var(--lux-stem-shoulder) no-repeat, linear-gradient(#000, #000) 0 var(--lux-stem-shoulder) / 100% 100% no-repeat;
-  mask: var(--lux-stem-shoulder-mask) 0 0 / 100% var(--lux-stem-shoulder) no-repeat, linear-gradient(#000, #000) 0 var(--lux-stem-shoulder) / 100% 100% no-repeat;
+  -webkit-mask: var(--shoulder), var(--straight);
+  mask: var(--shoulder), var(--straight);
+}
+/* The pieces of the mask: the shoulder and the straight part, which covers the last pixel of the shoulder, so that no seam shows at any zoom. */
+.stem, .ribbon {
+  --shoulder: var(--lux-stem-shoulder-mask) 0 0 / var(--lux-stem) var(--lux-stem-shoulder) no-repeat;
+  --straight: linear-gradient(#000, #000) 0 calc(var(--lux-stem-shoulder) - 1px) / var(--lux-stem) var(--straight-height, 100%) no-repeat;
 }
 .stem > :first-child { margin-block-start: auto; }
 .stem-nav, .stem-commands { display: flex; flex: none; flex-direction: column; }
@@ -89,7 +94,7 @@
 
 /*
     The stem that bends into the thread of the foot, in three pieces over one gradient: the shoulder, the straight part
-    and the bend, whose first pixel the straight part covers as it does the last one of the shoulder, so that no seam shows at any zoom.
+    and the bend, whose first pixel the straight part covers too.
 */
 .ribbon {
   position: fixed;
@@ -100,9 +105,9 @@
   width: var(--lux-stem-bend-reach);
   background: linear-gradient(var(--lux-ribbon-1), var(--lux-ribbon-2), var(--lux-ribbon-3));
   pointer-events: none;
-  --straight: linear-gradient(#000, #000) 0 calc(var(--lux-stem-shoulder) - 1px) / var(--lux-stem) calc(100% - var(--lux-stem-shoulder) - var(--lux-stem-bend) + 2px) no-repeat;
-  -webkit-mask: var(--lux-stem-shoulder-mask) 0 0 / var(--lux-stem) var(--lux-stem-shoulder) no-repeat, var(--straight), var(--lux-stem-bend-mask) 0 100% / 100% var(--lux-stem-bend) no-repeat;
-  mask: var(--lux-stem-shoulder-mask) 0 0 / var(--lux-stem) var(--lux-stem-shoulder) no-repeat, var(--straight), var(--lux-stem-bend-mask) 0 100% / 100% var(--lux-stem-bend) no-repeat;
+  --straight-height: calc(100% - var(--lux-stem-shoulder) - var(--lux-stem-bend) + 2px);
+  -webkit-mask: var(--shoulder), var(--straight), var(--lux-stem-bend-mask) 0 100% / 100% var(--lux-stem-bend) no-repeat;
+  mask: var(--shoulder), var(--straight), var(--lux-stem-bend-mask) 0 100% / 100% var(--lux-stem-bend) no-repeat;
 }
 
 /* Its destinations start below the shoulder, as low as its height allows, and the commands stay above the bend. The ribbon behind it draws it. */
