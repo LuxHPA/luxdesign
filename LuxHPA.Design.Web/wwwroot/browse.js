@@ -594,7 +594,7 @@ document.addEventListener('pointerdown', (event) => {
     }
   };
   const stop = (cancelled) => {
-    ['pointermove', 'pointerup', 'pointercancel'].forEach((name) => removeEventListener(name, handlers[name]));
+    Object.entries(handlers).forEach(([name, handler]) => removeEventListener(name, handler));
     removeEventListener('keydown', escaped, true);
     pointer.done = true;
     pointer.cancelled = cancelled;
@@ -619,7 +619,9 @@ document.addEventListener('pointerdown', (event) => {
       stop(true);
     }
   };
-  const handlers = { pointermove: moved, pointerup: released, pointercancel: () => stop(true) };
+  // WebKit selects the text the pointer passes over, even from an item whose text is not selectable
+  const unselected = (selection) => selection.preventDefault();
+  const handlers = { pointermove: moved, pointerup: released, pointercancel: () => stop(true), selectstart: unselected };
   Object.entries(handlers).forEach(([name, handler]) => addEventListener(name, handler));
   addEventListener('keydown', escaped, true);
 });

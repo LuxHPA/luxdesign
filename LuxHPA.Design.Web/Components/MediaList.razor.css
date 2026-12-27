@@ -8,7 +8,7 @@
 .covers .media-line { column-gap: var(--lux-grid-gap-x); padding-block-end: var(--lux-grid-gap-y); }
 
 /* Rows that are selected: their ground reaches as far as that of the rows of a list that opens a detail; that of the rows of a catalog ends with the lines between them. */
-.media-item[aria-selected] { --ground-inset: 0 calc(-1 * var(--lux-space-8)); --ground-radius: var(--lux-radius-12); user-select: none; }
+.media-item[aria-selected] { --ground-inset: 0 calc(-1 * var(--lux-space-8)); --ground-radius: var(--lux-radius-12); -webkit-user-select: none; user-select: none; }
 .media-item[aria-selected]:has(> .browse-row) { --ground-inset: 0; --ground-radius: 0; }
 .media-item[aria-selected]::before { content: ''; position: absolute; inset: var(--ground-inset); border-radius: var(--ground-radius); background: var(--lux-text-1); opacity: 0; }
 @media (hover: hover) { :where(:root:not([data-dragging])) .media-item[aria-selected]:hover::before { opacity: .05; } }

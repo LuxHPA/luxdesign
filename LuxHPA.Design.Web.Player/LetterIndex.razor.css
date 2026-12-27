@@ -4,7 +4,7 @@
  */
 
 /* The letters share the height of the list, up to their pitch; the column answers a little wider than it is drawn. */
-.letter-index { position: absolute; top: 0; right: 0; bottom: var(--lux-space-20); display: flex; flex-direction: column; width: 16px; touch-action: none; user-select: none; cursor: pointer; }
+.letter-index { position: absolute; top: 0; right: 0; bottom: var(--lux-space-20); display: flex; flex-direction: column; width: 16px; touch-action: none; -webkit-user-select: none; user-select: none; cursor: pointer; }
 .letter-index::before { content: ''; position: absolute; inset: 0 -8px; }
 .letter-index > button { position: relative; flex: 0 1 var(--lux-letter-pitch); min-height: 0; padding: 0; border: 0; background: none; color: var(--lux-text-2); font: var(--lux-type-index); cursor: inherit; }
 .letter-index > .absent { opacity: .38; }

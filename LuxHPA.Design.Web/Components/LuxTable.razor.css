@@ -28,7 +28,7 @@
 .lux-table .sorted > button { color: var(--lux-text-1); font-weight: 700; }
 @media (hover: hover) { .lux-table th > button:hover { color: var(--lux-text-1); } }
 
-.lux-table tbody tr { user-select: none; }
+.lux-table tbody tr { -webkit-user-select: none; user-select: none; }
 @media (hover: hover) { .lux-table tbody tr:hover { background-color: color-mix(in srgb, var(--lux-text-1) 5%, transparent); } }
 [data-dragging] .lux-table tbody tr:hover { background-color: transparent; }
 .lux-table tbody tr:is([data-selected], [data-lifted]), [data-dragging] .lux-table tbody tr:is([data-selected], [data-lifted]) { background-color: var(--lux-surface-2); }
