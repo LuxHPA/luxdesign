@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simone Filippini <info@simonefilippini.it>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform;
 using System.Diagnostics;
 using System.Reflection;
 
@@ -37,6 +40,22 @@ public static class DesktopApp
     /// <param name="url">The address</param>
     public static void OpenInBrowser(Uri url) =>
         Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+
+    /// <summary>
+    /// Follows the user who opens the app again while it runs, which macOS turns into a reopen of this process
+    /// </summary>
+    /// <param name="app">The app</param>
+    /// <param name="reopened">Runs at each reopen, on the UI thread</param>
+    public static void OnReopen(this Application app, Action reopened)
+    {
+        if (app.TryGetFeature<IActivatableLifetime>() is not IActivatableLifetime activation)
+            return;
+        activation.Activated += (_, activated) =>
+        {
+            if (activated.Kind == ActivationKind.Reopen)
+                reopened();
+        };
+    }
 
     /// <summary>
     /// The address of a file among the resources of the app

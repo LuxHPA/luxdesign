@@ -104,16 +104,7 @@ public sealed class TrayApp : Application
             tray.Clicked += (_, _) => DesktopApp.OpenInBrowser(this._settings.AdminUrl);
         TrayIcon.SetIcons(this, [tray]);
 
-        // Opening the app again while it runs, which macOS turns into a reopen of this one, opens the interface
-        IActivatableLifetime? activation = this.TryGetFeature<IActivatableLifetime>();
-        if (activation is not null)
-        {
-            activation.Activated += (_, activated) =>
-            {
-                if (activated.Kind == ActivationKind.Reopen)
-                    DesktopApp.OpenInBrowser(this._settings.AdminUrl);
-            };
-        }
+        this.OnReopen(() => DesktopApp.OpenInBrowser(this._settings.AdminUrl));
 
         _ = this.WatchAsync();
         base.OnFrameworkInitializationCompleted();

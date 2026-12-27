@@ -2,7 +2,7 @@
 
 The design system of [Lux High Precision Audio](https://luxhpa.github.io): the tokens (colours, type, shapes, spacing,
 sizes, frame, elevation, motion), the geometry, the fonts and the icons, and the components
-of the web pages, shared by the LuxDroid app and the interfaces of LuxDSP and Lux OS. With them, what the products
+of the web pages, shared by the LuxDroid app, LuxController and the interfaces of LuxDSP and Lux OS. With them, what the products
 share to reach a computer: the tray app and the scripts of the packages.
 
 - `LuxHPA.Design` holds the tokens and the geometry as C#, and the original font and icon files.
@@ -13,8 +13,8 @@ share to reach a computer: the tray app and the scripts of the packages.
   with the thread where a bar is missing. Beside it, the rules of a list: which rows are selected
   (`ListSelection`), where moved rows go (`RowMove`), and the columns a table shows in its width
   (`ColumnWidth`).
-- `LuxHPA.Design.Web` holds what the Blazor pages of LuxDSP, the Lux OS panel and the Lux OS installer
-  share: the components, the document that hosts the pages (`HostPage`), the style sheet, the
+- `LuxHPA.Design.Web` holds what the Blazor pages of LuxController, LuxDSP, the Lux OS panel and the Lux OS
+  installer share: the components, the document that hosts the pages (`HostPage`), the style sheet, the
   scripts, the web fonts and the icons of the browser tab, one folder per product in `wwwroot/icons`. `LFrame` with a `Foot` is the frame of the
   music pages: the navigation in groups beside the stem, the `TrackBar` in the foot, and between them
   pages of shelves, grids, tables and lists (`Shelf`, `MediaList`, `LuxTable`, `MasterDetail`,
@@ -31,7 +31,8 @@ share to reach a computer: the tray app and the scripts of the packages.
 - `LuxHPA.Design.Web.Player` holds the components that show a player of LuxDSP, with the types and the
   texts of `luxapi`: the dialog of the signal path, the letter index of a list, and the choice of the
   LuxDSP to use (`LuxDspField`). A host registers it with `AddPlayerComponents`, after `AddLuxPages`.
-- `LuxHPA.Web.Hosting` holds what the servers of the pages share: the gate that takes only the
+- `LuxHPA.Web.Hosting` holds what the servers of the pages share: the builder of the host and the keys of its pages
+  (`PageServer`), the gate that takes only the
   requests of the home network (`HomeGate`, `LocalNetworks`), the language kept in a cookie, the
   environment variables, the data files, the log file and the stop with the standard input. The project of
   a server imports `ServerApp.props`, which publishes it as a single file.
@@ -125,9 +126,9 @@ image holds the licenses of .NET, of the fonts and of the icons.
 
 ## Build
 
-`LuxHPA.Design` depends only on the .NET runtime, `LuxHPA.Tray` on Avalonia. `LuxHPA.Design.Player`, `LuxHPA.Design.Web.Player` and
-`LuxHPA.Web.Hosting` reference `luxapi` by relative path, and `luxdroid`, `luxdsp` and `luxos` reference this repository
-the same way, so the repositories are cloned side by side. The build needs the .NET 10 SDK.
+`LuxHPA.Design` depends only on the .NET runtime, `LuxHPA.Desktop` and `LuxHPA.Tray` on Avalonia. `LuxHPA.Design.Player`,
+`LuxHPA.Design.Web.Player` and `LuxHPA.Web.Hosting` reference `luxapi` by relative path, and `luxcontroller`, `luxdroid`,
+`luxdsp` and `luxos` reference this repository the same way, so the repositories are cloned side by side. The build needs the .NET 10 SDK.
 
 ```sh
 for repo in luxdesign luxapi; do git clone https://github.com/LuxHPA/$repo.git; done
