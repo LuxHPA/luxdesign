@@ -5,21 +5,13 @@
 // shelves, the fades of a list, the letter index, the rows selected and dragged, the position of the
 // track, and the measures that lists and the track line take from the page.
 
-import { openPopup } from './controls.js';
+import { elementsAt, openPopup } from './controls.js';
 
 /** Calls back with each element of a selector that appears, or whose attributes named change. */
 function follow(selector, attributes, found) {
   new MutationObserver((records) => {
-    const elements = new Set();
-    records.forEach((record) => (record.type === 'attributes' ? [record.target] : [...record.addedNodes]).forEach((node) => {
-      const element = node instanceof Element ? node : node.parentElement;
-      const around = element?.closest(selector);
-      if (around) {
-        elements.add(around);
-      }
-      element?.querySelectorAll(selector).forEach((inner) => elements.add(inner));
-    }));
-    elements.forEach((element) => element.isConnected && found(element));
+    const nodes = records.flatMap((record) => (record.type === 'attributes' ? [record.target] : [...record.addedNodes]));
+    elementsAt(selector, nodes).forEach((element) => element.isConnected && found(element));
   }).observe(document.body, { childList: true, subtree: true, ...(attributes.length ? { attributeFilter: attributes } : {}) });
   document.querySelectorAll(selector).forEach(found);
 }
@@ -501,8 +493,11 @@ function closeDrops() {
   document.querySelector(OPEN_DROPS)?.hidePopover();
 }
 
-/** Carries an item, and those selected with it, until the pointer lets them go. */
-async function drag({ list, index, component }, inside, pointer) {
+/**
+ * Carries an item, and those selected with it, until the pointer lets them go. It gives what is under the pointer then:
+ * a destination, or the gap between two rows.
+ */
+async function carry({ list, index, component }, inside, pointer) {
   const out = list.dataset.carries !== undefined && !inside;
   const root = document.documentElement;
   const moves = list.dataset.moves !== undefined;
@@ -513,65 +508,78 @@ async function drag({ list, index, component }, inside, pointer) {
   let frame = 0;
 
   root.dataset.dragging = out ? 'out' : 'inside';
-  await component.invokeMethodAsync('OnLiftAsync', index);
-  const follower = list.querySelector('[data-follower]');
-  const line = list.querySelector('[data-drop-line]');
+  try {
+    await component.invokeMethodAsync('OnLiftAsync', index);
+    const follower = list.querySelector('[data-follower]');
+    const line = list.querySelector('[data-drop-line]');
 
-  const follow = () => {
-    const { x, y } = pointer;
-    const under = document.elementFromPoint(x, y);
-    const over = out ? under?.closest('[data-drop]') ?? null : null;
-    const rest = out ? under?.closest('[data-opens], .nav-drop') ?? null : null;
+    const follow = () => {
+      const { x, y } = pointer;
+      const under = document.elementFromPoint(x, y);
+      const over = out ? under?.closest('[data-drop]') ?? null : null;
+      const rest = out ? under?.closest('[data-opens], .nav-drop') ?? null : null;
 
-    follower.style.transform = `translate(${Math.min(x + 22, innerWidth - follower.offsetWidth - 8)}px, ${Math.min(y + 12, innerHeight - follower.offsetHeight - 8)}px)`;
-    if (over !== target) {
-      target?.removeAttribute('data-over');
-      over?.setAttribute('data-over', '');
-      target = over;
-    }
-    if (rest !== resting) {
-      clearTimeout(rests);
-      resting = rest;
-      if (rest?.matches('[data-opens]:not([aria-expanded="true"])')) {
-        rests = setTimeout(openDrops, DRAG_RESTS, rest, follower);
-      } else if (!rest) {
-        rests = setTimeout(closeDrops, DRAG_RESTS);
+      follower.style.transform = `translate(${Math.min(x + 22, innerWidth - follower.offsetWidth - 8)}px, ${Math.min(y + 12, innerHeight - follower.offsetHeight - 8)}px)`;
+      if (over !== target) {
+        target?.removeAttribute('data-over');
+        over?.setAttribute('data-over', '');
+        target = over;
       }
-    }
-    const nested = out ? under?.closest('[data-fades]') : null;
-    if (nested) {
-      const bounds = nested.getBoundingClientRect();
-      scrollAtEdge(nested, bounds.top, bounds.bottom, y);
-    }
-    const view = moves ? viewOf(list) : null;
-    gap = null;
-    if (view && !target && x >= view.rows.left && x <= view.rows.right) {
-      scrollAtEdge(view.scroller, view.top, view.bottom, y);
-      gap = Math.max(0, Math.min(Number(list.dataset.picks), Math.round((Math.max(view.top, Math.min(view.bottom, y)) - view.rows.top) / view.height)));
-      line.style.top = `${view.rows.top - list.getBoundingClientRect().top + gap * view.height}px`;
-    }
-    line.hidden = gap === null;
-    frame = requestAnimationFrame(follow);
-  };
+      if (rest !== resting) {
+        clearTimeout(rests);
+        resting = rest;
+        if (rest?.matches('[data-opens]:not([aria-expanded="true"])')) {
+          rests = setTimeout(openDrops, DRAG_RESTS, rest, follower);
+        } else if (!rest) {
+          rests = setTimeout(closeDrops, DRAG_RESTS);
+        }
+      }
+      const nested = out ? under?.closest('[data-fades]') : null;
+      if (nested) {
+        const bounds = nested.getBoundingClientRect();
+        scrollAtEdge(nested, bounds.top, bounds.bottom, y);
+      }
+      const view = moves ? viewOf(list) : null;
+      gap = null;
+      if (view && !target && x >= view.rows.left && x <= view.rows.right) {
+        scrollAtEdge(view.scroller, view.top, view.bottom, y);
+        gap = Math.max(0, Math.min(Number(list.dataset.picks), Math.round((Math.max(view.top, Math.min(view.bottom, y)) - view.rows.top) / view.height)));
+        line.style.top = `${view.rows.top - list.getBoundingClientRect().top + gap * view.height}px`;
+      }
+      line.hidden = gap === null;
+      frame = requestAnimationFrame(follow);
+    };
 
-  if (!pointer.done) {
-    follower.showPopover();
-    follow();
-    await new Promise((done) => {
-      pointer.end = done;
-    });
+    if (!pointer.done) {
+      follower.showPopover();
+      follow();
+      await new Promise((done) => {
+        pointer.end = done;
+      });
+    }
+    return { target, gap };
+  } finally {
+    cancelAnimationFrame(frame);
+    clearTimeout(rests);
+    closeDrops();
+    target?.removeAttribute('data-over');
+    delete root.dataset.dragging;
   }
-  cancelAnimationFrame(frame);
-  clearTimeout(rests);
-  closeDrops();
-  target?.removeAttribute('data-over');
-  delete root.dataset.dragging;
-  if (!pointer.cancelled && target) {
-    await component.invokeMethodAsync('OnDropAsync', target.dataset.drop);
-  } else if (!pointer.cancelled && gap !== null) {
-    await component.invokeMethodAsync('OnMoveAsync', gap);
+}
+
+/** Drags an item, and those selected with it, to where the pointer lets them go. */
+async function drag(found, inside, pointer) {
+  const { component } = found;
+  try {
+    const { target, gap } = await carry(found, inside, pointer);
+    if (!pointer.cancelled && target) {
+      await component.invokeMethodAsync('OnDropAsync', target.dataset.drop);
+    } else if (!pointer.cancelled && gap !== null) {
+      await component.invokeMethodAsync('OnMoveAsync', gap);
+    }
+  } finally {
+    await component.invokeMethodAsync('OnLand');
   }
-  await component.invokeMethodAsync('OnLand');
 }
 
 document.addEventListener('pointerdown', (event) => {

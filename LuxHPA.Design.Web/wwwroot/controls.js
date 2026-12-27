@@ -467,6 +467,44 @@ document.addEventListener('click', (event) => {
   }
 });
 
+// Texts fitted to their width
+
+/** The elements of a selector in or around the nodes a change touched. */
+export function elementsAt(selector, nodes) {
+  const elements = new Set();
+  nodes.forEach((node) => {
+    const element = node instanceof Element ? node : node.parentElement;
+    const around = element?.closest(selector);
+    if (around) {
+      elements.add(around);
+    }
+    element?.querySelectorAll(selector).forEach((inner) => elements.add(inner));
+  });
+  return elements;
+}
+
+/**
+ * Fits the elements of a selector as they appear, as their width or their text changes, and once the fonts, which change
+ * the width of every text, arrive; those that go are no longer watched. The fit is told whether the text can be another.
+ */
+function fitTexts(selector, fit) {
+  const resized = new ResizeObserver((entries) => entries.forEach((entry) => fit(entry.target, false)));
+  new MutationObserver((records) => {
+    elementsAt(selector, records.flatMap((record) => [...record.removedNodes])).forEach((element) => {
+      if (!element.isConnected) {
+        resized.unobserve(element);
+      }
+    });
+    elementsAt(selector, records.flatMap((record) => [record.target, ...record.addedNodes])).forEach((element) => {
+      if (element.isConnected) {
+        resized.observe(element);
+        fit(element, true);
+      }
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.fonts.ready.then(() => document.querySelectorAll(selector).forEach((element) => fit(element, true)));
+}
+
 // Tapered titles: each takes the largest size, from the one of the window class, that keeps it on one line. A field
 // that edits a title (data-taper-scope) takes the size of the title it draws.
 
@@ -503,39 +541,7 @@ function fitTitle(title, force) {
   fitMarquee(title);
 }
 
-const resizedTitles = new ResizeObserver((entries) => entries.forEach((entry) => fitTitle(entry.target, false)));
-
-/** The titles in or around the nodes a change touched. */
-function titlesOf(nodes) {
-  const titles = new Set();
-  nodes.forEach((node) => {
-    const element = node instanceof Element ? node : node.parentElement;
-    const around = element?.closest(TAPER);
-    if (around) {
-      titles.add(around);
-    }
-    element?.querySelectorAll(TAPER).forEach((title) => titles.add(title));
-  });
-  return titles;
-}
-
-/** Titles that appear are watched; titles whose text changes are fitted again; titles that go are no longer watched. */
-new MutationObserver((records) => {
-  titlesOf(records.flatMap((record) => [...record.removedNodes])).forEach((title) => {
-    if (!title.isConnected) {
-      resizedTitles.unobserve(title);
-    }
-  });
-  titlesOf(records.flatMap((record) => [record.target, ...record.addedNodes])).forEach((title) => {
-    if (title.isConnected) {
-      resizedTitles.observe(title);
-      fitTitle(title, true);
-    }
-  });
-}).observe(document.body, { childList: true, subtree: true, characterData: true });
-
-/** The fonts change the width of every title once they arrive. */
-document.fonts.ready.then(() => document.querySelectorAll(TAPER).forEach((title) => fitTitle(title, true)));
+fitTexts(TAPER, fitTitle);
 
 // Scrolling labels: a label on one line that does not fit its box scrolls back and forth to show all of it; one that
 // fits stays still. The distance and the time of the scroll follow the overflow, at the same speed for every label.
@@ -562,36 +568,4 @@ function fitMarquee(label) {
   }
 }
 
-const resizedMarquees = new ResizeObserver((entries) => entries.forEach((entry) => fitMarquee(entry.target)));
-
-/** The labels in or around the nodes a change touched. */
-function marqueesOf(nodes) {
-  const labels = new Set();
-  nodes.forEach((node) => {
-    const element = node instanceof Element ? node : node.parentElement;
-    const around = element?.closest(MARQUEE);
-    if (around) {
-      labels.add(around);
-    }
-    element?.querySelectorAll(MARQUEE).forEach((label) => labels.add(label));
-  });
-  return labels;
-}
-
-/** Labels that appear are watched; labels whose text changes are measured again; labels that go are no longer watched. */
-new MutationObserver((records) => {
-  marqueesOf(records.flatMap((record) => [...record.removedNodes])).forEach((label) => {
-    if (!label.isConnected) {
-      resizedMarquees.unobserve(label);
-    }
-  });
-  marqueesOf(records.flatMap((record) => [record.target, ...record.addedNodes])).forEach((label) => {
-    if (label.isConnected) {
-      resizedMarquees.observe(label);
-      fitMarquee(label);
-    }
-  });
-}).observe(document.body, { childList: true, subtree: true, characterData: true });
-
-/** The fonts change the width of every label once they arrive. */
-document.fonts.ready.then(() => document.querySelectorAll(MARQUEE).forEach((label) => fitMarquee(label)));
+fitTexts(MARQUEE, fitMarquee);
