@@ -91,7 +91,7 @@
     <value>{0} selected</value>
   </data>
   <data name="selection.leave" xml:space="preserve">
-    <value>Leave the selection</value>
+    <value>Exit selection</value>
   </data>
   <data name="more" xml:space="preserve">
     <value>More options</value>
