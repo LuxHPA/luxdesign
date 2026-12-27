@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace LuxHPA.Web.Hosting;
 
@@ -10,21 +10,8 @@ namespace LuxHPA.Web.Hosting;
 /// The files a program keeps in its data folder. A file is written whole under a temporary name, reaches the disk and
 /// then takes its name, so a power cut or a full disk leaves the one before it
 /// </summary>
-public static class DataFile
+public static partial class DataFile
 {
-    #region Static fields
-
-    /// <summary>
-    /// The format of the JSON files
-    /// </summary>
-    private static readonly JsonSerializerOptions s_json = new JsonSerializerOptions(JsonSerializerDefaults.Web)
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() },
-    };
-
-    #endregion
-
     #region Public methods
 
     /// <summary>
@@ -33,14 +20,15 @@ public static class DataFile
     /// <typeparam name="TContent">What it holds</typeparam>
     /// <param name="path">The file</param>
     /// <param name="initial">The content without a file, or with one that cannot be read as JSON</param>
+    /// <param name="type">The JSON of the content</param>
     /// <returns>The content</returns>
-    public static TContent Read<TContent>(string path, TContent initial)
+    public static TContent Read<TContent>(string path, TContent initial, JsonTypeInfo<TContent> type)
     {
         if (!File.Exists(path))
             return initial;
         try
         {
-            return JsonSerializer.Deserialize<TContent>(File.ReadAllText(path), s_json) ?? initial;
+            return JsonSerializer.Deserialize(File.ReadAllText(path), type) ?? initial;
         }
         catch (JsonException)
         {
@@ -54,9 +42,10 @@ public static class DataFile
     /// <typeparam name="TContent">What it holds</typeparam>
     /// <param name="path">The file</param>
     /// <param name="content">The content</param>
+    /// <param name="type">The JSON of the content</param>
     /// <param name="secret">Whether only the user the program runs as can read it</param>
-    public static void Write<TContent>(string path, TContent content, bool secret = false) =>
-        WriteText(path, JsonSerializer.Serialize(content, s_json), secret);
+    public static void Write<TContent>(string path, TContent content, JsonTypeInfo<TContent> type, bool secret = false) =>
+        WriteText(path, JsonSerializer.Serialize(content, type), secret);
 
     /// <summary>
     /// Writes a text file
