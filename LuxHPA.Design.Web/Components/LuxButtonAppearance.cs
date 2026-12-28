@@ -37,4 +37,14 @@ public enum LuxButtonAppearance
     /// A secondary action that destroys something: text in the error colour over a hairline
     /// </summary>
     GhostDanger,
+
+    /// <summary>
+    /// A secondary action at the end of a card: text inside a border, as high as the main action beside it
+    /// </summary>
+    Outline,
+
+    /// <summary>
+    /// A secondary action at the end of a card that destroys something: text in the error colour inside a border
+    /// </summary>
+    OutlineDanger,
 }

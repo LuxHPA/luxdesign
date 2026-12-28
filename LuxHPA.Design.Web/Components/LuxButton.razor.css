@@ -42,14 +42,17 @@ body[data-theme="dark"] .primary:active:not(:disabled, .loading), body[data-them
   box-shadow: inset 0 -1px 0 var(--lux-line);
 }
 .ghostsmall { height: var(--lux-button-ghost-small); font: var(--lux-type-secondary); font-weight: 550; }
-.ghostdanger { color: var(--lux-error); }
+/* Outline: text inside a border, on the size of the filled button. */
+.outline, .outlinedanger { min-width: 0; padding: 0 18px; background: none; color: var(--lux-text-1); box-shadow: inset 0 0 0 1px var(--lux-line); }
+.ghostdanger, .outlinedanger { color: var(--lux-error); }
 .plain { height: var(--lux-field); box-shadow: none; font: var(--lux-type-body); }
 .plain .label { gap: var(--lux-space-8); }
 .plain ::deep .lux-icon { color: var(--lux-text-2); }
-.ghost::before, .ghostsmall::before, .ghostdanger::before, .plain::before { content: ''; position: absolute; inset: -4px -8px; border-radius: var(--lux-radius-12); background: var(--lux-text-1); opacity: 0; transition: opacity var(--lux-motion-press); }
-.ghost:active:not(:disabled, .loading)::before, .ghostsmall:active:not(:disabled, .loading)::before, .ghostdanger:active:not(:disabled, .loading)::before, .plain:active:not(:disabled, .loading)::before, .plain[aria-expanded="true"]::before { opacity: .09; }
+.ghost::before, .ghostsmall::before, .ghostdanger::before, .plain::before, .outline::before, .outlinedanger::before { content: ''; position: absolute; inset: -4px -8px; border-radius: var(--lux-radius-12); background: var(--lux-text-1); opacity: 0; transition: opacity var(--lux-motion-press); }
+.outline::before, .outlinedanger::before { inset: 0; }
+.ghost:active:not(:disabled, .loading)::before, .ghostsmall:active:not(:disabled, .loading)::before, .ghostdanger:active:not(:disabled, .loading)::before, .plain:active:not(:disabled, .loading)::before, .outline:active:not(:disabled, .loading)::before, .outlinedanger:active:not(:disabled, .loading)::before, .plain[aria-expanded="true"]::before { opacity: .09; }
 @media (hover: hover) {
-  .ghost:hover:not(:disabled, .loading)::before, .ghostsmall:hover:not(:disabled, .loading)::before, .ghostdanger:hover:not(:disabled, .loading)::before, .plain:hover:not(:disabled, .loading)::before { opacity: .05; }
+  .ghost:hover:not(:disabled, .loading)::before, .ghostsmall:hover:not(:disabled, .loading)::before, .ghostdanger:hover:not(:disabled, .loading)::before, .plain:hover:not(:disabled, .loading)::before, .outline:hover:not(:disabled, .loading)::before, .outlinedanger:hover:not(:disabled, .loading)::before { opacity: .05; }
 }
 
 .lux-button:disabled { opacity: .38; cursor: default; }
