@@ -67,7 +67,7 @@ foreach ($platform in $Platforms) {
     dotnet build (Join-Path $PSScriptRoot 'Installer.wixproj') -c Release "-p:Platform=$wix" `
         "-p:ProductVersion=$Version" "-p:Payload=$payload" "-p:ProductCommand=$Product" `
         "-p:ProductName=$($descriptor.PRODUCT_NAME)" "-p:ProductId=$($descriptor.PRODUCT_WINDOWS_ID)" `
-        "-p:ProductPort=$($descriptor.PRODUCT_PORT)" "-p:ProductUdp=$($descriptor.PRODUCT_WINDOWS_UDP)" `
+        "-p:ProductPort=$($descriptor.PRODUCT_PORT)" "-p:ProductAllPorts=$($descriptor.PRODUCT_WINDOWS_ALL_PORTS)" `
         "-p:ProductUpgradeCode=$($descriptor.PRODUCT_WINDOWS_UPGRADE_CODE)" "-p:ProductIcon=$icon" `
         "-p:ProductApp=$($app.AssemblyName)" "-p:ProductTray=$($app.TrayApp)" `
         "-p:BaseIntermediateOutputPath=$(Join-Path $folder 'obj')$([IO.Path]::DirectorySeparatorChar)" -o $out

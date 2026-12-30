@@ -80,6 +80,14 @@ repository:
 | `manual.sh` | The PDF of the given manual page |
 | `container.sh` | The program and its documents, in the build stage of the Docker image |
 
+`linux/Dockerfile` is the build image of the Linux archives with native code. It is based on Debian bullseye, so the
+native libraries run with the glibc of bullseye or later. The `dotnet-c` stage has the .NET SDK, a C compiler and the
+tools of the scripts, and the `dotnet-rust` stage adds Rust and the ALSA headers:
+
+```sh
+docker build --target dotnet-c -t lux-build-c luxdesign/packaging/linux
+```
+
 Each product's repository must contain `docs/<product>.8` and `.pdf`, `LICENSE`, the service variables in
 `deploy/service.env`, where `@DATA_DIR@` and `@PROGRAM_DIR@` stand for the platform's folders, and the descriptor
 `deploy/product.env`. The descriptor must define every variable below, with an empty value if it does not apply. A
@@ -105,7 +113,7 @@ product without an app or a web interface can omit the related variables:
 | `PRODUCT_FREEBSD_DEPENDS` | The same for FreeBSD, separated by spaces |
 | `PRODUCT_WINDOWS_ID` | The prefix of the installer identifiers |
 | `PRODUCT_WINDOWS_UPGRADE_CODE` | The upgrade code of the installer. It must never change |
-| `PRODUCT_WINDOWS_UDP` | `yes` for a server that also listens on the UDP port with the same number |
+| `PRODUCT_WINDOWS_ALL_PORTS` | `yes` for a server that also listens on ports it chooses while it runs. The installer opens every TCP and UDP port to that program alone |
 
 If a product ships additional files next to its server, add `deploy/extras.sh` with the functions it needs:
 `prepare_extras <work>` runs once, `add_options <rid>` adds publish options for a platform to `options`, and `add_extras

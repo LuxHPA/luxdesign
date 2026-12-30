@@ -5,7 +5,7 @@
 <Project Sdk="WixToolset.Sdk/6.0.2">
   <PropertyGroup>
     <OutputName>$(ProductCommand)</OutputName>
-    <DefineConstants>Version=$(ProductVersion);Payload=$(Payload);App=$(ProductApp);Tray=$(ProductTray);Name=$(ProductName);Id=$(ProductId);Port=$(ProductPort);Udp=$(ProductUdp);UpgradeCode=$(ProductUpgradeCode);Icon=$(ProductIcon)</DefineConstants>
+    <DefineConstants>Version=$(ProductVersion);Payload=$(Payload);App=$(ProductApp);Tray=$(ProductTray);Name=$(ProductName);Id=$(ProductId);Port=$(ProductPort);AllPorts=$(ProductAllPorts);Server=$(ProductCommand);UpgradeCode=$(ProductUpgradeCode);Icon=$(ProductIcon)</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="WixToolset.Firewall.wixext" Version="6.0.2" />
