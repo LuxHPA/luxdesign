@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <meta charset="utf-8" />
     <base href="/" />
     <title>@Title</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="@(DesktopWidth is int width ? $"width={width}" : "width=device-width, initial-scale=1")" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="@Hex(LuxColors.SurfaceBg.Light)" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="@Hex(LuxColors.SurfaceBg.Dark)" />
     <link rel="icon" href="@Assets[$"{Icons}/favicon.ico"]" sizes="16x16 32x32 48x48" />
@@ -113,6 +113,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     /// </summary>
     [Parameter]
     public string? EmbeddedTheme { get; set; }
+
+    /// <summary>
+    /// The width, in CSS pixels, phones and tablets lay out the pages of a desktop product at, scaled to the screen;
+    /// without one the pages take the width of the device
+    /// </summary>
+    [Parameter]
+    public int? DesktopWidth { get; set; }
 
     /// <summary>
     /// The pages, which run in <see cref="Interactive"/>
