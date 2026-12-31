@@ -212,13 +212,14 @@ body[data-embedded] .lux-dialog::before { content: ''; position: absolute; top: 
 .data-table .no-data td { font: var(--lux-type-body); color: var(--lux-text-2); }
 /* Phones. */
 @media (width < 600px) {
-  /* A table becomes a list: each row a block with its values on one line. */
-  .data-table, .data-table tbody { display: block; }
-  .data-table thead { display: none; }
-  .data-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--lux-space-8); min-height: 56px; padding: var(--lux-space-8) 0; border-bottom: 1px solid var(--lux-rule); }
-  .data-table td { display: block; height: auto; padding: 0; border: 0; color: var(--lux-text-2); }
-  .data-table td:has(+ td)::after { content: '·'; margin-inline-start: var(--lux-space-8); color: var(--lux-text-2); }
-  .data-table .no-data td { flex: 1 0 100%; }
+  /* A table becomes a list: each row a block with its values on one line. A LuxTable stays a table, as its columns
+     follow its width. */
+  :where(:not(.lux-table)) > .data-table, :where(:not(.lux-table)) > .data-table tbody { display: block; }
+  :where(:not(.lux-table)) > .data-table thead { display: none; }
+  :where(:not(.lux-table)) > .data-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--lux-space-8); min-height: 56px; padding: var(--lux-space-8) 0; border-bottom: 1px solid var(--lux-rule); }
+  :where(:not(.lux-table)) > .data-table td { display: block; height: auto; padding: 0; border: 0; color: var(--lux-text-2); }
+  :where(:not(.lux-table)) > .data-table td:has(+ td)::after { content: '·'; margin-inline-start: var(--lux-space-8); color: var(--lux-text-2); }
+  :where(:not(.lux-table)) > .data-table .no-data td { flex: 1 0 100%; }
 }
 
 /* Popups of the design library: the list of a select and the menus, anchored by controls.js. */
